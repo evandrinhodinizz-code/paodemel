@@ -682,7 +682,7 @@ function garanteCliente(){   // na hora da venda: usa o cadastrado ou cria o nov
   if(achado){ if(!achado.tel && tel && /^55\d{10,11}$/.test(tel)) achado.tel = tel; return achado.id; }
   if(!nome) return null;
   if($('#vtel').value.trim() && !/^55\d{10,11}$/.test(tel)){ toast('WhatsApp estranho: use DDD + número'); return false; }
-  const n = {id:id(), nome, tel: /^55\d{10,11}$/.test(tel) ? tel : ''}; D.clientes.push(n); return n.id;
+  const n = {id:id(), nome, tel: /^55\d{10,11}$/.test(tel) ? tel : ''}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); return n.id;
 }
 const precosBt = () => (D.cfg.precos && D.cfg.precos.length ? D.cfg.precos : PADRAO.cfg.precos);
 // PRODUTOS (28/11): pão de mel R$15; a partir de 2 = R$12,50 cada (2 = 25, 4 = 50). Empadinha: preço ele define na 1ª vez. O produto de cada venda fica em D.cfg.prodVenda[idDaVenda] (pão de mel = sem registro), pra não mexer na tabela da nuvem.
@@ -892,7 +892,7 @@ function anotaPend(tel){
     const v = num($('#pv').value); if(!(v > 0)) return toast('diga o valor');
     if(pendSemValor().every(x => x.tel !== tel)) { dlg.close(); return toast('já está no Espeto'); }   // trava contra 2 toques
     let cl = D.clientes.find(x => x.tel && chaveTel(x.tel) === chaveTel(tel));
-    if(!cl){ cl = {id:id(), nome:c.titulo, tel:telLimpo(tel)}; D.clientes.push(cl); }
+    if(!cl){ cl = {id:id(), nome:c.titulo, tel:telLimpo(tel)}; D.clientes.push(cl); (D.cfg.cadData ||= {})[cl.id] = hoje(); }
     const pr = D.cfg.preco || 12.5, q = fz && Math.abs(v - fz.valor) < 0.01 ? fz.qtd : Math.max(1, Math.round(v / pr));
     const d = $('#pd').value ? new Date($('#pd').value + 'T12:00').toISOString() : hoje();
     const vd = {id:id(), data:d, cli:cl.id, qtd:q, preco:v / q, forma:'fiado'};
@@ -1196,7 +1196,7 @@ function novoCliente(vendeDepois, editar){
     const tel = telLimpo($('#ct').value);
     if($('#ct').value.trim() && !/^55\d{10,11}$/.test(tel)) return toast('telefone estranho: use DDD + número');
     if(editar) Object.assign(cliPor(editar), {nome, tel});
-    else { const n={id:id(), nome, tel}; D.clientes.push(n); if(vendeDepois) sel=n.id; }
+    else { const n={id:id(), nome, tel}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); if(vendeDepois) sel=n.id; }
     salvar(); dlg.close(); tudo(); if($('#folha').open) telaClientes();
   };
   if(editar) $('#capaga').onclick=()=>{
@@ -1568,9 +1568,15 @@ function resumoDia(k){
   vs.forEach(v => { const t = v.qtd * v.preco, d = new Date(v.data); forma[v.forma] = (forma[v.forma] || 0) + t; porHora[d.getHours()] += t; min.push(d.getHours()*60 + d.getMinutes());
     const pk = (D.cfg.prodVenda || {})[v.id] || 'pao', p = prod[pk] ||= {n:(prodPor(pk) || {}).n || pk, q:0, r:0}; p.q += v.qtd; p.r += t; });
   const vendido = vs.reduce((s,v) => s + v.qtd*v.preco, 0), naHora = vendido - forma.fiado, deFiado = pg.reduce((s,p) => s + p.valor, 0), custo = vs.reduce((s,v) => s + custoDe(v), 0);
-  const paes = vs.reduce((s,v) => s + v.qtd, 0), cupons = new Set(vs.map(v => v.data)).size, horas = min.length ? (Math.max(...min) - Math.min(...min)) / 60 : 0, lucro = naHora + deFiado - custo;
+  const paes = vs.reduce((s,v) => s + v.qtd, 0), cupons = new Set(vs.map(v => v.data)).size, horas = min.length ? (Math.max(...min) - Math.min(...min)) / 60 : 0;
+  const gastosL = (D.cfg.gastos || {})[k] || [], gastos = gastosL.reduce((s,g) => s + g.valor, 0), lucro = naHora + deFiado - custo - gastos;
+  const nm = cid => (cliPor(cid) || {}).nome || '?', cupL = {}; vs.forEach(v => { const c = cupL[v.data] ||= {d:v.data, cli:v.cli, t:0, f:v.forma}; c.t += v.qtd * v.preco; });
+  const cupons_ = Object.values(cupL).sort((a, b) => a.d < b.d ? -1 : 1).map(c => ({...c, nome:c.cli ? nm(c.cli) : 'sem nome'}));
+  const novos = D.clientes.filter(c => c.tel && ((D.cfg.cadData || {})[c.id] ? diaChave(D.cfg.cadData[c.id]) === k : false)).map(c => c.nome);
+  const cobrou = Object.entries(D.cfg.cobrados || {}).filter(([cid, d]) => diaChave(d) === k).map(([cid]) => nm(cid));
+  const recompra = [...new Set(vs.map(v => v.cli).filter(Boolean))].filter(cid => D.vendas.some(x => x.cli === cid && diaChave(x.data) < k)).map(nm);
   const outros = diasNegocio().filter(d => d.k !== k && d.k < k).slice(-14);
-  return {k, vs, forma, prod, porHora, vendido, naHora, deFiado, custo, lucro, paes, cupons, horas, ini:min.length ? Math.min(...min) : 0, fim:min.length ? Math.max(...min) : 0,
+  return {k, vs, forma, prod, porHora, vendido, naHora, deFiado, custo, lucro, gastos, gastosL, cupons_, novos, cobrou, recompra, deve:devedores().map(d => ({nome:d.cli.nome, total:d.total, dias:dias(d.maisAntiga)})), paes, cupons, horas, ini:min.length ? Math.min(...min) : 0, fim:min.length ? Math.max(...min) : 0,
     pph:horas >= 0.25 ? paes / horas : null, lph:horas >= 0.25 ? lucro / horas : null, mLucro:outros.length ? media(outros.map(d => d.lucro)) : null, mPaes:outros.length ? media(outros.map(d => d.paes)) : null, nOutros:outros.length,
     pendente:devedores().reduce((s,d) => s + d.total, 0)};
 }
@@ -1581,7 +1587,7 @@ function textoResumo(r){
 async function notificaFecha(r){
   const corpo = textoResumo(r);
   toast('Fechamento do dia pronto (☰ > Resumo do dia)');
-  try{ if('Notification' in window && Notification.permission === 'granted'){ const reg = await navigator.serviceWorker.getRegistration(), o = {body:corpo, icon:'icone.svg', tag:'fech-' + r.k};
+  try{ if('Notification' in window && Notification.permission === 'granted'){ const reg = await navigator.serviceWorker.getRegistration(), o = {body:corpo, icon:'icone.svg', tag:'fech-' + r.k, data:{resumo:1}};
     reg ? reg.showNotification('Shalom · fechamento do dia', o) : new Notification('Shalom · fechamento do dia', o); } }catch(e){ console.warn('notificação:', e.message); }
 }
 function fechaDia(k, forca){
@@ -1611,6 +1617,10 @@ function checaFecha(){
   for(const k of [ontem, hk]){ if(fz[k] || !D.vendas.some(v => diaChave(v.data) === k)) continue; if(k === hk && agora.getHours() < fecHora()) continue; return fechaDia(k); }
 }
 setInterval(() => { checaFecha(); fecGota(); }, TESTE ? 1500 : 30000); setTimeout(checaFecha, 6000);
+// tocar na notificação abre direto o relatório do dia (?resumo=1 vem do aviso da nuvem; a mensagem vem do service worker quando o app já está aberto)
+const abreResumo = () => { if($('#folha').open) $('#folha').close(); telaResumoDia(); };
+if(/[?&]resumo=1/.test(location.search)){ setTimeout(abreResumo, 1800); try{ history.replaceState(null, '', location.pathname + location.search.replace(/[?&]resumo=1/, '').replace(/^&/, '?')); }catch(e){} }
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.resumo) abreResumo(); });
 function telaResumoDia(k){
   k ||= diaChave(new Date()); const r = resumoDia(k), dlg = $('#dlg'), ds = diasNegocio().map(d => d.k), i = ds.indexOf(k);
   const nome = new Date(k + 'T12:00').toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}), L = (a, b) => `<div class="l"><span>${a}</span><span>${b}</span></div>`;
@@ -1619,13 +1629,21 @@ function telaResumoDia(k){
   const dif = r.mLucro != null ? `${r.lucro >= r.mLucro ? '▲' : '▼'} média dos ${r.nOutros} dias antes: ${R(r.mLucro)}` : '';
   dlg.innerHTML = `<h3>Resumo · ${esc(nome)}</h3>
     <div class="c" style="font-size:28px;font-weight:700;margin:4px 0">${R(r.lucro)} <small style="font-size:12px;font-weight:400">lucro estimado</small></div><div class="peq">${dif}</div>
-    ${L('recebido (na hora + fiado pago)', R(r.naHora + r.deFiado))}${L('vendido no total', R(r.vendido))}${L('fiado novo (a receber)', R(r.forma.fiado))}${L('custo', R(r.custo))}
+    ${L('FATURAMENTO (vendido no dia)', R(r.vendido))}${['pix', 'dinheiro', 'cartao'].map(f => L('&nbsp;· ' + (f === 'cartao' ? 'cartão' : f), R(r.forma[f] || 0))).join('')}${L('&nbsp;· fiado (a receber)', R(r.forma.fiado || 0))}${L('recebido de verdade (na hora + fiado pago)', R(r.naHora + r.deFiado))}${L('fiado novo (a receber)', R(r.forma.fiado))}${L('custo dos pães', R(r.custo))}${L('gastos do dia', R(r.gastos))}${r.gastosL.map(g => L('&nbsp;· ' + esc(g.desc), R(g.valor))).join('')}
+    <div class="linha"><input id="gdes" placeholder="gasto (ex: gasolina)"><input id="gval" inputmode="decimal" placeholder="R$"><button class="bt" id="gadd">+ GASTO</button></div>
     ${L('pães / pedidos', r.paes + ' / ' + r.cupons)}${L('1ª e última venda', r.vs.length ? hhmm(r.ini) + ' – ' + hhmm(r.fim) : '—')}${L('horas trabalhadas', r.horas ? horasTxt(r.horas) : '—')}${L('pães por hora', r.pph ? r.pph.toFixed(1).replace('.', ',') : '—')}${L('lucro por hora', r.lph ? R(r.lph) : '—')}
     <div class="c" style="margin-top:10px"><b>VENDAS POR HORA (R$)</b></div>${graf || '<div class="peq">sem vendas</div>'}
     <div class="c" style="margin-top:10px"><b>POR FORMA</b></div>${['pix', 'dinheiro', 'cartao', 'fiado'].map(f => r.forma[f] ? L(f === 'cartao' ? 'cartão' : f, R(r.forma[f])) : '').join('')}
     <div class="c" style="margin-top:10px"><b>POR PRODUTO</b></div>${Object.values(r.prod).map(p => L(esc(p.n) + ' × ' + p.q, R(p.r))).join('')}
-    ${L('TOTAL A RECEBER (todos os pendentes)', R(r.pendente))}
+    <div class="c" style="margin-top:10px"><b>CADA VENDA (${r.cupons})</b></div>${r.cupons_.map(c => L(hhmm(new Date(c.d).getHours()*60 + new Date(c.d).getMinutes()) + ' · ' + esc(c.nome), R(c.t) + ' ' + (c.f === 'cartao' ? 'cartão' : c.f))).join('') || '<div class="peq">sem vendas</div>'}
+    <div class="c" style="margin-top:10px"><b>CLIENTES</b></div>
+    ${L('novos com número cadastrado', r.novos.length)}${r.novos.length ? `<div class="peq">${r.novos.map(esc).join(', ')}</div>` : ''}
+    ${L('compraram de novo', r.recompra.length)}${r.recompra.length ? `<div class="peq">${r.recompra.map(esc).join(', ')}</div>` : ''}
+    ${L('cobrados neste dia', r.cobrou.length)}${r.cobrou.length ? `<div class="peq">${r.cobrou.map(esc).join(', ')}</div>` : ''}
+    ${L('em débito agora', r.deve.length + ' · ' + R(r.pendente))}${r.deve.map(d => L('&nbsp;· ' + esc(d.nome), R(d.total) + ' · ' + d.dias + 'd')).join('')}
     <div class="linha tres"><button class="bt" id="rda" ${i <= 0 ? 'disabled' : ''}>‹ ANTES</button><button class="bt" id="rdx">FECHAR</button><button class="bt" id="rdp" ${i < 0 || i >= ds.length - 1 ? 'disabled' : ''}>DEPOIS ›</button></div>`;
+  $('#gadd').onclick = () => { const v = parseFloat(String($('#gval').value).replace(',', '.')), d = $('#gdes').value.trim(); if(!(v > 0)) return toast('coloque o valor do gasto');
+    D.cfg.gastos = {...(D.cfg.gastos || {}), [k]: [...((D.cfg.gastos || {})[k] || []), {desc:d || 'gasto', valor:v}]}; salvar(); telaResumoDia(k); };
   $('#rdx').onclick = () => dlg.close(); $('#rda').onclick = () => telaResumoDia(ds[i - 1]); $('#rdp').onclick = () => telaResumoDia(ds[i + 1]);
   if(!dlg.open) dlg.showModal();
 }
