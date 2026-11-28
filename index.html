@@ -1287,7 +1287,7 @@ function textoAgradece(c, n){
 function enviaAgradece(cid){   // devolve o timer (a venda desfeita cancela); só manda quando dá pra enviar sozinho pelo PC, nunca abre o WhatsApp à toa
   const f = fid(), c = cliPor(cid);
   if(!f.on || !c || !c.tel || ehLoja(c.tel) || !(ponteZap() && sb && usuario)) return null;
-  return setTimeout(async () => { try{ await responderZap({k:c.id, cli:c.id, tel:c.tel}, textoAgradece(c, pedidosDe(cid)), null, 'text', true); }catch(e){ console.warn('agradece:', e.message); } }, 5500);
+  return setTimeout(async () => { try{ await responderZap({k:c.id, cli:c.id, tel:c.tel}, textoAgradece(c, pedidosDe(cid)), null, 'text', true); (D.cfg.agrad ||= {})[cid + '|' + diaChave(new Date())] = hoje(); salvar(); }catch(e){ console.warn('agradece:', e.message); } }, 5500);
 }
 function telaFidel(){
   const f = fid(), dlg = $('#dlg'), ta = (id, rot, v) => `<label>${rot}</label><textarea id="${id}" rows="3">${esc(v)}</textarea>`;
@@ -1554,15 +1554,102 @@ function telaClientes(){
 // ===== Folha: Configurar + backup =====
 // ===== Menu ☰ (dados, mensagens, backup) e ⚙ (só a parte técnica) =====
 const SECOES = {dados:'Dados pessoais', cobranca:'Mensagens de cobrança', oferta:'Mensagens de oferta', backup:'Backup de segurança'};
+// ===== FECHAMENTO DO DIA (pedido dele 28/11): na hora marcada (ou ao abrir o app no dia seguinte) o app sozinho: calcula o dia, avisa (notificação),
+// agradece quem pagou e ainda não foi agradecido, e cobra a fila de fiado (COBRAR TODOS). Só roda com o app aberto (celular ou PC). =====
+const fecOn = () => !(D.cfg.fecha && D.cfg.fecha.on === false), fecHora = () => D.cfg.fecha && D.cfg.fecha.hora != null ? D.cfg.fecha.hora : 19;
+const K_FEC = 'paodemel_fechafila', K_FECC = 'paodemel_fechacobra', FEC = {ult:0, rodando:false};
+const fecFila = nova => { if(nova){ try{ localStorage.setItem(K_FEC, JSON.stringify(nova)); }catch(e){} return nova; } try{ return JSON.parse(localStorage.getItem(K_FEC)) || []; }catch(e){ return []; } };
+function resumoDia(k){
+  const vs = D.vendas.filter(v => diaChave(v.data) === k), pg = D.pagamentos.filter(p => diaChave(p.data) === k);
+  const forma = {pix:0, dinheiro:0, cartao:0, fiado:0}, prod = {}, porHora = Array(24).fill(0), min = [];
+  vs.forEach(v => { const t = v.qtd * v.preco, d = new Date(v.data); forma[v.forma] = (forma[v.forma] || 0) + t; porHora[d.getHours()] += t; min.push(d.getHours()*60 + d.getMinutes());
+    const pk = (D.cfg.prodVenda || {})[v.id] || 'pao', p = prod[pk] ||= {n:(prodPor(pk) || {}).n || pk, q:0, r:0}; p.q += v.qtd; p.r += t; });
+  const vendido = vs.reduce((s,v) => s + v.qtd*v.preco, 0), naHora = vendido - forma.fiado, deFiado = pg.reduce((s,p) => s + p.valor, 0), custo = vs.reduce((s,v) => s + custoDe(v), 0);
+  const paes = vs.reduce((s,v) => s + v.qtd, 0), cupons = new Set(vs.map(v => v.data)).size, horas = min.length ? (Math.max(...min) - Math.min(...min)) / 60 : 0, lucro = naHora + deFiado - custo;
+  const outros = diasNegocio().filter(d => d.k !== k && d.k < k).slice(-14);
+  return {k, vs, forma, prod, porHora, vendido, naHora, deFiado, custo, lucro, paes, cupons, horas, ini:min.length ? Math.min(...min) : 0, fim:min.length ? Math.max(...min) : 0,
+    pph:horas >= 0.25 ? paes / horas : null, lph:horas >= 0.25 ? lucro / horas : null, mLucro:outros.length ? media(outros.map(d => d.lucro)) : null, mPaes:outros.length ? media(outros.map(d => d.paes)) : null, nOutros:outros.length,
+    pendente:devedores().reduce((s,d) => s + d.total, 0)};
+}
+function textoResumo(r){
+  const dif = r.mLucro != null && r.mLucro > 0 ? ' (' + (r.lucro >= r.mLucro ? '+' : '') + Math.round((r.lucro / r.mLucro - 1) * 100) + '% vs média)' : '';
+  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
+}
+async function notificaFecha(r){
+  const corpo = textoResumo(r);
+  toast('Fechamento do dia pronto (☰ > Resumo do dia)');
+  try{ if('Notification' in window && Notification.permission === 'granted'){ const reg = await navigator.serviceWorker.getRegistration(), o = {body:corpo, icon:'icone.svg', tag:'fech-' + r.k};
+    reg ? reg.showNotification('Shalom · fechamento do dia', o) : new Notification('Shalom · fechamento do dia', o); } }catch(e){ console.warn('notificação:', e.message); }
+}
+function fechaDia(k, forca){
+  const fz = (D.cfg.fechados ||= {}); if(fz[k] && !forca) return; fz[k] = hoje(); salvar();
+  const r = resumoDia(k); notificaFecha(r);
+  const ag = (D.cfg.agrad ||= {}), vistos = new Set(), q = fecFila();
+  r.vs.forEach(v => { if(v.forma === 'fiado' || !v.cli || vistos.has(v.cli)) return; vistos.add(v.cli); if(!ag[v.cli + '|' + k] && !q.some(x => x.cid === v.cli)) q.push({cid:v.cli, k}); });
+  fecFila(q); localStorage.setItem(K_FECC, '1'); fecGota();
+}
+async function fecGota(){   // 1 agradecimento a cada 3 min (limite do WhatsApp do PC); acabando, começa a cobrança da fila
+  if(FEC.rodando || !usuario || !sb || !ponteZap()) return;
+  const q = fecFila();
+  if(!q.length){ if(localStorage.getItem(K_FECC) === '1' && !CT){ localStorage.removeItem(K_FECC); const fila = filaTodos();
+      if(D.cfg.chavePix && fila.length && (EXT || TESTE)){ CT = {itens:fila.map(d => ({cid:d.cid, nome:d.cli.nome, total:d.total, fila:'', st:'falta', k:proxEtapa(d)})), i:0, prox:0, timer:null, passo:passoTodos(fila.length)}; vaiTodos(); toast('cobrando ' + fila.length + ' pendente' + (fila.length === 1 ? '' : 's')); } }
+    return; }
+  if(Date.now() - FEC.ult < (TESTE ? 400 : 180000)) return;
+  if(!TESTE && Object.values(MSG.m).filter(m => m.entrega === 'fila').length >= 3) return;
+  FEC.rodando = true; FEC.ult = Date.now(); const it = q[0]; fecFila(q.slice(1));
+  try{ const c = cliPor(it.cid); if(c && c.tel && !ehLoja(c.tel) && !(D.cfg.agrad || {})[it.cid + '|' + it.k]){
+      await responderZap({k:c.id, cli:c.id, tel:c.tel}, textoAgradece(c, pedidosDe(it.cid)), null, 'text', true); (D.cfg.agrad ||= {})[it.cid + '|' + it.k] = hoje(); salvar(); }
+  }catch(e){ console.warn('fechamento (agradecer):', e.message); }
+  FEC.rodando = false;
+}
+function checaFecha(){
+  if(!fecOn() || !D.vendas.length) return;
+  const agora = new Date(), hk = diaChave(agora), ontem = diaChave(new Date(agora.getTime() - 864e5)), fz = D.cfg.fechados || {};
+  for(const k of [ontem, hk]){ if(fz[k] || !D.vendas.some(v => diaChave(v.data) === k)) continue; if(k === hk && agora.getHours() < fecHora()) continue; return fechaDia(k); }
+}
+setInterval(() => { checaFecha(); fecGota(); }, TESTE ? 1500 : 30000); setTimeout(checaFecha, 6000);
+function telaResumoDia(k){
+  k ||= diaChave(new Date()); const r = resumoDia(k), dlg = $('#dlg'), ds = diasNegocio().map(d => d.k), i = ds.indexOf(k);
+  const nome = new Date(k + 'T12:00').toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}), L = (a, b) => `<div class="l"><span>${a}</span><span>${b}</span></div>`;
+  const maxH = Math.max(...r.porHora, 1), h0 = Math.max(0, r.porHora.findIndex(x => x) - 0), h1 = r.porHora.length - 1 - [...r.porHora].reverse().findIndex(x => x), faixa = r.vs.length ? r.porHora.slice(h0, h1 + 1) : [];
+  const graf = faixa.length ? `<div style="display:flex;gap:3px;align-items:flex-end;height:70px;margin:8px 0 2px">${faixa.map((v, j) => `<i style="flex:1;background:var(--verm,#b33);height:${Math.max(v / maxH * 100, v ? 4 : 0)}%" title="${h0 + j}h: ${R(v)}"></i>`).join('')}</div><div style="display:flex;gap:3px;font-size:9px;text-align:center">${faixa.map((v, j) => `<span style="flex:1">${h0 + j}h</span>`).join('')}</div>` : '';
+  const dif = r.mLucro != null ? `${r.lucro >= r.mLucro ? '▲' : '▼'} média dos ${r.nOutros} dias antes: ${R(r.mLucro)}` : '';
+  dlg.innerHTML = `<h3>Resumo · ${esc(nome)}</h3>
+    <div class="c" style="font-size:28px;font-weight:700;margin:4px 0">${R(r.lucro)} <small style="font-size:12px;font-weight:400">lucro estimado</small></div><div class="peq">${dif}</div>
+    ${L('recebido (na hora + fiado pago)', R(r.naHora + r.deFiado))}${L('vendido no total', R(r.vendido))}${L('fiado novo (a receber)', R(r.forma.fiado))}${L('custo', R(r.custo))}
+    ${L('pães / pedidos', r.paes + ' / ' + r.cupons)}${L('1ª e última venda', r.vs.length ? hhmm(r.ini) + ' – ' + hhmm(r.fim) : '—')}${L('horas trabalhadas', r.horas ? horasTxt(r.horas) : '—')}${L('pães por hora', r.pph ? r.pph.toFixed(1).replace('.', ',') : '—')}${L('lucro por hora', r.lph ? R(r.lph) : '—')}
+    <div class="c" style="margin-top:10px"><b>VENDAS POR HORA (R$)</b></div>${graf || '<div class="peq">sem vendas</div>'}
+    <div class="c" style="margin-top:10px"><b>POR FORMA</b></div>${['pix', 'dinheiro', 'cartao', 'fiado'].map(f => r.forma[f] ? L(f === 'cartao' ? 'cartão' : f, R(r.forma[f])) : '').join('')}
+    <div class="c" style="margin-top:10px"><b>POR PRODUTO</b></div>${Object.values(r.prod).map(p => L(esc(p.n) + ' × ' + p.q, R(p.r))).join('')}
+    ${L('TOTAL A RECEBER (todos os pendentes)', R(r.pendente))}
+    <div class="linha tres"><button class="bt" id="rda" ${i <= 0 ? 'disabled' : ''}>‹ ANTES</button><button class="bt" id="rdx">FECHAR</button><button class="bt" id="rdp" ${i < 0 || i >= ds.length - 1 ? 'disabled' : ''}>DEPOIS ›</button></div>`;
+  $('#rdx').onclick = () => dlg.close(); $('#rda').onclick = () => telaResumoDia(ds[i - 1]); $('#rdp').onclick = () => telaResumoDia(ds[i + 1]);
+  if(!dlg.open) dlg.showModal();
+}
+function telaFecha(){
+  const dlg = $('#dlg'), f = D.cfg.fecha || {}, perm = 'Notification' in window ? Notification.permission : 'indisponivel';
+  dlg.innerHTML = `<h3>Fechamento do dia</h3>
+    <label><input type="checkbox" id="fon" ${fecOn() ? 'checked' : ''}> Fechar o dia sozinho: calcular, avisar, agradecer quem pagou e cobrar os pendentes</label>
+    <div class="linha" style="margin-top:6px"><div><label>HORA DO FECHAMENTO</label><input id="fh" inputmode="numeric" value="${fecHora()}"></div><div><label>AVISOS NO CELULAR</label><button class="bt" id="fnot" ${perm === 'granted' ? 'disabled' : ''}>${perm === 'granted' ? 'LIGADOS ✓' : perm === 'denied' ? 'BLOQUEADOS (liberar no navegador)' : 'LIGAR AVISOS'}</button></div></div>
+    <div class="peq">Roda na hora marcada ou quando o app abrir no dia seguinte, <b>só com o app aberto</b>. Agradece 1 a cada 3 min e depois cobra a fila (1 por minuto), pelo WhatsApp do PC ligado. Nada sai pra quem já foi cobrado há menos de ${D.cfg.intervalo || 3} dias ou prometeu pagar.</div>
+    <div class="linha tres"><button class="bt" id="fx2">VOLTAR</button><button class="bt" id="fag">FECHAR HOJE AGORA</button><button class="bt cheio" id="fs">SALVAR</button></div>`;
+  $('#fx2').onclick = () => dlg.close();
+  $('#fnot').onclick = async () => { try{ await Notification.requestPermission(); }catch(e){} telaFecha(); };
+  $('#fs').onclick = () => { D.cfg.fecha = {on:$('#fon').checked, hora:Math.min(23, Math.max(0, parseInt($('#fh').value) || 19))}; salvar(); dlg.close(); toast('salvo'); };
+  $('#fag').onclick = () => { dlg.close(); fechaDia(diaChave(new Date()), true); setTimeout(() => telaResumoDia(), 300); };
+  dlg.showModal();
+}
 function telaMenu(){
   const f = $('#folha'); f.classList.remove('zap'); delete f.dataset.k;
   const falta = {dados: !D.cfg.chavePix ? 'falta a chave Pix' : '', backup: !D.cfg.ultimoBackup ? 'nunca feito' : dias(D.cfg.ultimoBackup)+' dias atrás'};
   f.innerHTML = `<button class="bt fechar" style="padding:8px 12px" id="fx">FECHAR</button><h3>Menu</h3>
     <button class="menu-it" id="mAtu"><b>⟳ Atualizar o app</b><small>pega a versão nova</small><span>›</span></button>
+    <button class="menu-it" id="mRes"><b>Resumo do dia</b><small>lucro, gráfico por hora, tabela</small><span>›</span></button>
+    <button class="menu-it" id="mFec"><b>Fechamento automático</b><small>${fecOn() ? 'todo dia às ' + fecHora() + 'h' : 'desligado'}</small><span>›</span></button>
     <button class="menu-it" id="mFid"><b>Agradecimento e brinde</b><small>${fid().on ? 'a cada ' + fid().meta + ' pedidos' : 'desligado'}</small><span>›</span></button>
     ${Object.keys(SECOES).map(k=>`<button class="menu-it" data-sec="${k}"><b>${SECOES[k]}</b>${falta[k]?`<small>${falta[k]}</small>`:''}<span>›</span></button>`).join('')}
     <button class="menu-it" data-sec="cfg"><b>Ajustes do app</b><small>conta</small><span>›</span></button>`;
-  $('#fx').onclick=()=>f.close(); $('#mAtu').onclick=atualizaApp; $('#mFid').onclick=()=>{ f.close(); telaFidel(); };
+  $('#fx').onclick=()=>f.close(); $('#mAtu').onclick=atualizaApp; $('#mFid').onclick=()=>{ f.close(); telaFidel(); }; $('#mRes').onclick=()=>{ f.close(); telaResumoDia(); }; $('#mFec').onclick=()=>{ f.close(); telaFecha(); };
   f.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=> b.dataset.sec==='cfg' ? telaConfig() : telaSecao(b.dataset.sec));
   troca(f, 'menu'); if(!f.open) f.showModal();
 }
