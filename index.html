@@ -1268,7 +1268,7 @@ function avisaFiado(c, qtd, valor){
 }
 // ===== AGRADECIMENTO + FIDELIDADE (pedido dele 28/11): quem paga na hora recebe 1 mensagem: agradecimento + "pedido X de 10, faltam Y pro brinde". Cada 10 pedidos (editável) = 1 brinde. =====
 // 1 mensagem só (agradece + contador) em vez de 2: o WhatsApp do PC tem limite por hora e 2 por venda enche o cliente.
-const FID0 = {on:true, meta:10, premio:'1 pão de mel de brinde',
+const FID0 = {on:true, contador:false, meta:10, premio:'1 pão de mel de brinde',
   msgAg:'NÓS DA SHALOM, SHALOM DELÍCIAS CASEIRAS, agradecemos a sua confiança, {nome}! 🙏 Queremos seu feedback mais tarde!',
   msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁',
   msgGanhou:'Parabéns! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.'};
@@ -1281,7 +1281,7 @@ function pedidosDe(cid){   // 1 pedido = 1 cupom (vendas do mesmo cliente na mes
 const brindesPend = cid => Math.floor(pedidosDe(cid) / (fid().meta || 10)) - ((D.cfg.resgates || {})[cid] || 0);
 function textoAgradece(c, n){
   const f = fid(), meta = f.meta || 10, ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
-  const t = (f.msgAg + '\n\n' + (ganhou ? f.msgGanhou : f.msgPed)).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio);
+  const t = (f.contador ? f.msgAg + '\n\n' + (ganhou ? f.msgGanhou : f.msgPed) : f.msgAg)   // contador de pedidos só sai com "contador" ligado (28/11: mensagem ainda não decidida).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio);
   return preencher(t, c, {}).trim();
 }
 function enviaAgradece(cid){   // devolve o timer (a venda desfeita cancela); só manda quando dá pra enviar sozinho pelo PC, nunca abre o WhatsApp à toa
@@ -1293,13 +1293,14 @@ function telaFidel(){
   const f = fid(), dlg = $('#dlg'), ta = (id, rot, v) => `<label>${rot}</label><textarea id="${id}" rows="3">${esc(v)}</textarea>`;
   dlg.innerHTML = `<h3>Agradecimento e brinde</h3>
     <label><input type="checkbox" id="fon" ${f.on ? 'checked' : ''}> Mandar mensagem a quem paga na hora (pix, dinheiro, cartão)</label>
+    <label><input type="checkbox" id="fcon" ${f.contador ? 'checked' : ''}> Incluir o contador de pedidos na mensagem (desligado até decidirmos o texto)</label>
     <div class="linha" style="margin-top:6px"><div><label>PEDIDOS PRO BRINDE</label><input id="fmeta" inputmode="numeric" value="${f.meta}"></div><div><label>BRINDE</label><input id="fpre" value="${esc(f.premio)}"></div></div>
     ${ta('fag', 'AGRADECIMENTO', f.msgAg)}${ta('fped', 'CONTADOR (todo pedido)', f.msgPed)}${ta('fgan', 'QUANDO GANHA O BRINDE', f.msgGanhou)}
     <div class="peq">Use {nome} {n} {meta} {faltam} {premio}. Cada pedido (cupom) conta 1, de qualquer valor; fiado só conta depois de pago. O envio sai pelo WhatsApp do PC (precisa estar logado e com o PC ligado).</div>
     <div class="linha"><button class="bt" id="fx2">VOLTAR</button><button class="bt cheio" id="fs">SALVAR</button></div>`;
   $('#fx2').onclick = () => dlg.close();
   $('#fs').onclick = () => { const m = parseInt($('#fmeta').value) || 10;
-    D.cfg.fidel = {on:$('#fon').checked, meta:Math.max(2, m), premio:$('#fpre').value.trim() || FID0.premio, msgAg:$('#fag').value.trim() || FID0.msgAg, msgPed:$('#fped').value.trim() || FID0.msgPed, msgGanhou:$('#fgan').value.trim() || FID0.msgGanhou};
+    D.cfg.fidel = {on:$('#fon').checked, contador:$('#fcon').checked, meta:Math.max(2, m), premio:$('#fpre').value.trim() || FID0.premio, msgAg:$('#fag').value.trim() || FID0.msgAg, msgPed:$('#fped').value.trim() || FID0.msgPed, msgGanhou:$('#fgan').value.trim() || FID0.msgGanhou};
     salvar(); dlg.close(); toast('salvo'); pintaTags(); };
   dlg.showModal();
 }
@@ -1442,6 +1443,7 @@ function cobrarTodos(){
 }
 async function vaiTodos(){
   if(!CT) return;
+  if(CT.auto && !fecJanela()){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('22h: parei a cobrança automática (' + n + ' ficam pra amanhã)'); }
   const it = CT.itens[CT.i]; if(!it) return fimTodos();
   const d = devedores().find(x => x.cid === it.cid);
   if(!d || !d.cli.tel || ehLoja(d.cli.tel)){ it.st = 'pulado'; return proxTodos(0); }   // pagou no meio do caminho / sem número
@@ -1556,7 +1558,8 @@ function telaClientes(){
 const SECOES = {dados:'Dados pessoais', cobranca:'Mensagens de cobrança', oferta:'Mensagens de oferta', backup:'Backup de segurança'};
 // ===== FECHAMENTO DO DIA (pedido dele 28/11): na hora marcada (ou ao abrir o app no dia seguinte) o app sozinho: calcula o dia, avisa (notificação),
 // agradece quem pagou e ainda não foi agradecido, e cobra a fila de fiado (COBRAR TODOS). Só roda com o app aberto (celular ou PC). =====
-const fecOn = () => !(D.cfg.fecha && D.cfg.fecha.on === false), fecHora = () => D.cfg.fecha && D.cfg.fecha.hora != null ? D.cfg.fecha.hora : 19;
+const fecOn = () => !(D.cfg.fecha && D.cfg.fecha.on === false), fecHora = () => D.cfg.fecha && D.cfg.fecha.hora != null ? D.cfg.fecha.hora : 20;
+const fecJanela = () => { const h = new Date().getHours(); return TESTE || (h >= fecHora() && h < 22); };   // só manda mensagem entre a hora do fechamento e 22h (nunca de madrugada)
 const K_FEC = 'paodemel_fechafila', K_FECC = 'paodemel_fechacobra', FEC = {ult:0, rodando:false};
 const fecFila = nova => { if(nova){ try{ localStorage.setItem(K_FEC, JSON.stringify(nova)); }catch(e){} return nova; } try{ return JSON.parse(localStorage.getItem(K_FEC)) || []; }catch(e){ return []; } };
 function resumoDia(k){
@@ -1589,10 +1592,10 @@ function fechaDia(k, forca){
   fecFila(q); localStorage.setItem(K_FECC, '1'); fecGota();
 }
 async function fecGota(){   // 1 agradecimento a cada 3 min (limite do WhatsApp do PC); acabando, começa a cobrança da fila
-  if(FEC.rodando || !usuario || !sb || !ponteZap()) return;
+  if(FEC.rodando || !usuario || !sb || !ponteZap() || !fecJanela()) return;
   const q = fecFila();
   if(!q.length){ if(localStorage.getItem(K_FECC) === '1' && !CT){ localStorage.removeItem(K_FECC); const fila = filaTodos();
-      if(D.cfg.chavePix && fila.length && (EXT || TESTE)){ CT = {itens:fila.map(d => ({cid:d.cid, nome:d.cli.nome, total:d.total, fila:'', st:'falta', k:proxEtapa(d)})), i:0, prox:0, timer:null, passo:passoTodos(fila.length)}; vaiTodos(); toast('cobrando ' + fila.length + ' pendente' + (fila.length === 1 ? '' : 's')); } }
+      if(D.cfg.chavePix && fila.length && (EXT || TESTE)){ CT = {itens:fila.map(d => ({cid:d.cid, nome:d.cli.nome, total:d.total, fila:'', st:'falta', k:proxEtapa(d)})), i:0, prox:0, timer:null, passo:passoTodos(fila.length), auto:true}; vaiTodos(); toast('cobrando ' + fila.length + ' pendente' + (fila.length === 1 ? '' : 's')); } }
     return; }
   if(Date.now() - FEC.ult < (TESTE ? 400 : 180000)) return;
   if(!TESTE && Object.values(MSG.m).filter(m => m.entrega === 'fila').length >= 3) return;
@@ -1631,11 +1634,11 @@ function telaFecha(){
   dlg.innerHTML = `<h3>Fechamento do dia</h3>
     <label><input type="checkbox" id="fon" ${fecOn() ? 'checked' : ''}> Fechar o dia sozinho: calcular, avisar, agradecer quem pagou e cobrar os pendentes</label>
     <div class="linha" style="margin-top:6px"><div><label>HORA DO FECHAMENTO</label><input id="fh" inputmode="numeric" value="${fecHora()}"></div><div><label>AVISOS NO CELULAR</label><button class="bt" id="fnot" ${perm === 'granted' ? 'disabled' : ''}>${perm === 'granted' ? 'LIGADOS ✓' : perm === 'denied' ? 'BLOQUEADOS (liberar no navegador)' : 'LIGAR AVISOS'}</button></div></div>
-    <div class="peq">Roda na hora marcada ou quando o app abrir no dia seguinte, <b>só com o app aberto</b>. Agradece 1 a cada 3 min e depois cobra a fila (1 por minuto), pelo WhatsApp do PC ligado. Nada sai pra quem já foi cobrado há menos de ${D.cfg.intervalo || 3} dias ou prometeu pagar.</div>
+    <div class="peq">Começa na hora marcada e <b>só manda mensagem até as 22h</b> (o que sobrar vai pro dia seguinte). Precisa do app aberto. Agradece 1 a cada 3 min e depois cobra a fila (1 por minuto), pelo WhatsApp do PC ligado. Nada sai pra quem já foi cobrado há menos de ${D.cfg.intervalo || 3} dias ou prometeu pagar.</div>
     <div class="linha tres"><button class="bt" id="fx2">VOLTAR</button><button class="bt" id="fag">FECHAR HOJE AGORA</button><button class="bt cheio" id="fs">SALVAR</button></div>`;
   $('#fx2').onclick = () => dlg.close();
   $('#fnot').onclick = async () => { try{ await Notification.requestPermission(); }catch(e){} telaFecha(); };
-  $('#fs').onclick = () => { D.cfg.fecha = {on:$('#fon').checked, hora:Math.min(23, Math.max(0, parseInt($('#fh').value) || 19))}; salvar(); dlg.close(); toast('salvo'); };
+  $('#fs').onclick = () => { D.cfg.fecha = {on:$('#fon').checked, hora:Math.min(23, Math.max(0, parseInt($('#fh').value) || 20))}; salvar(); dlg.close(); toast('salvo'); };
   $('#fag').onclick = () => { dlg.close(); fechaDia(diaChave(new Date()), true); setTimeout(() => telaResumoDia(), 300); };
   dlg.showModal();
 }
