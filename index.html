@@ -35,7 +35,13 @@ header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity
 #btCfg{position:relative}
 .nuvem{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--kraft);background:transparent}
 .nuvem.ok{background:var(--verde)}.nuvem.indo{background:var(--mel)}.nuvem.off{background:var(--verm)}
-#entrar .erro{color:var(--verm);font-size:11.5px;min-height:16px;margin-top:8px}
+#entrar .erro,#trava .erro{color:var(--verm);font-size:11.5px;min-height:16px;margin-top:8px}
+#trava{position:fixed;inset:0;z-index:99999;background:#1a120c;display:grid;place-items:center;padding:20px}
+#trava[hidden]{display:none}
+#trava .tvc{width:100%;max-width:320px;text-align:center;color:var(--papel);display:grid;gap:10px}
+#trava .tvt{font-family:"Special Elite",Archivo,sans-serif;font-size:24px;letter-spacing:2px}
+#trava input{width:100%;font-size:26px;text-align:center;letter-spacing:8px;padding:10px;border-radius:2px;border:1px solid var(--kraft)}
+#trava .bt{background:var(--kraft);color:var(--tinta)}
 
 /* páginas que deslizam (celular) */
 .paginas{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;z-index:1;overscroll-behavior-x:contain}
@@ -498,15 +504,27 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 <dialog id="dlg"></dialog>
 <dialog id="folha" class="folha"></dialog>
 <dialog id="entrar">
-  <h3>Entrar</h3>
-  <div class="peq">Seus clientes e vendas ficam na sua conta. O mesmo login no PC e no celular mostra os mesmos dados.</div>
+  <h3 id="eTit">Entrar</h3>
+  <div class="peq" id="eDica">Seus clientes e vendas ficam na sua conta. O mesmo login no PC e no celular mostra os mesmos dados. Depois de entrar, o app fica salvo neste aparelho.</div>
   <form id="fEntrar">
     <label>E-MAIL</label><input id="eEmail" type="email" autocomplete="username" required>
-    <label>SENHA</label><input id="eSenha" type="password" autocomplete="current-password" required>
+    <label>SENHA</label><input id="eSenha" type="password" autocomplete="current-password" required minlength="6">
+    <div id="eSenha2w" hidden><label>REPETIR A SENHA</label><input id="eSenha2" type="password" autocomplete="new-password" minlength="6"></div>
     <div class="erro" id="eErro"></div>
     <div class="linha" style="grid-template-columns:1fr"><button class="bt cheio" id="eBt">ENTRAR</button></div>
   </form>
+  <div class="linha" style="grid-template-columns:1fr;margin-top:8px"><button class="bt" type="button" id="eTroca">NÃO TEM CONTA? CRIAR CONTA</button></div>
 </dialog>
+<div id="trava" hidden>
+  <div class="tvc">
+    <div class="tvt">PÃO DE MEL</div>
+    <div class="peq" id="tvMsg">Toque pra abrir</div>
+    <div id="tvPin" hidden><input id="tvPinI" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN"><button class="bt cheio" id="tvPinB">ABRIR</button></div>
+    <button class="bt cheio" id="tvBio" hidden>ABRIR COM DIGITAL / ROSTO</button>
+    <div class="erro" id="tvErr"></div>
+    <button class="bt" id="tvSair" style="margin-top:14px;font-size:10px">ESQUECI · SAIR E ENTRAR COM A SENHA</button>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -1727,10 +1745,11 @@ function telaSecao(k){
 function telaConfig(){   // decisão dele 25/11: só o necessário (conta). Preços, custo, dias, PC e etiqueta seguem com os valores de hoje; tema claro/escuro etc. entram depois
   const f = $('#folha'); f.classList.remove('zap'); delete f.dataset.k;
   f.innerHTML = `<button class="bt fechar" style="padding:8px 12px" id="fx">FECHAR</button><h3>Ajustes do app</h3>
+    ${blocoTrava()}
     ${sb ? `<div class="ficha"><b style="font-family:Archivo">Conta (nuvem)</b>
     <div class="peq" style="margin:6px 0">${usuario ? 'Entrou como <b>'+esc(usuario.email)+'</b>. ' : 'Fora da conta. '}${{ok:'Tudo salvo na nuvem.', indo:'Enviando...', off:'Sem nuvem agora'+(erroNuvem?' ('+esc(erroNuvem)+')':'')+': fica guardado neste aparelho e sobe sozinho quando der.'}[estadoNuvem]||''}</div>
     <div class="linha" style="margin-top:0"><button class="bt" id="ksinc">ATUALIZAR AGORA</button><button class="bt" id="ksair">${usuario?'SAIR DA CONTA':'ENTRAR'}</button></div></div>` : '<div class="ficha peq">Sem nuvem neste aparelho.</div>'}`;
-  $('#fx').onclick=()=>f.close();
+  $('#fx').onclick=()=>f.close(); ligaBlocoTrava(f);
   if(sb){ $('#ksinc').onclick=async()=>{ await sincronizar(); telaConfig(); toast(estadoNuvem==='ok'?'nuvem em dia':'sem nuvem agora'); };
     $('#ksair').onclick=()=>usuario ? sair() : (f.close(), pedirLogin()); }
   troca(f, 'cfg'); if(!f.open) f.showModal();
@@ -3150,12 +3169,102 @@ function pedirLogin(){
 }
 $('#entrar').addEventListener('cancel', e => e.preventDefault());   // sem login não fecha
 $('#fEntrar').onsubmit = async e => {
-  e.preventDefault(); const bt = $('#eBt'); bt.disabled = true; bt.textContent = 'ENTRANDO...'; $('#eErro').textContent = '';
-  const {data, error} = await sb.auth.signInWithPassword({email: $('#eEmail').value.trim(), password: $('#eSenha').value});
-  bt.disabled = false; bt.textContent = 'ENTRAR';
+  e.preventDefault(); const bt = $('#eBt'), novo = CRIA; bt.disabled = true; bt.textContent = novo ? 'CRIANDO...' : 'ENTRANDO...'; $('#eErro').textContent = ''; $('#eErro').style.color = '';
+  const em = $('#eEmail').value.trim(), sn = $('#eSenha').value;
+  if(novo && sn !== $('#eSenha2').value){ bt.disabled = false; bt.textContent = 'CRIAR CONTA'; return $('#eErro').textContent = 'As duas senhas não são iguais.'; }
+  const {data, error} = novo ? await sb.auth.signUp({email: em, password: sn}) : await sb.auth.signInWithPassword({email: em, password: sn});
+  bt.disabled = false; bt.textContent = novo ? 'CRIAR CONTA' : 'ENTRAR';
+  if(novo && !error && !data.session){   // o projeto exige confirmar o e-mail
+    $('#eErro').style.color = 'var(--verde)'; return $('#eErro').textContent = 'Quase lá! Mandamos um e-mail pra ' + em + '. Abra e toque no link; depois volte aqui e toque em ENTRAR.';
+  }
+  if(novo && error) return $('#eErro').textContent = /not allowed|disabled/i.test(error.message) ? 'Cadastro novo ainda não está aberto. Fale com o dono do app.' : /already|registered/i.test(error.message) ? 'Este e-mail já tem conta. Toque em ENTRAR.' : /password/i.test(error.message) ? 'Senha fraca: use 6 ou mais caracteres.' : /rate|limit/i.test(error.message) ? 'Muitas tentativas. Espere alguns minutos.' : error.message;
   if(error) return $('#eErro').textContent = /invalid/i.test(error.message) ? 'E-mail ou senha errados.' : (navigator.onLine ? error.message : 'Sem internet: precisa de internet pra entrar a 1ª vez.');
-  $('#eSenha').value = ''; $('#entrar').close(); entrou(data.user);
+  $('#eSenha').value = ''; $('#eSenha2').value = ''; $('#entrar').close(); entrou(data.session ? data.session.user : data.user); ofereceTrava();
 };
+let CRIA = false;
+function modoConta(criar){
+  CRIA = criar; $('#eTit').textContent = criar ? 'Criar conta' : 'Entrar'; $('#eBt').textContent = criar ? 'CRIAR CONTA' : 'ENTRAR';
+  $('#eSenha2w').hidden = !criar; $('#eSenha2').required = criar; $('#eSenha').autocomplete = criar ? 'new-password' : 'current-password';
+  $('#eTroca').textContent = criar ? 'JÁ TENHO CONTA: ENTRAR' : 'NÃO TEM CONTA? CRIAR CONTA'; $('#eErro').textContent = ''; $('#eErro').style.color = '';
+  $('#eDica').textContent = criar ? 'Cada pessoa tem a sua conta, com os seus clientes e vendas (ninguém vê os dados dos outros). Use um e-mail que você acessa.' : 'Seus clientes e vendas ficam na sua conta. O mesmo login no PC e no celular mostra os mesmos dados. Depois de entrar, o app fica salvo neste aparelho.';
+}
+$('#eTroca').onclick = () => modoConta(!CRIA);
+
+// ===== Trava de abertura (biometria WebAuthn ou PIN): só trava ESTE aparelho; a senha da conta continua no servidor =====
+// Guardado no aparelho (localStorage real, nunca na nuvem): {t:'bio', id:<credencial>} ou {t:'pin', s:<sal>, h:<hash>}
+const K_TRAVA = 'paodemel_trava', K_TRAVA_NAO = 'paodemel_trava_nao', TRAVA_SEG = 60;
+const LS = window.localStorage;   // a trava não passa pelo modo teste (que troca o localStorage por memória)
+const lerTrava = () => { try{ return JSON.parse(LS.getItem(K_TRAVA)); }catch(e){ return null; } };
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const bioOk = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+async function hashPin(pin, sal){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ':' + pin)); return b64(b); }
+let travada = false, saiuEm = 0;
+function travaPede(){
+  const t = lerTrava(); if(!t) return;
+  travada = true; $('#trava').hidden = false; $('#tvErr').textContent = ''; $('#tvPinI').value = '';
+  $('#tvPin').hidden = t.t !== 'pin'; $('#tvBio').hidden = t.t !== 'bio';
+  $('#tvMsg').textContent = t.t === 'pin' ? 'Digite o PIN pra abrir' : 'Toque pra abrir';
+  if(t.t === 'pin') setTimeout(() => $('#tvPinI').focus(), 50); else travaBio();
+}
+function travaSolta(){ travada = false; $('#trava').hidden = true; $('#tvPinI').value = ''; }
+async function verificaBio(id){
+  const r = await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), timeout:60000, userVerification:'required', rpId:location.hostname, allowCredentials:[{type:'public-key', id:deB64(id)}]}});
+  return !!r;
+}
+async function travaBio(){
+  const t = lerTrava(); if(!t || t.t !== 'bio') return;
+  try{ if(await verificaBio(t.id)) travaSolta(); else $('#tvErr').textContent = 'Não abriu. Toque no botão pra tentar de novo.'; }
+  catch(e){ $('#tvErr').textContent = 'Não abriu. Toque no botão pra tentar de novo.'; }
+}
+$('#tvBio').onclick = travaBio;
+$('#tvPinB').onclick = async () => {
+  const t = lerTrava(), p = $('#tvPinI').value; if(!t || t.t !== 'pin') return;
+  if(await hashPin(p, t.s) === t.h) travaSolta(); else { $('#tvErr').textContent = 'PIN errado.'; $('#tvPinI').value = ''; }
+};
+$('#tvPinI').onkeydown = e => { if(e.key === 'Enter') $('#tvPinB').click(); };
+$('#tvSair').onclick = async () => { if(!confirm('Sair da conta neste aparelho? Você entra de novo com e-mail e senha (e pode refazer a trava).')) return; LS.removeItem(K_TRAVA); travaSolta(); if(usuario) sair(); else pedirLogin(); };
+async function ativaBio(){
+  if(!bioOk()) throw new Error('Este aparelho/navegador não libera digital ou rosto aqui. Use o PIN.');
+  const c = await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:'Pão de Mel', id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)), name:'aparelho', displayName:'Este aparelho'}, pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged'}, timeout:60000}});
+  LS.setItem(K_TRAVA, JSON.stringify({t:'bio', id:b64(c.rawId)}));
+}
+async function ativaPin(pin){
+  if(!/^\d{4,6}$/.test(pin)) throw new Error('O PIN tem de ter de 4 a 6 números.');
+  const s = b64(crypto.getRandomValues(new Uint8Array(12)));
+  LS.setItem(K_TRAVA, JSON.stringify({t:'pin', s, h:await hashPin(pin, s)}));
+}
+function pedePin(){ const p = prompt('Escolha um PIN de 4 a 6 números:'); if(p === null) return Promise.resolve(false); return ativaPin(p.trim()).then(() => true); }
+async function escolheTrava(tipo){
+  try{ if(tipo === 'bio') await ativaBio(); else if(!await pedePin()) return false; toast('trava ligada'); return true; }
+  catch(e){ toast(e && e.name === 'NotAllowedError' ? 'cancelado' : (e.message || 'não deu')); return false; }
+}
+function ofereceTrava(){   // depois do 1º login: pergunta 1 vez (não atrapalha a venda: "agora não" some pra sempre; dá pra ligar em Ajustes)
+  if(lerTrava() || LS.getItem(K_TRAVA_NAO)) return;
+  const d = $('#dlg'); d.innerHTML = `<h3>Proteger o app?</h3><div class="peq">Pra abrir com digital ou rosto, como app de banco. Leva 5 segundos. Dá pra mudar em Ajustes.</div>
+    <div class="linha" style="grid-template-columns:1fr;margin-top:10px">${bioOk() ? '<button class="bt cheio" id="tvB">USAR DIGITAL / ROSTO</button>' : ''}<button class="bt" id="tvP">USAR UM PIN</button><button class="bt" id="tvN">AGORA NÃO</button></div>`;
+  d.showModal();
+  if($('#tvB')) $('#tvB').onclick = async () => { if(await escolheTrava('bio')) d.close(); };
+  $('#tvP').onclick = async () => { if(await escolheTrava('pin')) d.close(); };
+  $('#tvN').onclick = () => { LS.setItem(K_TRAVA_NAO, '1'); d.close(); };
+}
+function blocoTrava(){   // pedaço da tela de Ajustes
+  const t = lerTrava();
+  return `<div class="ficha"><b style="font-family:Archivo">Trava de abertura</b>
+    <div class="peq" style="margin:6px 0">${t ? 'Ligada: ' + (t.t === 'bio' ? 'digital / rosto' : 'PIN') + '. Pede ao abrir e ao voltar depois de 1 minuto fora.' : 'Desligada. Qualquer um que pegar o celular abre o app.'}</div>
+    <div class="linha" style="margin-top:0">${bioOk() ? '<button class="bt" id="tkBio">' + (t && t.t === 'bio' ? 'REFAZER DIGITAL' : 'USAR DIGITAL / ROSTO') + '</button>' : ''}<button class="bt" id="tkPin">${t && t.t === 'pin' ? 'TROCAR PIN' : 'USAR PIN'}</button>${t ? '<button class="bt" id="tkOff">DESLIGAR</button>' : ''}</div></div>`;
+}
+function ligaBlocoTrava(f){
+  const v = async tipo => { if(await escolheTrava(tipo)){ LS.setItem(K_TRAVA_NAO, '1'); telaConfig(); } };
+  if($('#tkBio')) $('#tkBio').onclick = () => v('bio'); $('#tkPin').onclick = () => v('pin');
+  if($('#tkOff')) $('#tkOff').onclick = () => { LS.removeItem(K_TRAVA); telaConfig(); toast('trava desligada'); };
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ if(!travada) saiuEm = Date.now(); }
+  else if(!travada && saiuEm && Date.now() - saiuEm > TRAVA_SEG * 1000){ saiuEm = 0; travaPede(); }
+});
+travaPede();   // ao abrir (antes de mostrar qualquer dado)
 function entrou(u){
   usuario = u;
   const dono = localStorage.getItem(K_DONO);
