@@ -1633,12 +1633,13 @@ function telaFecha(){
   const dlg = $('#dlg'), f = D.cfg.fecha || {}, perm = 'Notification' in window ? Notification.permission : 'indisponivel';
   dlg.innerHTML = `<h3>Fechamento do dia</h3>
     <label><input type="checkbox" id="fon" ${fecOn() ? 'checked' : ''}> Fechar o dia sozinho: calcular, avisar, agradecer quem pagou e cobrar os pendentes</label>
+    <label><input type="checkbox" id="avv" ${D.cfg.avisoVenda !== false ? 'checked' : ''}> Avisar cada venda e pagamento no celular (app ntfy, mesmo com o app fechado): "Venda de R$ 25,00 · Pix · João · hoje R$ 150,00"</label>
     <div class="linha" style="margin-top:6px"><div><label>HORA DO FECHAMENTO</label><input id="fh" inputmode="numeric" value="${fecHora()}"></div><div><label>AVISOS NO CELULAR</label><button class="bt" id="fnot" ${perm === 'granted' ? 'disabled' : ''}>${perm === 'granted' ? 'LIGADOS ✓' : perm === 'denied' ? 'BLOQUEADOS (liberar no navegador)' : 'LIGAR AVISOS'}</button></div></div>
     <div class="peq">Começa na hora marcada e <b>só manda mensagem até as 22h</b> (o que sobrar vai pro dia seguinte). Precisa do app aberto. Agradece 1 a cada 3 min e depois cobra a fila (1 por minuto), pelo WhatsApp do PC ligado. Nada sai pra quem já foi cobrado há menos de ${D.cfg.intervalo || 3} dias ou prometeu pagar.</div>
     <div class="linha tres"><button class="bt" id="fx2">VOLTAR</button><button class="bt" id="fag">FECHAR HOJE AGORA</button><button class="bt cheio" id="fs">SALVAR</button></div>`;
   $('#fx2').onclick = () => dlg.close();
   $('#fnot').onclick = async () => { try{ await Notification.requestPermission(); }catch(e){} telaFecha(); };
-  $('#fs').onclick = () => { D.cfg.fecha = {on:$('#fon').checked, hora:Math.min(23, Math.max(0, parseInt($('#fh').value) || 20))}; salvar(); dlg.close(); toast('salvo'); };
+  $('#fs').onclick = () => { D.cfg.avisoVenda = $('#avv').checked; D.cfg.fecha = {on:$('#fon').checked, hora:Math.min(23, Math.max(0, parseInt($('#fh').value) || 20))}; salvar(); dlg.close(); toast('salvo'); };
   $('#fag').onclick = () => { dlg.close(); fechaDia(diaChave(new Date()), true); setTimeout(() => telaResumoDia(), 300); };
   dlg.showModal();
 }
