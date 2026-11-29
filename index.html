@@ -1690,7 +1690,7 @@ function barraCobra(c){   // barra em cima do campo de mensagem: em que cobranç
     el._arm = 0; clearTimeout(el._t);
     if(k === 9) return enviaPixCobranca(c, d);
     if(k === 1) (async () => { const cod = await pixDaDivida(d.cid, d.total), md = msgSemPix(D.cfg.msgCobrar);
-      await responderZap(c, preencher(md, d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)}) + (pixVai(cod) ? '\n\n' + PIXLINHA : ''), ()=>marcaEtapa(d.cid, 1)); if(cod) await responderZap(c, cod); else if(pixPronto()) await responderZap(c, 'Chave Pix', null, 'pix'); else if(D.cfg.chavePix) await responderZap(c, D.cfg.chavePix); })();
+      await responderZap(c, preencher(md, d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaMel(linhaDivida(d))}) + (pixVai(cod) ? '\n\n' + PIXLINHA : ''), ()=>marcaEtapa(d.cid, 1)); if(cod) await responderZap(c, cod); else if(pixPronto()) await responderZap(c, 'Chave Pix', null, 'pix'); else if(D.cfg.chavePix) await responderZap(c, D.cfg.chavePix); })();
     else enviarAudioZap(c, k, ()=>marcaEtapa(d.cid, k));
   };
 }
@@ -1774,7 +1774,7 @@ async function vaiTodos(){
   it.st = 'indo'; pintaTodos(); const autoCT = !!CT.auto;
   const tel = String(d.cli.tel).replace(/\D/g,'');
   const cod = k === 1 ? await pixDaDivida(d.cid, d.total) : '';
-  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(msgSemPix(D.cfg.msgCobrar), d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)}) + (pixVai(cod) ? '\n\n' + PIXLINHA : '')) : '[áudio]';
+  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(msgSemPix(D.cfg.msgCobrar), d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaMel(linhaDivida(d))}) + (pixVai(cod) ? '\n\n' + PIXLINHA : '')) : '[áudio]';
   const midia = k === 1 ? null : {path:au.path, mime:'audio/ogg', seg:au.seg || 0};
   try{
     const fila = k === 1 ? {tel, cli:d.cid, texto} : {tel, cli:d.cid, texto, tipo:'audio', midia};
@@ -1956,6 +1956,7 @@ const V_COB = ['Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que fic
   'Olá {nome}! Tudo bem por aí? Ficou R$ {valor} pendente do pão de mel, consegue acertar?', 'E aí {nome}, beleza? Passando só pra lembrar dos R$ {valor} do pão de mel. Quando puder me avisa!',
   'Oi {nome}! Lembrete rápido: tem R$ {valor} do pão de mel em aberto. Qualquer coisa me chama!', 'Oi {nome}, tudo bem? Tô organizando as contas e vi R$ {valor} pendente do pão de mel. Consegue ver pra mim?'];
 const PIXLINHA = '*A CHAVE PIX ABAIXO 👇🏻👇🏻👇🏻*';   // vai no fim da mensagem que é seguida do cartão Pix (pedido dele 29/11); não vai no agradecimento
+const linhaMel = l => String(l || '').replace(' = R$', ' 🍯= R$');   // cobrança 1ª e agendado: "5x pães de mel 🍯= R$62,50"
 const pixVai = cod => !!(cod || pixPronto() || D.cfg.chavePix);
 const AGD_TXT = '*SHALOM SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nOi {nome}! Tudo bem com você?\nHoje é dia {data}, que combinamos de você me enviar o pix, aguardo seu comprovante e desejo um excelente dia para você!\n\n{linha}';   // texto dele (29/11); o Pix vai em mensagem separada
 const V_AGD = ['Oi {nome}! Hoje é o dia que combinamos do pagamento (R$ {valor}), tudo certo?', 'Olá {nome}, tudo bem? Passando pra lembrar que hoje é o dia combinado do acerto do pão de mel: R$ {valor}.',
@@ -1972,8 +1973,8 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
     return pick(ganhou ? [...V_GAN, f.msgGanhou] : [...V_PED, f.msgPed]).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
-  if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
-  else if(tipo === 'agd'){ t = AGD_TXT; if(ex.linha) ex.linha = ex.linha.replace(' = R$', ' 🍯= R$'); }
+  if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
+  else if(tipo === 'agd'){ t = AGD_TXT; ex.linha = linhaMel(ex.linha); }
   else if(tipo === 'ped') t = ped();
   else t = f.msgAg + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
   return preencher(t, c, ex).trim() + ((tipo === 'cob' || tipo === 'agd') && pixVai(cod) ? '\n\n' + PIXLINHA : '');
