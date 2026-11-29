@@ -2529,6 +2529,20 @@ async function ocrRoda(){   // 1 foto por vez, só no PC, só de quem deve e man
   }catch(e){ console.warn('OCR:', e.message); OCR.erro = e.message; OCR.pausa = Date.now() + 5 * 60000; OCR.rodando = false; pintaEspeto(); return; }
   OCR.rodando = false; OCR.erro = ''; LE_CACHE.t = 0; salvar(); tudo();
 }
+// RESPOSTA AO COMPROVANTE (pedido dele 29/11): cliente que deve e mandou arquivo (últimas 36 h) e o leitor não deu baixa em 4 min recebe "Recebi o seu comprovante…" 1 vez. Desligar: D.cfg.ackComp = false.
+function ackComprovantes(){
+  if(!usuario || !sb || !EXT || TESTE || D.cfg.ackComp === false) return;
+  const ack = D.cfg.ackCompFeito ||= {}, lim = Date.now() - 36 * 36e5, ocr = D.cfg.ocr || {};
+  for(const d of devedores()){
+    if(!d.cli.tel || ehLoja(d.cli.tel)) continue;
+    const ms = Object.values(MSG.m).filter(x => ehArquivoMsg(x) && x.data >= d.maisAntiga && Date.parse(x.data) > lim && cliDaMsg(x) === d.cid).sort((a, b) => a.data < b.data ? -1 : 1), x = ms[ms.length - 1];
+    if(!x || ack[x.id] || Date.now() - Date.parse(x.data) < 4 * 60000 || (ocr[x.id] && ocr[x.id].ok)) continue;
+    ack[x.id] = hoje(); salvar(); const n = nomeMsg(d.cli);
+    filaTexto(d.cli.tel, d.cid, 'Recebi o seu comprovante' + (n ? ', ' + n : '') + '! 🙏 Vou conferir e já te dou o retorno.').catch(e => console.warn('ack comprovante:', e.message));
+    break;
+  }
+}
+setInterval(ackComprovantes, 90000);
 // RECUPERAR ARQUIVOS ANTIGOS (29/11): quem deve e mandou PDF/foto ANTES da extensão guardar arquivos fica só com o texto "[arquivo] nome.pdf" e o app não lê o valor.
 // O app pede à extensão (por telefone) que baixe do WhatsApp Web; sobe pro Storage, a mensagem vira "document"/"image" com o arquivo e o leitor de comprovante (ocrRoda) dá a baixa sozinho.
 const REC = {rodando:false, pedido:''};
@@ -2664,6 +2678,12 @@ function converge(){
   divergencias().forEach(x => { if(!x.z || x.falta === 'conversa') return; if(t[x.k + x.falta] && agora - t[x.k + x.falta] < 300000) return;
     t[x.k + x.falta] = agora; const z = zap[x.z.tel] = {...(zap[x.z.tel] || {})};
     if(x.falta === 'pend') z.pend = 1; else if(x.falta === 'agend'){ z.acomp = 1; D.cfg.acompApp = {...(D.cfg.acompApp || {}), [x.z.tel]:x.cid}; } else z.tiraAc = 1; n++; });
+  const l7 = Date.now() - 7 * 864e5, vistoP = new Set(), pagoE = Object.values(ZC.etq).find(e => /^pago$/i.test((e.nome || '').trim()));
+  D.pagamentos.forEach(p => { if(Date.parse(p.data) < l7 || vistoP.has(p.cli)) return; vistoP.add(p.cli);
+    const cl = cliPor(p.cli); if(!cl || !cl.tel || deve(p.cli) > 0.004) return;
+    const z = Object.values(ZC.conv).find(x => chaveTel(x.tel) === chaveTel(cl.tel)); if(!z || (t[z.tel + 'pg'] && agora - t[z.tel + 'pg'] < 300000)) return;
+    const tem = (z.etiquetas || []).map(id => ZC.etq[id]).filter(Boolean), falta = !!pagoE && !tem.some(e => e.id === pagoE.id), sobra = tem.some(ehCobrar); if(!falta && !sobra) return;
+    t[z.tel + 'pg'] = agora; zap[z.tel] = {...(zap[z.tel] || {}), ...(falta ? {pago:1} : {}), ...(sobra ? {tira:1} : {})}; n++; });
   if(n){ D.cfg.leZap = zap; salvar(); }
 }
 function pintaSinc(){   // faixa no Espeto: o que o usuário precisa saber pra confiar nas etiquetas
@@ -2691,6 +2711,8 @@ function leZapRoda(){
   const okE = Object.values(ZC.etq).find(ehOk), pen = Object.values(ZC.etq).filter(ehCobrar), so = a => tels.filter(t => zap[t][a]), gs = [];
   if(okE && so('ok').length) gs.push({acao:'etiqueta', tels:so('ok'), extra:{etiqueta:okE.id, por:true}});
   pen.forEach(e => { const ts = so('tira').filter(t => !ZC.conv[t] || (ZC.conv[t].etiquetas || []).includes(e.id)); if(ts.length) gs.push({acao:'etiqueta', tels:ts, extra:{etiqueta:e.id, por:false}}); });
+  const pagoE = Object.values(ZC.etq).find(e => /^pago$/i.test((e.nome || '').trim()));
+  if(pagoE && so('pago').length) gs.push({acao:'etiqueta', tels:so('pago'), extra:{etiqueta:pagoE.id, por:true}});
   const penE = Object.values(ZC.etq).find(e => /pagamento pendente/i.test(e.nome || ''));
   if(penE && so('pend').length) gs.push({acao:'etiqueta', tels:so('pend'), extra:{etiqueta:penE.id, por:true}});
   const ac = acompEtq();
