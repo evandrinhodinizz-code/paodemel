@@ -248,19 +248,20 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .mes .janela{margin-top:0}
 .barcode{display:flex;align-items:flex-end;gap:2px;height:72px;margin:8px 0 2px}
 .barcode i{flex:1;background:#2b2b2b;min-height:2px}.barcode i.h{background:var(--verm)}
-.mc{background:var(--papel);border-radius:16px;margin:0 14px 12px;padding:16px 14px 18px;box-shadow:var(--sombra);color:var(--tinta);font-family:Archivo,system-ui,sans-serif}
-.mc.escuro{filter:invert(1) hue-rotate(180deg)}
-.mc-tema{display:flex;gap:6px;margin-top:10px}.mc-tema button{flex:1;padding:11px 0;border-radius:10px;background:#f3ebdc;font-size:13px;font-weight:600;color:#6b5a4a}.mc-tema button.on{background:var(--tinta);color:var(--papel)}
-.mc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mc-nav b{font-weight:600;font-size:15px}.mc-nav button{font-size:20px;padding:4px 8px;color:#6b5a4a}
-.mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
-.mc-lb{font-size:12px;color:#7a6a5a}.mc-pill{font-size:11px;padding:5px 10px;border-radius:99px;background:#ece3d3;color:#6b5a4a;white-space:nowrap}
-.mc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.mc-g>span{font-size:11px;color:#9a8a7a;text-align:center}.mc-g>i{display:block}
-.mc-d{position:relative;aspect-ratio:1/1;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:transparent}
-.mc-d.off{color:#b8a88f;cursor:default}.mc-d.sel{border-color:var(--tinta)}.mc-d.hj{background:#6b4a2e!important;color:#fff!important}.mc-d .pt{position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;border:1px solid #fff}.mc-d em{position:absolute;top:2px;right:3px;font-size:10px;opacity:.8}
-.mc-det{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:12px;background:#f3ebdc}.mc-det>i{width:5px;align-self:stretch;border-radius:3px}.mc-v{font-size:20px;font-weight:700}.mc-v small{font-size:12px;font-weight:400;color:#7a6a5a}
-.mc-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#7a6a5a;margin-top:12px}.mc-lg s{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.mc-cards{display:flex;gap:8px;margin-top:14px}.mc-cards>div{flex:1;background:#f3ebdc;border-radius:12px;padding:10px 11px}.mc-cards b{display:block;font-weight:600;font-size:15px;margin-top:2px}
-.mc-sem{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.mc-sem span{width:44px;color:#7a6a5a}.mc-sem div{flex:1;height:8px;border-radius:4px;background:#ece3d3}.mc-sem u{display:block;height:8px;border-radius:4px}.mc-sem b{font-weight:600;min-width:62px;text-align:right}
+.mc{--c-card:#fffcf6;--c-fg:#241710;--c-sub:#7a6a5a;--c-tile:#efe6d6;--c-off:#b8a88f;--c-panel:#f3ebdc;--c-line:#e3d6c0;--c-hoje:#6b4a2e;--c-hojefg:#fff;--c-on:#241710;--c-onfg:#fffcf6;background:var(--c-card);border-radius:22px;margin:0 14px 12px;padding:18px 16px 18px;box-shadow:var(--sombra);color:var(--c-fg);font-family:Archivo,system-ui,sans-serif}
+.mc.escuro{--c-card:#3a2b21;--c-fg:#f6ecdc;--c-sub:#bfae98;--c-tile:#46362a;--c-off:#7a6a58;--c-panel:#46362a;--c-line:#574536;--c-hoje:#d9b383;--c-hojefg:#2a1c12;--c-on:#f6ecdc;--c-onfg:#3a2b21;box-shadow:0 8px 28px #00000040}
+.mc-tema{display:flex;gap:6px;margin-top:10px}.mc-tema button{flex:1;padding:11px 0;border-radius:10px;background:var(--c-panel);font-size:13px;font-weight:600;color:var(--c-sub)}.mc-tema button.on{background:var(--c-on);color:var(--c-onfg)}
+.mc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.mc-nav b{font-weight:600;font-size:15px}.mc-nav button{font-size:20px;padding:4px 8px;color:var(--c-sub)}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:31px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
+.mc-lb{font-size:12px;color:var(--c-sub)}.mc-pill{font-size:11px;padding:6px 11px;border-radius:99px;background:var(--c-panel);color:var(--c-sub);white-space:nowrap}
+.mc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mc-g>span{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--c-sub);text-align:center;padding-bottom:2px}.mc-g>i{display:block}
+.mc-d{position:relative;aspect-ratio:1/1;border-radius:11px;overflow:hidden;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:var(--c-tile);color:var(--c-fg);transition:transform .12s}
+.mc-d:active{transform:scale(.94)}.mc-d u{position:absolute;left:0;right:0;bottom:0;display:block}.mc-d span{position:relative;z-index:1}
+.mc-d.off{color:var(--c-off);opacity:.5;cursor:default}.mc-d.sel{border-color:var(--c-fg)}.mc-d.hj{background:var(--c-hoje);color:var(--c-hojefg)}.mc-d em{position:absolute;top:2px;right:3px;font-size:10px;font-style:normal;z-index:2}
+.mc-det{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 13px;border-radius:14px;background:var(--c-panel)}.mc-det>i{width:5px;align-self:stretch;border-radius:3px}.mc-v{font-size:21px;font-weight:600}.mc-v small{font-size:12px;font-weight:400;color:var(--c-sub)}
+.mc-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--c-sub);margin-top:12px}.mc-lg s{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mc-cards{display:flex;gap:8px;margin-top:14px}.mc-cards>div{flex:1;background:var(--c-panel);border-radius:12px;padding:10px 11px}.mc-cards b{display:block;font-weight:600;font-size:15px;margin-top:2px}
+.mc-sem{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.mc-sem span{width:44px;color:var(--c-sub)}.mc-sem div{flex:1;height:8px;border-radius:4px;background:var(--c-tile)}.mc-sem u{display:block;height:8px;border-radius:4px}.mc-sem b{font-weight:600;min-width:62px;text-align:right}
 .assin{margin-top:12px;text-align:center;font-size:10px;color:#8a8a8a}
 .ok{display:inline-block;font-family:"Special Elite";color:var(--verde);border:1.5px solid var(--verde);padding:0 6px;transform:rotate(-4deg)}
 .ok.ruim{color:var(--verm);border-color:var(--verm)}
@@ -1149,7 +1150,8 @@ async function chuvaCarrega(){
   }catch(e){ console.warn('chuva:', e.message); }
 }
 const choveu = k => (CHUVA.dias || {})[k] >= 1;   // 1 mm no dia ou mais
-const CORM = {v:['#9fcfa9', '#0f4a22', '#1f7a3a'], a:['#f0c25e', '#523403', '#d89a2b'], n:['#d9cbb0', '#241710', '#9a8a70'], r:['#e39a8e', '#7d160d', '#a8261b']};   // [fundo, texto, barra] na paleta do app
+const CORMS = {claro:{v:['#a9d6b2', '#0f4a22', '#1f7a3a'], a:['#f2c767', '#523403', '#d89a2b'], n:['#ddd0b6', '#241710', '#9a8a70'], r:['#e8a398', '#7d160d', '#a8261b']}, escuro:{v:['#3f7a52', '#e4f6e8', '#6fcf8a'], a:['#9a7424', '#fdf0c8', '#f0b94a'], n:['#5a4838', '#f1e6d4', '#a8977f'], r:['#923d33', '#fde2dd', '#ef7a6c']}};   // [fundo, texto, barra]
+let CORM = CORMS.claro;
 function corMeta(l){ const p = l / metaDia(); return p >= 1 ? CORM.v : p >= .8 ? CORM.a : p >= .6 ? CORM.n : CORM.r; }   // verde ≥100% · amarelo ≥80% · neutro 60–80% · vermelho <60%
 function lucroDias(m){
   const L = {}, add = (k, x) => L[k] = (L[k] || 0) + x;
@@ -1165,13 +1167,14 @@ const MV = {off:0, sel:null};
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function pintaMes(){
   const agora = new Date(), ref = new Date(agora.getFullYear(), agora.getMonth() + MV.off, 1), y = ref.getFullYear(), mo = ref.getMonth(), m = mesLocal(ref), atual = MV.off === 0;
-  const a = resumoMes(m), L = lucroDias(m), n = new Date(y, mo + 1, 0).getDate(), hk = diaChave(agora), off = (ref.getDay() + 6) % 7, kd = i => m + '-' + String(i).padStart(2, '0');
+  CORM = temaEscuro() ? CORMS.escuro : CORMS.claro; const a = resumoMes(m), L = lucroDias(m), n = new Date(y, mo + 1, 0).getDate(), hk = diaChave(agora), off = (ref.getDay() + 6) % 7, kd = i => m + '-' + String(i).padStart(2, '0');
   const dias = Object.keys(L).filter(k => new Date(k + 'T12:00').getDay() !== 0 && k <= hk);
   if(!MV.sel || MV.sel.slice(0, 7) !== m) MV.sel = atual ? hk : (dias.slice(-1)[0] || kd(1));
   const dia = atual ? agora.getDate() : n, proj = a.vendido / Math.max(1, dia) * n, projP = a.paes / Math.max(1, dia) * n, projLucro = proj * (1 - a.pctFuro / 100) - projP * D.cfg.custo;
   let cel = '<i></i>'.repeat(off);
   for(let i = 1; i <= n; i++){ const k = kd(i), dom = new Date(y, mo, i).getDay() === 0, l = L[k], fut = k > hk, tem = !dom && !fut && l !== undefined, c = tem ? corMeta(l) : null;
-    cel += `<button class="mc-d${dom || fut ? ' off' : ''}${k === MV.sel ? ' sel' : ''}${k === hk ? ' hj' : ''}" data-k="${k}" ${c ? `style="background:${c[0]};color:${c[1]}"` : ''}>${i}${choveu(k) ? '<em>🌧</em>' : ''}${k === hk ? `<b class="pt" style="background:${c ? c[2] : '#c6a075'}"></b>` : ''}</button>`; }
+    const nv = c ? Math.round(Math.min(1, Math.max(0, l) / metaDia()) * 100) : 0;
+    cel += `<button class="mc-d${dom || fut ? ' off' : ''}${k === MV.sel ? ' sel' : ''}${k === hk ? ' hj' : ''}" data-k="${k}">${c ? `<u style="height:${nv}%;background:${k === hk ? c[2] : c[0]};opacity:${k === hk ? .55 : 1}"></u>` : ''}<span${c && nv > 50 && k !== hk ? ` style="color:${c[1]}"` : ''}>${i}</span>${choveu(k) ? '<em>🌧</em>' : ''}</button>`; }
   const sk = MV.sel, sr = resumoDia(sk), sl = sr.lucro, sdow = new Date(sk + 'T12:00'), sc = corMeta(sl), sdom = sdow.getDay() === 0;
   const det = `<div class="mc-det"><i style="background:${sdom ? '#b8a88f' : sc[2]}"></i><div style="flex:1"><div class="mc-lb">${DSEM[sdow.getDay()]}, ${sdow.getDate()} de ${MESES[sdow.getMonth()].toLowerCase()}${choveu(sk) ? ' · 🌧 choveu' : ''}</div>
     <div class="mc-v">${R(sl)} <small>de lucro</small></div></div><div style="text-align:right"><b>${sdom ? '' : Math.round(sl / metaDia() * 100) + '%'}</b><div class="mc-lb">${sr.paes} pães · ${sr.cupons} pedido${sr.cupons === 1 ? '' : 's'}</div>${sr.vs.length ? `<a href="#" id="mcVer" class="mc-lb" style="text-decoration:underline">ver o dia ›</a>` : ''}</div></div>`;
