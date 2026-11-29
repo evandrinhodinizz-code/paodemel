@@ -302,7 +302,8 @@ dialog h3{margin:0 0 12px;font-family:Archivo;font-size:20px;letter-spacing:-.3p
 dialog label{display:block;margin:12px 0 4px;font-size:10.5px;letter-spacing:1.3px;font-weight:600}
 dialog .linha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 dialog .linha.tres{grid-template-columns:1fr 1fr 1fr}
-.peq{font-size:11px;color:#8a8a8a;line-height:1.5}
+.peq{font-size:11px;color:#6b6b6b;line-height:1.5}
+.bt{min-height:40px}.hb{min-width:40px;min-height:40px}input[type=checkbox]{width:auto;min-width:18px;height:18px}a.vc{display:inline-block;padding:8px 0}
 dialog.folha{width:min(100vw,560px);max-width:none;height:100%;max-height:100%;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 24px;border-radius:0;background:var(--kraft);overflow-y:auto}
 .folha .fechar{float:right}
 .ficha{background:var(--papel);padding:14px;margin-top:10px;box-shadow:var(--sombra)}
@@ -733,17 +734,18 @@ const PADRAO = {
 };
 let D = carregar();
 function carregar(){
-  try{ const t = JSON.parse(localStorage.getItem(CHAVE)); if(t){ t.cfg = Object.assign({}, PADRAO.cfg, t.cfg); t.pagamentos ||= []; return t; } }catch(e){}
+  try{ const t = JSON.parse(localStorage.getItem(CHAVE)); if(t){ t.cfg = Object.assign({}, PADRAO.cfg, t.cfg); t.pagamentos ||= []; if(!Array.isArray(t.clientes)) t.clientes = []; if(!Array.isArray(t.vendas)) t.vendas = []; return t; } }catch(e){}
   return JSON.parse(JSON.stringify(PADRAO));
 }
 let CACHE_DEV = null;   // devedores() é chamado dezenas de vezes por repintada: guarda o resultado até salvar() ou o próximo ciclo (velocidade 28/11)
-function salvar(){ CACHE_DEV = null; localStorage.setItem(CHAVE, JSON.stringify(D)); if(typeof agendaNuvem==='function') agendaNuvem(); }
+function salvar(){ CACHE_DEV = null; try{ localStorage.setItem(CHAVE, JSON.stringify(D)); }catch(e){ console.warn('salvar:', e.message); } if(typeof agendaNuvem==='function') agendaNuvem(); }
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 // ===== Utilidades =====
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const comTempo = (p, ms, nome) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error((nome || 'operação') + ' demorou demais')), ms))]);   // trava: nada fica esperando pra sempre (29/11)
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-const v2 = v => (Math.round(v*100)/100).toFixed(2).replace('.', ',');
+const v2 = v => (Math.round((v + Number.EPSILON)*100)/100).toFixed(2).replace('.', ',');
 const R = v => 'R$ ' + v2(v);
 const Rmil = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1564,7 +1566,7 @@ function abreLink(tel, texto){
   window.open(u, ehCelular() ? '_blank' : 'whatsweb');
 }
 // ===== PIX AUTOMÁTICO: o Pix da dívida (Edge Function pix-criar) vai em mensagens separadas: texto, aviso e SÓ o código (o cliente toca, copia e cola no banco) =====
-const msgSemPix = m => String(m || '').replace(/,?\s*(no|pelo)?\s*Pix:?\s*\{pix\}/i, '');
+const msgSemPix = m => String(m || '').replace(/[,.;]?\s*(?:(?:no|pelo|pela|na|via|com|a)\s+)*(?:chave\s+)?(?:Pix\s*)?(?:copia e cola\s*)?(?:chave\s*)?:?\s*\{pix\}/gi, '').replace(/\{pix\}/gi, '').trim();
 const PIX_AVISO = 'Pra pagar com o valor certo: copie a mensagem abaixo e cole em Pix > Pix copia e cola, no app do seu banco 👇';
 async function pixDaDivida(cid, valor){   // devolve o "copia e cola" ('' = desligado ou falhou: vai a chave fixa de sempre)
   if(!D.cfg.pixAuto || !sb || !usuario || !(valor > 0)) return '';
@@ -1630,7 +1632,8 @@ function pedidosDe(cid){   // 1 pedido = 1 cupom (vendas do mesmo cliente na mes
 const brindesPend = cid => Math.floor(pedidosDe(cid) / (fid().meta || 10)) - ((D.cfg.resgates || {})[cid] || 0);
 function textoAgradece(c, n){
   const f = fid(), meta = f.meta || 10, ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
-  const t = (f.contador ? f.msgAg + '\n\n' + (ganhou ? f.msgGanhou : f.msgPed) : f.msgAg)   // contador de pedidos só sai com "contador" ligado (28/11: mensagem ainda não decidida).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio);
+  const t = (f.contador ? f.msgAg + '\n\n' + (ganhou ? f.msgGanhou : f.msgPed) : f.msgAg)   // contador de pedidos só sai com "contador" ligado (28/11: mensagem ainda não decidida)
+    .replace(/\{carimbos\}/g, '🍯'.repeat(nc) + '▫️'.repeat(Math.max(0, meta - nc))).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio);
   return preencher(t, c, {}).trim();
 }
 function enviaAgradece(cid){   // devolve o timer (a venda desfeita cancela); só manda quando dá pra enviar sozinho pelo PC, nunca abre o WhatsApp à toa
@@ -2630,8 +2633,8 @@ async function ocrRoda(){   // 1 foto por vez, só no PC, só de quem deve e man
   if(!m) return;
   OCR.rodando = true;
   try{
-    const url = await urlMidia(m);
-    const texto = m.tipo === 'document' ? await textoDoPdf(url) : ((await (await carregaTesseract()).recognize(url, 'por')).data.text || '');
+    const url = await comTempo(urlMidia(m), 30000, 'arquivo do comprovante');
+    const texto = await comTempo((async () => m.tipo === 'document' ? await textoDoPdf(url) : ((await (await carregaTesseract()).recognize(url, 'por')).data.text || ''))(), 120000, 'leitor de comprovante');
     D.cfg.ocr = {...(D.cfg.ocr || {}), [m.id]: leComprovante(texto, (devedores().find(x => x.cid === cliDaMsg(m)) || {}).maisAntiga)};
   }catch(e){ console.warn('OCR:', e.message); OCR.erro = e.message; OCR.pausa = Date.now() + 5 * 60000; OCR.rodando = false; pintaEspeto(); return; }
   OCR.rodando = false; OCR.erro = ''; LE_CACHE.t = 0; salvar(); tudo();
@@ -2851,7 +2854,7 @@ function leAuto(){   // ligado por ele: aplica sozinho o certeiro (forte); "(con
 const IA_PRECOS = {'claude-haiku-5-5':{in:1, out:5}}, IA_PRECO_PAD = {in:1, out:5};   // US$ por 1 milhão de tokens: ESTIMATIVA, conferir em console.anthropic.com e acertar aqui
 const iaDolar = () => +D.cfg.iaDolar > 0 ? +D.cfg.iaDolar : 5.8;
 const IA = {rodando:false, erro:'', ate:0};
-const iaIso = s => { const [y, m, d] = String(s).split('-').map(Number); return leDia(y, m - 1, d); };
+const iaIso = s => { const [y, m, d] = String(s).split('-').map(Number); return (y > 1999 && m >= 1 && m <= 12 && d >= 1 && d <= 31) ? leDia(y, m - 1, d) : ''; };
 const iaRot = r => ({pagou:'já pagou', prometeu:'vai pagar', parcial:'pagamento parcial', numero_errado:'número errado', duvida:'dúvida', nada:'nada a fazer'}[r.intencao] || r.intencao)
   + (r.valor ? ' ' + R(r.valor) : '') + (r.agendar && r.agendar.data ? ' · agenda ' + dataBR(iaIso(r.agendar.data)) + (r.agendar.valor ? ' ' + R(r.agendar.valor) : '') : r.data ? ' · dia ' + dataBR(iaIso(r.data)) : '');
 function iaGasta(u, modelo, gratis){   // soma 1 leitura no dia (em dólar; o real sai da cotação em ☰ / aba Mês)
@@ -2942,13 +2945,13 @@ async function iaRoda(){
   if(iaTeto()) return;
   let cs = iaCands(); const tr = cs.filter(x => iaTrivial(x.txt)); if(tr.length){ D.cfg.iaLido = {...(D.cfg.iaLido || {}), ...Object.fromEntries(tr.map(x => [x.k, x.ur.id]))}; const k = diaChave(new Date()), u = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0, g:0}; D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{...u, sk:(u.sk || 0) + tr.length}}; salvar(); cs = cs.filter(x => !iaTrivial(x.txt)); }
   cs = cs.slice(0, 6); if(!cs.length) return; IA.rodando = true;
-  try{ for(const x of cs){ await iaLe(x); await new Promise(r => setTimeout(r, TESTE ? 200 : 1500)); } }
+  try{ for(const x of cs){ await comTempo(iaLe(x), 90000, 'IA'); await new Promise(r => setTimeout(r, TESTE ? 200 : 1500)); } }
   catch(e){ IA.erro = e.message; IA.ate = Date.now() + 10 * 60e3; console.warn('IA:', e.message); pintaMes(); }   // sem chave / sem internet: tenta de novo em 10 min; o leitor de regras segue valendo
   finally{ IA.rodando = false; }
 }
 setInterval(iaRoda, TESTE ? 3000 : 60000); setTimeout(iaRoda, TESTE ? 2500 : 20000);
 function iaTrata(x, r){
-  const cf = D.cfg, id = 'ia:' + x.ur.id; if(r.intencao === 'nada') return;
+  const cf = D.cfg, id = 'ia:' + x.ur.id; if(!r || typeof r !== 'object' || !r.intencao || r.intencao === 'nada') return; r.confianca = typeof r.confianca === 'number' ? r.confianca : 0;
   const it = {id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.ur.texto).slice(0, 160), desde:x.d ? x.d.maisAntiga : null, valor:x.d ? Math.round(x.d.total * 100) / 100 : 0, em:hoje(), r};
   const dt = (r.agendar && r.agendar.data) || r.data, futuro = dt && iaIso(dt) >= new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   const certo = r.confianca >= .85 && it.cid && ((r.intencao === 'prometeu' && futuro) || (r.intencao === 'parcial' && futuro && r.valor > 0 && x.d && r.valor < x.d.total) || (r.intencao === 'pagou' && x.d));
@@ -3873,7 +3876,7 @@ async function despachaZap(){
     if(livre && idade > 8 * 60000 && !(agora - (REENV[m.id] || 0) < 15 * 60000)){ o.deNovo = true; REENV[m.id] = agora; }
     if(m.tipo === 'audio'){   // áudio de cobrança: o app baixa o arquivo e entrega pronto pra extensão (a página do WhatsApp não baixa de fora)
       if(EXTV < 5){ if(!despachaZap.av){ despachaZap.av = 1; toast('atualize a extensão (recarregar) pra enviar áudio'); } continue; }
-      o.arq = await audioDados(m.midia && m.midia.path); o.seg = (m.midia && m.midia.seg) || 0; if(!o.arq) continue; }
+      o.arq = await comTempo(audioDados(m.midia && m.midia.path), 30000, 'áudio').catch(e => { console.warn('áudio:', e.message); return null; }); o.seg = (m.midia && m.midia.seg) || 0; if(!o.arq) continue; }
     lista.push(o);
   }
   if(lista.length) praExt({tipo:'enviar', lista});
@@ -3995,6 +3998,7 @@ const SUPA_KEY = 'sb_publishable_cz4ZiGn0o3L3oy4scuQL4A_bWjbFpxF';   // chave p�
 const K_SINC = 'paodemel_sinc', K_DONO = 'paodemel_dono', K_ANTES = 'paodemel_v1_antes_da_nuvem';
 const TABS = {clientes:['id','nome','tel'], vendas:['id','data','cli','qtd','preco','forma'], pagamentos:['id','data','cli','valor','forma']};
 const sb = (SUPA_URL && window.supabase) ? window.supabase.createClient(SUPA_URL, SUPA_KEY, TESTE ? {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}} : undefined) : null;
+if(sb && sb.functions){ const _inv = sb.functions.invoke.bind(sb.functions); sb.functions.invoke = (nome, op) => comTempo(_inv(nome, op), 60000, nome); }
 let usuario = null, rodando = null, deNovo = false, tEnvio = 0, cfgLocalVence = false, estadoNuvem = sb ? 'off' : '', erroNuvem = '';
 
 const copia = o => JSON.parse(JSON.stringify(o));
@@ -4084,7 +4088,7 @@ async function sincronizar(){
     const antes = JSON.stringify(D);
     marcaNuvem('indo');
     try{
-      await enviar(); await baixar(); await enviarMsgs(); await baixarMsgs(); await baixarZapC();
+      await comTempo((async () => { await enviar(); await baixar(); await enviarMsgs(); await baixarMsgs(); await baixarZapC(); })(), 90000, 'nuvem');
       localStorage.setItem(CHAVE, JSON.stringify(D));
       if(JSON.stringify(D) !== antes){ if(sel && !D.clientes.some(c => c.id === sel)) sel = null; preco = D.cfg.preco; tudo(); }
       pintaZap(); despachaZap();
