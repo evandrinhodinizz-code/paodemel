@@ -2908,9 +2908,16 @@ async function iaLe(x){
   IA.erro = ''; iaGasta(r.usage || {}, r.modelo, !!r.gratis);
   D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; iaTrata(x, r); salvar(); tudo();
 }
+// ECONOMIA (29/11): regras primeiro, IA só no "não entendi". Mensagem só de cumprimento/agradecimento/emoji, sem número nem palavra de dinheiro/data, não chama a IA (vira "lida", o leitor de regras segue valendo). Teto diário em R$ (padrão 2): passou, a IA pausa até amanhã; plano grátis (R$ 0) nunca pausa.
+// só cumprimento, agradecimento e emoji (NÃO "ok/sim/certo": depois de "vai pagar hoje?" isso é promessa e a IA precisa ler)
+const IA_SOCIAL = /^(oi+|ol[aá]|bom dia|boa tarde|boa noite|tudo bem\??|e a[ií]\??|valeu|obrigad[oa]|brigad[oa]|de nada|tmj|👍|🙏|😊|😉|❤️|🙌)([\s!.,]|😊|🙏|👍|❤️|🙌|😉)*$/i;
+const iaTrivial = t => { const s = String(t || '').replace(/^🎤\s*/, '').trim(); return s.length <= 30 && !/\d|pix|pag|deve|hoje|amanh|semana|transfer|valor|quanto|erro|engano|parar|pare/i.test(s) && IA_SOCIAL.test(s); };
+function iaTeto(){ const k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k], tt = D.cfg.iaTeto == null ? 2 : D.cfg.iaTeto; return !!(a && a.usd > 0 && a.usd * iaDolar() >= tt); }
 async function iaRoda(){
   if(IA.rodando || !usuario || !sb || D.cfg.iaOn === false || !(EXT || TESTE) || Date.now() < IA.ate) return;
-  const cs = iaCands().slice(0, 6); if(!cs.length) return; IA.rodando = true;
+  if(iaTeto()) return;
+  let cs = iaCands(); const tr = cs.filter(x => iaTrivial(x.txt)); if(tr.length){ D.cfg.iaLido = {...(D.cfg.iaLido || {}), ...Object.fromEntries(tr.map(x => [x.k, x.ur.id]))}; const k = diaChave(new Date()), u = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0, g:0}; D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{...u, sk:(u.sk || 0) + tr.length}}; salvar(); cs = cs.filter(x => !iaTrivial(x.txt)); }
+  cs = cs.slice(0, 6); if(!cs.length) return; IA.rodando = true;
   try{ for(const x of cs){ await iaLe(x); await new Promise(r => setTimeout(r, TESTE ? 200 : 1500)); } }
   catch(e){ IA.erro = e.message; IA.ate = Date.now() + 10 * 60e3; console.warn('IA:', e.message); pintaMes(); }   // sem chave / sem internet: tenta de novo em 10 min; o leitor de regras segue valendo
   finally{ IA.rodando = false; }
