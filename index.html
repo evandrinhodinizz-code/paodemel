@@ -1940,16 +1940,7 @@ function etqAuto(){
   }
   const grava = () => localStorage.setItem(K_EV, JSON.stringify(visto));
   if(!muda.length) return grava();
-  if(D.cfg.etqAuto !== true){   // 1ª vez: pergunta antes de mexer no WhatsApp
-    const dlg = $('#dlg'); if(dlg.open) return;
-    dlg.innerHTML = `<h3>Etiqueta no WhatsApp</h3>
-      <div class="peq">${muda.map(m => `${m.por ? 'Pôr' : 'Tirar'} ${bolinha(etq)} <b>${esc(etq.nome)}</b> ${m.por ? 'em' : 'de'} <b>${esc(m.c.nome)}</b> (${m.por ? 'fiado novo' : 'quitou'})`).join('<br>')}</div>
-      <p class="peq">Daqui pra frente o app faz sozinho: vendeu fiado → põe; RECEBI quitou tudo → tira.</p>
-      <div class="linha"><button class="bt" id="eqn">NÃO, NUNCA</button><button class="bt cheio" id="eqs">SIM, SEMPRE</button></div>`;
-    $('#eqn').onclick = () => { D.cfg.etqAuto = false; salvar(); dlg.close(); toast('etiqueta automática desligada'); };
-    $('#eqs').onclick = () => { D.cfg.etqAuto = true; salvar(); dlg.close(); etqAuto(); };
-    return dlg.showModal();
-  }
+  // ligado por padrão (pedido dele 28/11: sincronizar tudo sozinho); só para se ele desligar (D.cfg.etqAuto === false)
   muda.forEach(m => { visto[m.c.id] = m.por; etiquetar({tel:m.z.tel}, etq.id, m.por, m.c.nome); });
   grava();
 }
@@ -2278,7 +2269,7 @@ function divergencias(){   // lista do que está diferente do WhatsApp agora
   return dif;
 }
 function converge(){
-  if(!(EXT || TESTE) || !usuario || D.cfg.etqAuto !== true) return;
+  if(!(EXT || TESTE) || !usuario || D.cfg.etqAuto === false) return;
   const t = D.cfg.convTent = D.cfg.convTent || {}, agora = Date.now(), zap = {...(D.cfg.leZap || {})}; let n = 0;
   divergencias().forEach(x => { if(!x.z || x.falta === 'conversa') return; if(t[x.k + x.falta] && agora - t[x.k + x.falta] < 300000) return;
     t[x.k + x.falta] = agora; const z = zap[x.z.tel] = {...(zap[x.z.tel] || {})};
