@@ -1192,11 +1192,12 @@ function pintaMes(){
     <div class="mc-lb" style="margin:18px 0 4px">Por semana</div>${sem}
     ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
-    <button class="bt" id="btAuto" style="width:100%;margin-top:16px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
+    <button class="bt cheio" id="btAgora" style="width:100%;margin-top:16px">Cobrar agora · ${autoCobFila().length} pendentes · ${autoMonta(diaChave(new Date())).filter(x => x.tipo === 'agd').length} agendados</button>
+    <button class="bt" id="btAuto" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
     <div class="mc-tema"><button id="tmC" class="${temaEscuro() ? '' : 'on'}">☀️ Tema claro</button><button id="tmE" class="${temaEscuro() ? 'on' : ''}">🌙 Tema escuro</button></div>
     <button class="bt cheio" id="btNeg" style="width:100%;margin-top:10px">Análise do negócio ›</button>
     <div class="mc-lb" style="margin-top:10px">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão. O exato vem com o extrato do banco.</div></div>`;
-  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
+  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
   $('#mes').querySelectorAll('.mc-d:not(.off)').forEach(b => b.onclick = () => { MV.sel = b.dataset.k; pintaMes(); });
   if($('#mcVer')) $('#mcVer').onclick = e => { e.preventDefault(); telaResumoDia(MV.sel); };
   $('#btMeta').onclick = () => { const v = prompt('Meta de lucro por dia (R$):', metaDia()); if(v === null) return; const n = num(v); if(!(n > 0)) return toast('valor inválido'); D.cfg.metaDia = n; salvar(); pintaMes(); };
@@ -1632,7 +1633,7 @@ function cobrarTodos(){
 }
 async function vaiTodos(){
   if(!CT) return;
-  if(CT.auto && (!autoOn() || !autoJanelaOk())){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('parei a cobrança automática (' + n + ' ficam pra amanhã)'); }
+  if(CT.auto && (!(autoOn() || autoForca()) || !autoJanelaOk())){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('parei a cobrança automática (' + n + ' ficam pra amanhã)'); }
   if(CT.auto && autoLimite()){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('limite de ' + autoCfg().lim + ' mensagens/dia: parei (' + n + ' ficam pra amanhã)'); }
   if(CT.auto && autoFalhas()){ return autoParaTudo('Cobrança automática PAROU e desligou: 3 envios seguidos não saíram (veja se o WhatsApp Web está aberto e logado)', true); }
   const it = CT.itens[CT.i]; if(!it) return fimTodos();
@@ -1670,7 +1671,7 @@ function proxTodos(ms){
   CT.prox = Date.now() + ms; clearTimeout(CT.timer); CT.timer = setTimeout(vaiTodos, ms); pintaTodos();
 }
 function fimTodos(){ if(!CT) return; CT.fim = true; clearTimeout(CT.timer); pintaTodos(); pintaEspeto(); }
-function pararTodos(){ if(!CT) return; clearTimeout(CT.timer); if(CT.auto){ const q = autoQ(); if(q){ q.parado = true; autoQ(q); } } const n = CT.itens.filter(x => x.st === 'falta').length; CT = null; pintaTodos(); pintaEspeto(); if($('#dlg').open && $('#ctp')) $('#dlg').close(); toast('parei' + (n ? ': ' + n + ' ficaram sem cobrança' : '')); }
+function pararTodos(){ if(!CT) return; AUTO.forca = 0; clearTimeout(CT.timer); if(CT.auto){ const q = autoQ(); if(q){ q.parado = true; autoQ(q); } } const n = CT.itens.filter(x => x.st === 'falta').length; CT = null; pintaTodos(); pintaEspeto(); if($('#dlg').open && $('#ctp')) $('#dlg').close(); toast('parei' + (n ? ': ' + n + ' ficaram sem cobrança' : '')); }
 function stTodos(it){   // situação de cada um: falta / na fila / enviada ✓ / não foi (motivo)
   if(it.st === 'pulado') return ['pul', 'pulado'];
   if(it.st === 'ligar') return ['pul', 'já fez as 3: LIGAR'];
@@ -1818,6 +1819,7 @@ function autoFalhas(){   // 3 envios seguidos que não foram = para sozinho
   return u.every(x => x.ok === false || ((MSG.m[x.id] || {}).entrega || '').startsWith('failed:'));
 }
 function autoParaTudo(motivo, desliga){
+  AUTO.forca = 0;
   if(CT && CT.auto){ clearTimeout(CT.timer); CT = null; pintaTodos(); }
   const q = autoQ(); if(q){ q.parado = true; autoQ(q); }
   if(desliga){ D.cfg.auto = {...autoCfg(), on:false}; salvar(); }
@@ -1863,10 +1865,23 @@ function autoPrevia(){
     ...q.filter(x => x.tipo !== 'agd').slice(0, 1).map(x => ({c:cliPor(x.cid), tipo:x.tipo}))].slice(0, 3);
   return {cob:cob.length, agd:n('agd'), agr:n('agr'), ped:n('ped'), ex:ex.map(e => ({nome:e.c.nome, tipo:e.tipo, txt:autoTexto(e.tipo, e.c, e.d, false) + (e.tipo === 'cob' && proxEtapa(e.d) > 1 ? ' [aqui vai o seu áudio da ' + proxEtapa(e.d) + 'ª cobrança]' : '')}))};
 }
-const autoJanelaOk = () => diaSem() !== 0 && fecJanela();
+const autoForca = () => AUTO.forca > Date.now();   // "COBRAR AGORA" (botão da aba MÊS): vale por 4 h, ignora o horário 20h–22h e o domingo, só desta vez
+const autoJanelaOk = () => autoForca() || (diaSem() !== 0 && fecJanela());
+function autoAgora(){
+  if(!usuario || !sb) return toast('entre na conta primeiro');
+  if(!ponteZap()) return toast('o envio automático precisa do WhatsApp do PC (☰ > ponte do WhatsApp)');
+  if(!(EXT || TESTE)) return toast('abra o app no PC (Chrome com a extensão) e deixe o WhatsApp Web logado');
+  if(CT && !CT.auto) return toast('já tem uma cobrança manual rodando: termine ou pare ela');
+  const k = diaChave(new Date()), cob = D.cfg.chavePix ? autoCobFila() : [], agd = autoMonta(k).filter(x => x.tipo === 'agd');
+  if(!D.cfg.chavePix) return toast('falta a chave Pix em ☰ > Mensagens de cobrança');
+  if(!cob.length && !agd.length) return toast('ninguém pendente ou agendado pra cobrar agora');
+  const c = autoCfg(); if(!confirm('Cobrar agora?\n\n• ' + cob.length + ' pendente' + (cob.length === 1 ? '' : 's') + ' (cobrança em texto)\n• ' + agd.length + ' agendado' + (agd.length === 1 ? '' : 's') + ' pra hoje\n\nSaem uma por vez, com intervalo de ' + c.min + ' a ' + c.max + ' segundos, no máximo ' + c.lim + ' hoje. Vale só desta vez, mesmo fora do horário normal (20h–22h, segunda a sábado).')) return;
+  AUTO.forca = Date.now() + 4 * 36e5; AUTO.esp = 0; autoQ({dia:k, cob:false, parado:false, lim:0, fila:agd});
+  toast('cobrando agora: ' + cob.length + ' pendente' + (cob.length === 1 ? '' : 's') + ' + ' + agd.length + ' agendado' + (agd.length === 1 ? '' : 's')); autoTick();
+}
 async function autoTick(){
   relTick();
-  if(AUTO.rodando || !autoOn() || !usuario || !sb || !ponteZap() || !(EXT || TESTE) || !autoJanelaOk() || (CT && !CT.auto)) return;
+  if(AUTO.rodando || !(autoOn() || autoForca()) || !usuario || !sb || !ponteZap() || !(EXT || TESTE) || !autoJanelaOk() || (CT && !CT.auto)) return;
   const k = diaChave(new Date()); let q = autoQ(); if(!q || q.dia !== k){ q = {dia:k, cob:false, parado:false, lim:0, fila:autoMonta(k)}; autoQ(q); }
   if(q.parado) return;
   if(autoLimite()){ if(!q.lim){ q.lim = 1; autoQ(q); if(CT && CT.auto){ clearTimeout(CT.timer); CT = null; pintaTodos(); } toast('cobrança automática: limite de ' + autoCfg().lim + ' mensagens de hoje atingido'); } return; }
