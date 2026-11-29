@@ -2908,7 +2908,8 @@ window.trTesta = async (url, id) => await trTexto(await (await fetch(url)).blob(
 const ehAudio = m => m && (m.tipo === 'audio' || (m.tipo === 'text' && /^\[áudio\]/i.test(m.texto || '')));
 function trPend(){   // áudios recebidos (com arquivo guardado) de quem está na cobrança e ainda sem texto
   const tr = D.cfg.transc || {};
-  return iaBase().filter(x => ehAudio(x.ur) && x.ur.midia && x.ur.midia.path && !tr[x.ur.id] && (TR.falhas[x.ur.id] || 0) < 3 && Date.now() - Date.parse(x.ur.data) < 10 * 864e5).map(x => x.ur);
+  const out = []; conversas().forEach(c => { if(!c.tel || ehLoja(c.tel)) return; c.msgs.forEach(m => { if(m.lado === 'recebida' && ehAudio(m) && m.midia && m.midia.path && !tr[m.id] && (TR.falhas[m.id] || 0) < 3 && Date.now() - Date.parse(m.data) < 10 * 864e5) out.push(m); }); });   // TODOS os áudios de clientes (10 dias), não só da cobrança
+  return out.sort((a, b) => a.data < b.data ? 1 : -1);
 }
 async function trRoda(){
   if(TR.rodando || !usuario || !sb || !(EXT || TESTE) || D.cfg.iaOn === false || Date.now() < TR.ate) return;
@@ -2969,22 +2970,23 @@ function telaIA(sec){
     toast('lição apagada', () => { const a = [...(D.cfg.licoes || [])]; a.splice(Math.min(i, a.length), 0, x); D.cfg.licoes = a.slice(-60); salvar(); telaIA(); }); });
   troca(f, 'menu'); if(!f.open) f.showModal();
 }
-function iaBase(){   // quem está na cobrança/agendado/pendente + a última mensagem que o cliente mandou (qualquer tipo)
+function iaBase(todos){   // quem está na cobrança/agendado/pendente (todos=true: qualquer cliente) + a última mensagem que o cliente mandou (qualquer tipo)
   const cf = D.cfg, out = [];
   conversas().forEach(c => {
     if(!c.tel || ehLoja(c.tel) || !c.msgs.length) return;
     const k = c.cli || 't' + chaveTel(c.tel), d = c.cli && devedores().find(x => x.cid === c.cli), pend = c.etqs.some(ehCobrar), pm = c.cli && (cf.promessas || {})[c.cli];
-    if(!d && !pend && !pm) return;
+    if(!d && !pend && !pm && !todos) return;
     const ur = [...c.msgs].reverse().find(m => m.lado === 'recebida'); if(!ur) return;
-    out.push({c, k, cid:c.cli || null, tel:c.z ? c.z.tel : c.tel, quem:c.titulo, ur, d:d || null});
+    out.push({c, k, cid:c.cli || null, tel:c.z ? c.z.tel : c.tel, quem:c.titulo, ur, d:d || null, rel:!!(d || pend || pm)});
   });
   return out;
 }
 function iaCands(){
   const cf = D.cfg, tr = cf.transc || {};
-  return iaBase().map(x => { const ur = x.ur;
+  return iaBase(true).map(x => { const ur = x.ur;   // áudio de QUALQUER cliente é ouvido (decisão dele 29/11: feedback, já pagou...); texto só de quem está na cobrança
     if(Date.now() - Date.parse(ur.data) > 10 * 864e5 || (cf.iaLido || {})[x.k] === ur.id) return null;
     if(ehAudio(ur)){ const t = tr[ur.id]; return t && String(t.t || '').trim() ? {...x, txt:'🎤 ' + t.t, audio:true} : null; }   // áudio: só depois de virar texto (ouvido)
+    if(!x.rel) return null;
     if(!String(ur.texto || '').trim() || /audio|ptt|image|document|sticker|video/.test(ur.tipo || '')) return null;   // foto/PDF = leitor de comprovante
     return {...x, txt:String(ur.texto)};
   }).filter(Boolean).sort((a, b) => a.ur.data < b.ur.data ? 1 : -1);
