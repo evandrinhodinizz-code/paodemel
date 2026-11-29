@@ -249,7 +249,7 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .barcode{display:flex;align-items:flex-end;gap:2px;height:72px;margin:8px 0 2px}
 .barcode i{flex:1;background:#2b2b2b;min-height:2px}.barcode i.h{background:var(--verm)}
 .mc{background:var(--papel);border-radius:16px;margin:0 14px 12px;padding:16px 14px 18px;box-shadow:var(--sombra);color:var(--tinta);font-family:Archivo,system-ui,sans-serif}
-html.escuro{filter:invert(1) hue-rotate(180deg);background:#e5edf3}html.escuro img,html.escuro video,html.escuro canvas,html.escuro iframe{filter:invert(1) hue-rotate(180deg)}
+.mc.escuro{filter:invert(1) hue-rotate(180deg)}
 .mc-tema{display:flex;gap:6px;margin-top:10px}.mc-tema button{flex:1;padding:11px 0;border-radius:10px;background:#f3ebdc;font-size:13px;font-weight:600;color:#6b5a4a}.mc-tema button.on{background:var(--tinta);color:var(--papel)}
 .mc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mc-nav b{font-weight:600;font-size:15px}.mc-nav button{font-size:20px;padding:4px 8px;color:#6b5a4a}
 .mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
@@ -1149,7 +1149,7 @@ async function chuvaCarrega(){
   }catch(e){ console.warn('chuva:', e.message); }
 }
 const choveu = k => (CHUVA.dias || {})[k] >= 1;   // 1 mm no dia ou mais
-const CORM = {v:['#cfe3d2', '#1f7a3a', '#1f7a3a'], a:['#f3dca6', '#6e4a0a', '#d89a2b'], n:['#ece3d3', '#241710', '#b8a88f'], r:['#efcdc7', '#a8261b', '#a8261b']};   // [fundo, texto, barra] na paleta do app
+const CORM = {v:['#9fcfa9', '#0f4a22', '#1f7a3a'], a:['#f0c25e', '#523403', '#d89a2b'], n:['#d9cbb0', '#241710', '#9a8a70'], r:['#e39a8e', '#7d160d', '#a8261b']};   // [fundo, texto, barra] na paleta do app
 function corMeta(l){ const p = l / metaDia(); return p >= 1 ? CORM.v : p >= .8 ? CORM.a : p >= .6 ? CORM.n : CORM.r; }   // verde ≥100% · amarelo ≥80% · neutro 60–80% · vermelho <60%
 function lucroDias(m){
   const L = {}, add = (k, x) => L[k] = (L[k] || 0) + x;
@@ -1159,7 +1159,7 @@ function lucroDias(m){
   return L;   // mesma conta do resumoDia(k).lucro
 }
 const temaEscuro = () => { try{ return localStorage.getItem('paodemel_tema') === 'escuro'; }catch(e){ return false; } };
-function aplicaTema(){ document.documentElement.classList.toggle('escuro', temaEscuro()); const t = document.querySelector('meta[name=theme-color]'); if(t) t.content = temaEscuro() ? '#dbe8f0' : '#241710'; }
+function aplicaTema(){ document.documentElement.classList.remove('escuro'); }   // o tema escuro vale só pro cartão da aba MÊS (pedido dele 28/11)
 aplicaTema();
 const MV = {off:0, sel:null};
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
@@ -1179,7 +1179,7 @@ function pintaMes(){
   const sem = semanas.map((s, i) => { const p = Math.min(1, Math.max(0, s.l) / (metaDia() * 6)), c = p >= 1 ? CORM.v : p >= .8 ? CORM.a : CORM.n; return `<div class="mc-sem"><span>Sem ${i + 1}</span><div><u style="width:${Math.round(p * 100)}%;background:${c[2]}"></u></div><b>${Rmil(s.l)}</b></div>`; }).join('');
   const md = ks => ks.length ? Rmil(ks.reduce((s, k) => s + L[k], 0) / ks.length) : '–', cs = dias.filter(choveu), ss = dias.filter(k => !choveu(k));
   const h = resumoHoje();
-  $('#mes').innerHTML = `<div class="mc">
+  $('#mes').innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}">
     <div class="mc-nav"><button id="mcP" aria-label="mês anterior">‹</button><b>${MESES[mo]} ${y}</b><button id="mcN" aria-label="próximo mês" ${atual ? 'disabled style="opacity:.25"' : ''}>›</button></div>
     <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div></div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
     <div class="mc-g">${['seg','ter','qua','qui','sex','sáb','dom'].map(d => `<span>${d}</span>`).join('')}${cel}</div>
@@ -1842,7 +1842,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [...V_COB, D.cfg.msgCobrar] : V_COB);
   else if(tipo === 'agd') t = comPix(V_AGD);
   else if(tipo === 'ped') t = ped();
-  else t = pick(f.msgAg !== FID0.msgAg ? [...V_AGR, f.msgAg] : V_AGR) + '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '');   // agr = agradece + contador na MESMA mensagem
+  else t = pick(f.msgAg !== FID0.msgAg ? [...V_AGR, f.msgAg] : V_AGR) + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
   return preencher(t, c, ex).trim();
 }
 function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
@@ -1850,7 +1850,7 @@ function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agrad
   Object.entries(D.cfg.promessas || {}).forEach(([cid, p]) => { const d = devedores().find(x => x.cid === cid), c = cliPor(cid);
     if(d && c && c.tel && !ehLoja(c.tel) && diaChave(p.ate) === k && prometeu(cid, d) && !esperaOk(cid)){ q.push({cid, tipo:'agd'}); vistos.add(cid); } });
   if(f.on) D.vendas.forEach(v => { if(diaChave(v.data) !== k || v.forma === 'fiado' || !v.cli || vistos.has(v.cli)) return; const c = cliPor(v.cli);
-    if(!c || !c.tel || ehLoja(c.tel) || devedores().some(x => x.cid === v.cli)) return; vistos.add(v.cli); q.push({cid:v.cli, tipo:ag[v.cli + '|' + k] ? 'ped' : 'agr'}); });
+    if(!c || !c.tel || ehLoja(c.tel) || devedores().some(x => x.cid === v.cli)) return; vistos.add(v.cli); if(ag[v.cli + '|' + k] && !f.contador) return; q.push({cid:v.cli, tipo:ag[v.cli + '|' + k] ? 'ped' : 'agr'}); });
   return q;
 }
 const autoCobFila = () => filaTodos().filter(d => !autoJa(d.cid) && proxEtapa(d) <= 3).sort((a, b) => proxEtapa(a) - proxEtapa(b));   // 1ªs primeiro, depois 2ªs e 3ªs
