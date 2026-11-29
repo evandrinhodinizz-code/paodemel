@@ -582,7 +582,6 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .ehero .esub{font-family:var(--mono);font-size:11px;opacity:.85}
 .espab button[data-fx]:not([data-fx=todos])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
 .espab button[data-fx=semana]::before{background:var(--verde)}.espab button[data-fx=mes]::before{background:var(--mel)}.espab button[data-fx=antigo]::before{background:var(--verm)}
-#espeto .eit .el{touch-action:pan-y;transition:transform .15s,background .15s}
 .ptrg{position:fixed;left:50%;top:78px;transform:translate(-50%,-40px);opacity:0;background:var(--tinta);color:var(--papel);font:600 11px Archivo,sans-serif;padding:7px 14px;border-radius:99px;z-index:40;pointer-events:none;transition:opacity .15s}
 .cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:10px;padding:9px 6px;font-weight:500}
 .bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
@@ -911,7 +910,8 @@ function pintaAvisos(){
   const lps = (() => { try{ return leProps(); }catch(e){ return []; } })();   // leitor das conversas (26/11)
   if(lps.length){ const q = t => lps.filter(p => p.tipo === t).length, pt = [['promessa','prometeu data','prometeram data'],['pagou','pagou','pagaram'],['nome','nome','nomes'],['cidade','cidade','cidades']].filter(([t]) => q(t)).map(([t, a, b]) => q(t) + ' ' + (q(t) === 1 ? a : b));
     h += `<div class="bilhete"><b>O app leu as conversas:</b> ${pt.join(', ')}. <a href="#" data-le>VER E APROVAR</a></div>`; }
-  okAbertos().forEach(o => h += `<div class="bilhete"><b>${esc(cliPor(o.cid).nome)}</b> ganhou <b>ok</b> no WhatsApp: pagou <b>${R(o.v)}</b> no Pix? <a href="#" data-oks="${o.cid}">CONFIRMAR</a> · <a href="#" data-okv="${o.cid}">OUTRO VALOR</a> · <a href="#" data-okn="${o.cid}">NÃO</a></div>`);
+  okAbertos().forEach(o => h += `<div class="bilhete"><b>${esc(cliPor(o.cid).nome)}</b> ${o.p.ia ? 'disse na conversa que pagou' : 'ganhou <b>ok</b> no WhatsApp: pagou'} <b>${o.p.dito > 0.004 && o.p.dito < o.v - 0.004 ? R(o.p.dito) + '</b> (deve ' + R(o.v) + ')' : R(o.v) + '</b>'} no Pix? <a href="#" data-oks="${o.cid}">CONFIRMAR</a> · <a href="#" data-okv="${o.cid}">OUTRO VALOR</a> · <a href="#" data-okn="${o.cid}">NÃO</a></div>`);
+  try{ h += iaBilhetes(); }catch(e){ console.warn('IA sino:', e.message); }
   const semTel = devedores().filter(d => !d.cli.tel && D.clientes.some(c=>c.id===d.cid) && dias(d.maisAntiga) >= D.cfg.diasCobrar);
   if(semTel.length) h += `<div class="bilhete">Devendo e <b>sem WhatsApp</b> (fora do COBRAR HOJE): ${semTel.map(d=>esc(d.cli.nome)).join(', ')}. <a href="#" data-cli>Pôr o número</a></div>`;
   const n = (h.match(/class="bilhete"/g) || []).length;
@@ -926,6 +926,7 @@ function pintaAvisos(){
   $$('#avisos [data-okn]').forEach(a=>a.onclick=e=>{e.preventDefault(); const c=a.dataset.okn; okFim(c, 'nao'); salvar(); pintaAvisos(); toast('ok, não anotei', ()=>{ okFim(c, null); salvar(); pintaAvisos(); });});
   $$('#avisos [data-le]').forEach(a=>a.onclick=e=>{e.preventDefault(); leTela();});
   $$('#avisos [data-fila]').forEach(a=>a.onclick=e=>{e.preventDefault(); cobrarFila();});
+  iaLigaSino();
 }
 $('#btAvi').onclick = e=>{ e.stopPropagation(); $('#avisos').classList.toggle('oculto'); };
 document.addEventListener('click', e=>{ if(!e.target.closest('#avisos,#btAvi')) $('#avisos').classList.add('oculto'); });
@@ -1051,14 +1052,6 @@ function pintaAgend(){   // aba AGENDADO (pedido dele 26/11): quem prometeu paga
     toast('agendamento cancelado: volta pro COBRAR TODOS', () => { D.cfg.promessas = {...D.cfg.promessas, [cid]:ant}; salvar(); tudo(); }); });
 }
 const ABERTAS_ESP = new Set();   // linhas abertas continuam abertas quando o app se atualiza sozinho (10 s)
-// STATUS DA COBRANÇA (ideia 2, 29/11): última mensagem nossa ao cliente: na fila / enviada / entregue / lida / respondeu / não saiu
-function statusCob(d){
-  if(!(D.cfg.cobrados || {})[d.cid]) return '';
-  const ms = Object.values(MSG.m).filter(m => cliDaMsg(m) === d.cid).sort((a, b) => a.data < b.data ? -1 : 1), env = ms.filter(m => m.lado === 'enviada' && ['text', 'pix', 'audio'].includes(m.tipo)).pop(); if(!env) return '';
-  const resp = ms.filter(m => m.lado === 'recebida' && m.data > env.data && !ehArquivoMsg(m)).pop(), h = Math.max(0, (Date.now() - Date.parse(env.data)) / 36e5), q = h < 24 ? Math.round(h) + 'h' : Math.round(h / 24) + 'd', e = String(env.entrega || '');
-  const st = resp ? 'respondeu' : (e === 'read' || e === 'lida') ? 'lida ✓✓' : e === 'delivered' ? 'entregue ✓✓' : e.startsWith('failed') ? 'não saiu' : e === 'fila' ? 'na fila' : 'enviada ✓';
-  return '<span class="sgn' + (e.startsWith('failed') ? ' av' : resp ? ' ok' : '') + '">cobrança ' + st + ' · ' + q + '</span>';
-}
 function pintaEspeto(){
   const todos = devedores(), total = todos.reduce((s,d)=>s+d.total,0), dn = D.cfg.diasNovo||7, dr = D.cfg.diasRisco||30;
   const cont = {todos:todos.length, semana:0, mes:0, antigo:0}; todos.forEach(d=>cont[periodoD(d)]++);
@@ -1072,12 +1065,12 @@ function pintaEspeto(){
       && (!filtro || d.cli.nome.toLowerCase().includes(filtro) || (dig.length>=3 && String(d.cli.tel||'').includes(dig))))
     .sort((a,b)=> velhos ? (a.maisAntiga<b.maisAntiga?-1:1) : (a.maisAntiga<b.maisAntiga?1:-1))
     .sort((a,b)=> ({semana:0, mes:1, antigo:2})[periodoD(a)] - ({semana:0, mes:1, antigo:2})[periodoD(b)]);   // semana primeiro, depois o mês, depois os mais antigos
-  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'} · deslize a linha: ← cobrar · → recebi${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
+  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'}${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
    + (() => { const ft = filaTodos(); return CT ? `<button class="bt cheio cttopo" id="cobTodos">${esc(resumoTodos().txt)} ›</button>` : ft.length ? `<button class="bt cheio cttopo" id="cobTodos">COBRAR TODOS · ${ft.length} · ${R(ft.reduce((s,d)=>s+d.total,0))}</button>` : ''; })()
    + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb"><div class="elin ecol"><span>NOME</span><span>TELEFONE</span><span>DIAS</span><span>VALOR</span></div>` : '';
       const n=dias(d.maisAntiga), et=etapaDe(d.cid, d), lig = et && et.n>=3, pm = prometeu(d.cid, d), pa = (D.cfg.pixAbertos || {})[d.cid];
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
-      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${statusCob(d)}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
+      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
       <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button><button data-edita="${d.cid}">EDITAR</button><button data-apaga="${d.cid}">APAGAR</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div></div></div>`
    : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Espeto vazio.<br>Ninguém devendo.'}</div>`)
    + pintaPend();
@@ -1095,15 +1088,6 @@ function pintaEspeto(){
   $$('#espeto [data-conv]').forEach(b=>b.onclick=()=>{ const cid = b.dataset.conv; if(ponteZap() && sb && usuario) COBRA = {cid, fila:false}; abreCobranca(cid); });
 }
 $('#espbusca').oninput = pintaEspeto;
-// DESLIZAR A LINHA (ideia 1, 29/11): ← cobrar · → recebi (abre a mesma tela do botão; nada é enviado sem você confirmar)
-(() => { const el = $('#espeto'); if(!el) return; let x0 = 0, y0 = 0, row = null, dx = 0, trav = false;
-  const solta = r => { r.style.transform = ''; r.style.background = ''; };
-  el.addEventListener('touchstart', e => { const r = e.target.closest('.eit .el'); row = r && !e.target.closest('button,a') ? r : null; if(!row) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; trav = false; }, {passive:true});
-  el.addEventListener('touchmove', e => { if(!row) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if(!trav && Math.abs(my) > Math.abs(mx) + 6){ solta(row); row = null; return; } if(Math.abs(mx) > 12) trav = true; if(!trav) return;
-    dx = mx; row.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)'; row.style.background = dx < 0 ? '#efcdc7' : '#cfe3d2'; }, {passive:true});
-  el.addEventListener('touchend', () => { if(!row) return; const r = row, it = r.closest('.eit'), cid = it && it.dataset.nota; row = null; solta(r); if(trav && Math.abs(dx) > 90 && cid){ if(dx < 0) cobrar(cid); else receber(cid); } dx = 0; });
-  el.addEventListener('touchcancel', () => { if(row){ solta(row); row = null; } });
-})();
 // toque no nome/número (lista "pendente sem valor" e CONFERIR) = abre a conversa da pessoa, pra ver o caso dela
 const lkCli = (cid, txt) => `<a href="#" class="vc" data-vcc="${esc(cid)}">${txt}</a>`;   // PADRÃO (pedido dele 26/11): todo nome/número de lista é link pra conversa da pessoa
 const lkTel = (tel, txt) => `<a href="#" class="vc" data-vct="${esc(tel)}">${txt}</a>`;
@@ -1290,13 +1274,6 @@ function lucroDias(m){
 const temaEscuro = () => { try{ return localStorage.getItem('paodemel_tema') === 'escuro'; }catch(e){ return false; } };
 function aplicaTema(){ document.documentElement.classList.remove('escuro'); }   // o tema escuro vale só pro cartão da aba MÊS (pedido dele 28/11)
 aplicaTema();
-// SEQUÊNCIA NA META (ideia 5, 29/11): dias de trabalho seguidos (sem contar domingo) com lucro >= meta; hoje só conta se já bateu
-function seqMeta(){
-  const meta = metaDia(), hj = new Date(), L2 = {...lucroDias(mesLocal(new Date(hj.getFullYear(), hj.getMonth() - 1, 15))), ...lucroDias(mesLocal(hj))}; let n = 0;
-  for(let i = 0; i < 70; i++){ const d = new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - i); if(d.getDay() === 0) continue; const l = L2[diaChave(d)];
-    if(l !== undefined && l >= meta){ n++; continue; } if(i === 0) continue; break; }
-  return n;
-}
 const MV = {off:0, sel:null};
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function pintaMes(){
@@ -1318,7 +1295,7 @@ function pintaMes(){
   const h = resumoHoje();
   $('#mes').innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}">
     <div class="mc-nav"><button id="mcP" aria-label="mês anterior">‹</button><b>${MESES[mo]} ${y}</b><button id="mcN" aria-label="próximo mês" ${atual ? 'disabled style="opacity:.25"' : ''}>›</button></div>
-    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div>${seqMeta() >= 1 ? `<div class="mc-lb">🔥 ${seqMeta()} ${seqMeta() === 1 ? 'dia' : 'dias'} seguidos na meta</div>` : ''}</div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
+    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div></div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
     <div class="mc-g">${['seg','ter','qua','qui','sex','sáb','dom'].map(d => `<span>${d}</span>`).join('')}${cel}</div>
     ${det}
     <div class="mc-lg"><span><s style="background:${CORM.v[2]}"></s>meta batida</span><span><s style="background:${CORM.a[2]}"></s>80% ou mais</span><span><s style="background:${CORM.n[2]}"></s>60 a 80%</span><span><s style="background:${CORM.r[2]}"></s>abaixo de 60%</span></div>
@@ -1326,13 +1303,15 @@ function pintaMes(){
     <div class="mc-lb" style="margin:18px 0 4px">Por semana</div>${sem}
     ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
+    ${(() => { const hj = iaDia(diaChave(agora)), ms = iaMesSoma(m), ne = Object.values(D.cfg.numErrado || {}).filter(x => String(x.em).slice(0, 7) === m).length;
+      return `<div class="mc-cards" id="iaCard" style="margin-top:14px;cursor:pointer"><div><span class="mc-lb">🤖 IA hoje${IA.erro ? ' ⚠' : D.cfg.iaOn === false ? ' (off)' : ''}</span><b>${R4(hj.r)}</b><span class="mc-lb">${hj.n} leitura${hj.n === 1 ? '' : 's'}</span></div><div><span class="mc-lb">IA no mês</span><b>${R4(ms.r)}</b><span class="mc-lb">${ms.n} leituras</span></div><div><span class="mc-lb">Nº errado (mês)</span><b>${ne}</b></div></div>`; })()}
     <button class="bt cheio" id="btAgora" style="width:100%;margin-top:16px">Cobrar agora · ${autoCobFila().length} pendentes · ${autoMonta(diaChave(new Date())).filter(x => x.tipo === 'agd').length} agendados</button>
     <button class="bt" id="btAgdM" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Aviso dos agendados às 8h</span><b style="color:${agdManhaOn() ? '#1f7a3a' : '#a8261b'}">${agdManhaOn() ? 'LIGADO' : 'DESLIGADO'}</b></button>
     <button class="bt" id="btAuto" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
     <div class="mc-tema"><button id="tmC" class="${temaEscuro() ? '' : 'on'}">☀️ Tema claro</button><button id="tmE" class="${temaEscuro() ? 'on' : ''}">🌙 Tema escuro</button></div>
     <button class="bt cheio" id="btNeg" style="width:100%;margin-top:10px">Análise do negócio ›</button>
     <div class="mc-lb" style="margin-top:10px">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão. O exato vem com o extrato do banco.</div></div>`;
-  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgdM').onclick = () => { D.cfg.agdManha = !agdManhaOn(); salvar(); toast('aviso dos agendados às 8h ' + (agdManhaOn() ? 'LIGADO' : 'DESLIGADO')); pintaMes(); }; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
+  $('#iaCard').onclick = iaTelaCusto; $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgdM').onclick = () => { D.cfg.agdManha = !agdManhaOn(); salvar(); toast('aviso dos agendados às 8h ' + (agdManhaOn() ? 'LIGADO' : 'DESLIGADO')); pintaMes(); }; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
   $('#mes').querySelectorAll('.mc-d:not(.off)').forEach(b => b.onclick = () => { MV.sel = b.dataset.k; pintaMes(); });
   if($('#mcVer')) $('#mcVer').onclick = e => { e.preventDefault(); telaResumoDia(MV.sel); };
   $('#btMeta').onclick = () => { const v = prompt('Meta de lucro por dia (R$):', metaDia()); if(v === null) return; const n = num(v); if(!(n > 0)) return toast('valor inválido'); D.cfg.metaDia = n; salvar(); pintaMes(); };
@@ -1611,7 +1590,7 @@ function avisaFiado(c, qtd, valor){
 // 1 mensagem só (agradece + contador) em vez de 2: o WhatsApp do PC tem limite por hora e 2 por venda enche o cliente.
 const FID0 = {on:true, contador:false, meta:10, premio:'1 pão de mel de brinde',
   msgAg:'*SHALOM, SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nagradecemos a sua confiança, {nome}! 🙏\nQueremos seu feedback mais tarde!',
-  msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁\n{carimbos}',
+  msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁',
   msgGanhou:'Parabéns! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.'};
 function fid(){ return {...FID0, ...(D.cfg.fidel || {})}; }
 function pedidosDe(cid){   // 1 pedido = 1 cupom (vendas do mesmo cliente na mesma hora); fiado só conta depois de pago
@@ -1645,7 +1624,7 @@ function telaFidel(){
     salvar(); dlg.close(); toast('salvo'); pintaTags(); };
   dlg.showModal();
 }
-const ehLoja = tel => !!D.cfg.zapLoja && chaveTel(tel) === chaveTel(D.cfg.zapLoja);   // nunca mandar cobrança/aviso pro próprio número
+const ehLoja = tel => (!!D.cfg.zapLoja && chaveTel(tel) === chaveTel(D.cfg.zapLoja)) || (!!D.cfg.numErrado && Object.values(D.cfg.numErrado).some(x => chaveTel(x.tel) === chaveTel(tel)));   // nunca mandar cobrança/aviso pro próprio número, nem pra número errado (IA, 29/11)
 function abrirWhats(c, texto, depois){
   if(!c.tel) return toast('cliente sem WhatsApp: edite em CLIENTES');
   if(ehLoja(c.tel)) return toast('esse é o número da loja');
@@ -1927,7 +1906,7 @@ function resumoDia(k){
 }
 function textoResumo(r){
   const dif = r.mLucro != null && r.mLucro > 0 ? ' (' + (r.lucro >= r.mLucro ? '+' : '') + Math.round((r.lucro / r.mLucro - 1) * 100) + '% vs média)' : '';
-  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${(() => { const p = r.porHora.reduce((b, v, i) => v > b[1] ? [i, v] : b, [0, 0]); return p[1] > 0 ? ' · pico às ' + p[0] + 'h' : ''; })()}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
+  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
 }
 async function notificaFecha(r, extra){
   const corpo = textoResumo(r) + (extra ? ' · ' + extra : '');
@@ -1997,7 +1976,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d), data:dataBR(hoje())} : {};
   const comPix = banco => { const t = pick(banco); return t.includes('{pix}') ? msgSemPix(t) : t; };   // o Pix vai em mensagem separada (enviaPixDepois), nunca dentro do texto
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
-    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{carimbos\}/g, '🍯'.repeat(nc) + '▫️'.repeat(Math.max(0, meta - nc))).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
+    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
   if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
   else if(tipo === 'agd'){ t = AGD_TXT; ex.linha = linhaMel(ex.linha); }
@@ -2458,7 +2437,7 @@ function leProps(forca){
   if(!forca && LE_CACHE.chave === chave && Date.now() - LE_CACHE.t < 4000) return LE_CACHE.ps;
   const cf = D.cfg, ign = cf.leIgn || {}, feito = cf.leFeito || {}, dv = {}, ps = [], lim = new Date(Date.now() - 60 * 864e5).toISOString(), hj = leDia(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
   devedores().forEach(d => dv[d.cid] = d);
-  const novo = (p) => { if(!ign[p.id] && !feito[p.id]) ps.push(p); };
+  const iaJa = cf.iaLido || {}, novo = (p) => { if(!ign[p.id] && !feito[p.id] && !(p.m && p.m.id && (p.tipo === 'promessa' || p.tipo === 'pagou') && iaJa[p.k] === p.m.id)) ps.push(p); };   // a IA já leu essa mensagem: ela decide (promessa/pagou); o leitor de regras só vale quando a IA não leu
   conversas().forEach(c => {
     if(!c.tel || ehLoja(c.tel)) return;
     const d = c.cli && dv[c.cli], pend = c.etqs.some(ehCobrar), cl = c.cli && D.clientes.find(x => x.id === c.cli);
@@ -2788,6 +2767,164 @@ function leZapProx(){
 function leAuto(){   // ligado por ele: aplica sozinho o certeiro (forte); "(confira)" fica no sino
   if(D.cfg.leAuto === false || !usuario) return;   // padrão LIGADO (pedido dele 26/11: tudo automático); só desliga se ele desmarcar
   const ps = leProps().filter(p => p.forca === 'forte'); if(ps.length) leAplica(ps);
+}
+// ===== IA DAS CONVERSAS — fase 1 (decisão dele 29/11) =====
+// Cérebro = Edge Function ia-conversas (API do Claude). Lê a última mensagem NOVA de quem deve / está agendado / tem etiqueta pendente e devolve intenção.
+// Certeiro (confiança ≥ 85%) e só agendamento → o app faz sozinho (com DESFAZER). Dinheiro (pagou/parcial), número errado e dúvida → SINO, 1 toque.
+// Correção dele (CORRIGIR / NÃO / DESFAZER) vira lição em D.cfg.licoes e entra nos próximos prompts. Custo por dia: D.cfg.iaUso (+ tabela ia_uso na nuvem).
+const IA_PRECOS = {'claude-haiku-5-5':{in:1, out:5}}, IA_PRECO_PAD = {in:1, out:5};   // US$ por 1 milhão de tokens: ESTIMATIVA, conferir em console.anthropic.com e acertar aqui
+const iaDolar = () => +D.cfg.iaDolar > 0 ? +D.cfg.iaDolar : 5.8;
+const IA = {rodando:false, erro:'', ate:0};
+const iaIso = s => { const [y, m, d] = String(s).split('-').map(Number); return leDia(y, m - 1, d); };
+const iaRot = r => ({pagou:'já pagou', prometeu:'vai pagar', parcial:'pagamento parcial', numero_errado:'número errado', duvida:'dúvida', nada:'nada a fazer'}[r.intencao] || r.intencao)
+  + (r.valor ? ' ' + R(r.valor) : '') + (r.agendar && r.agendar.data ? ' · agenda ' + dataBR(iaIso(r.agendar.data)) + (r.agendar.valor ? ' ' + R(r.agendar.valor) : '') : r.data ? ' · dia ' + dataBR(iaIso(r.data)) : '');
+function iaGasta(u, modelo){   // soma 1 leitura no dia (em dólar; o real sai da cotação em ☰ / aba Mês)
+  const p = IA_PRECOS[modelo] || IA_PRECO_PAD, usd = ((u.entrada || 0) * p.in + (u.saida || 0) * p.out) / 1e6, k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0};
+  D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{n:a.n + 1, tin:a.tin + (u.entrada || 0), tout:a.tout + (u.saida || 0), usd:a.usd + usd}};
+}
+const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0}; return {n:a.n, r:a.usd * iaDolar()}; };
+const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar()}), {n:0, r:0});
+const R4 = v => 'R$ ' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace('.', ',');   // centavos aparecem (a IA custa frações)
+function iaLicoesPara(txt){   // as últimas + as que repetem palavras da mensagem nova (exemplo no prompt, não é treino)
+  const l = D.cfg.licoes || [], w = new Set(semAc(txt).split(/\W+/).filter(x => x.length > 3));
+  const pts = l.map((t, i) => ({t, s:semAc(t).split(/\W+/).filter(x => w.has(x)).length * 10 + i / 100}));
+  return [...new Set([...pts.sort((a, b) => b.s - a.s).slice(0, 6).map(x => x.t), ...l.slice(-4)])].slice(0, 10);
+}
+const iaLicao = t => { D.cfg.licoes = [...(D.cfg.licoes || []).filter(x => x !== t), t].slice(-60); };
+function iaCands(){
+  const cf = D.cfg, out = [];
+  conversas().forEach(c => {
+    if(!c.tel || ehLoja(c.tel) || !c.msgs.length) return;
+    const k = c.cli || 't' + chaveTel(c.tel), d = c.cli && devedores().find(x => x.cid === c.cli), pend = c.etqs.some(ehCobrar), pm = c.cli && (cf.promessas || {})[c.cli];
+    if(!d && !pend && !pm) return;
+    const ur = [...c.msgs].reverse().find(m => m.lado === 'recebida'); if(!ur || !String(ur.texto || '').trim() || /audio|ptt|image|document|sticker|video/.test(ur.tipo || '')) return;   // áudio = fase 2; foto/PDF = leitor de comprovante
+    if(Date.now() - Date.parse(ur.data) > 10 * 864e5 || (cf.iaLido || {})[k] === ur.id) return;
+    out.push({c, k, cid:c.cli || null, tel:c.z ? c.z.tel : c.tel, quem:c.titulo, ur, d:d || null});
+  });
+  return out.sort((a, b) => a.ur.data < b.ur.data ? 1 : -1);
+}
+function iaContexto(x){
+  const {c, ur, d, cid} = x, cf = D.cfg, pr = cid && (cf.promessas || {})[cid], cl = cid && cliPor(cid), ultEnv = [...c.msgs].reverse().find(m => m.lado === 'enviada');
+  const dia = new Date();
+  return {hoje:diaChave(dia) + ' (' + LE_SEM[dia.getDay()] + ')', cliente:{nome:(cl && cl.nome) || c.titulo, deve:d ? Math.round(d.total * 100) / 100 : 0, divida_desde:d ? diaChave(d.maisAntiga) : null,
+    pagamentos:cid ? D.pagamentos.filter(p => p.cli === cid).slice(-3).map(p => ({data:diaChave(p.data), valor:p.valor, forma:p.forma})) : [],
+    fiados:cid ? D.vendas.filter(v => v.cli === cid && v.forma === 'fiado').slice(-4).map(v => ({data:diaChave(v.data), total:v.qtd * v.preco})) : [],
+    agendado:pr ? {ate:diaChave(pr.ate), valor:pr.valor || null} : null, etiquetas:c.etqs.map(e => e.nome), notas:(cf.notasCli || {})[cid] || undefined},
+    mensagens:c.msgs.filter(m => String(m.texto || '').trim() || m.tipo !== 'text').slice(-8).map(m => ({lado:m.lado === 'enviada' ? 'eu' : 'cliente', texto:String(m.texto || '').slice(0, 300) || '[' + (m.tipo || 'arquivo') + ']', data:String(m.data).slice(0, 16).replace('T', ' '), nova:m.lado !== 'enviada' && (!ultEnv || m.data > ultEnv.data)})),
+    licoes:iaLicoesPara(ur.texto)};
+}
+function iaFalso(txt, d){   // MODO TESTE (?teste=1): cérebro de mentira pra testar a tela sem gastar
+  const t = semAc(txt), amanha = diaChave(new Date(Date.now() + 864e5)), dv = d ? Math.round(d.total * 100) / 100 : 0, u = {entrada:900, saida:80};
+  let m;
+  if(/nao (sou|tenho)|engano|numero errado/.test(t)) return {intencao:'numero_errado', valor:null, data:null, agendar:null, nome:'Cristian', resposta_sugerida:'Desculpa o engano e obrigado por avisar! 🙏', confianca:.92, motivo:'diz que não é a pessoa', usage:u, modelo:'teste'};
+  if((m = t.match(/(\d+)\s+hoje.*?(\d+)\s+dia\s+(\d+)/))){ const a = +m[1], dd = new Date(); dd.setDate(+m[3]); if(dd < new Date()) dd.setMonth(dd.getMonth() + 1);
+    return {intencao:'parcial', valor:a, data:null, agendar:{data:diaChave(dd), valor:Math.round((dv - a) * 100) / 100}, nome:null, resposta_sugerida:null, confianca:.93, motivo:'50 hoje e resto no dia', usage:u, modelo:'teste'}; }
+  if(/amanha|sexta|dia \d+/.test(t)) return {intencao:'prometeu', valor:null, data:amanha, agendar:{data:amanha, valor:dv}, nome:null, resposta_sugerida:null, confianca:.9, motivo:'promete data', usage:u, modelo:'teste'};
+  return {intencao:'duvida', valor:null, data:null, agendar:null, nome:null, resposta_sugerida:null, confianca:.5, motivo:'não ficou claro', usage:u, modelo:'teste'};
+}
+async function iaLe(x){
+  let r;
+  if(TESTE) r = iaFalso(x.ur.texto, x.d);
+  else { const {data, error} = await sb.functions.invoke('ia-conversas', {body:{contexto:iaContexto(x), tela:'conversa'}});
+    if(error || !data || data.erro){ let m = error ? error.message : (data && data.erro) || 'sem resposta'; try{ const j = await error.context.json(); m = j.erro || m; }catch(e){} throw new Error(m); }
+    r = data; }
+  IA.erro = ''; iaGasta(r.usage || {}, r.modelo);
+  D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; iaTrata(x, r); salvar(); tudo();
+}
+async function iaRoda(){
+  if(IA.rodando || !usuario || !sb || D.cfg.iaOn === false || !(EXT || TESTE) || Date.now() < IA.ate) return;
+  const cs = iaCands().slice(0, 6); if(!cs.length) return; IA.rodando = true;
+  try{ for(const x of cs){ await iaLe(x); await new Promise(r => setTimeout(r, TESTE ? 200 : 1500)); } }
+  catch(e){ IA.erro = e.message; IA.ate = Date.now() + 10 * 60e3; console.warn('IA:', e.message); pintaMes(); }   // sem chave / sem internet: tenta de novo em 10 min; o leitor de regras segue valendo
+  finally{ IA.rodando = false; }
+}
+setInterval(iaRoda, TESTE ? 3000 : 60000); setTimeout(iaRoda, TESTE ? 2500 : 20000);
+function iaTrata(x, r){
+  const cf = D.cfg, id = 'ia:' + x.ur.id; if(r.intencao === 'nada') return;
+  const it = {id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.ur.texto).slice(0, 160), desde:x.d ? x.d.maisAntiga : null, em:hoje(), r};
+  const dt = (r.agendar && r.agendar.data) || r.data, futuro = dt && iaIso(dt) >= new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
+  const certo = r.confianca >= .85 && it.cid && ((r.intencao === 'prometeu' && futuro) || (r.intencao === 'parcial' && futuro && r.valor > 0 && x.d && r.valor < x.d.total) || (r.intencao === 'pagou' && x.d));
+  if(certo){ const desf = iaAplica(it, r); iaLog(it, 'sozinho');
+    toast('IA: ' + x.quem + ' · ' + iaRot(r) + (r.intencao !== 'prometeu' ? ' (o sino pergunta o pagamento)' : ''), () => { desf(); iaLicao(`Cliente disse "${it.frase.slice(0, 120)}": NÃO é ${iaRot(r)}`); salvar(); tudo(); }); return; }
+  cf.iaFila = {...(cf.iaFila || {}), [id]:it};
+}
+function iaLog(it, como){ D.cfg.iaLog = [...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-39), {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), leu:iaRot(it.r), como, em:hoje()}]; }
+function iaAplica(it, r){   // faz o que a IA entendeu; devolve a função que desfaz
+  const cf = D.cfg, cid = it.cid, k = it.k, antPr = (cf.promessas || {})[k], antOk = (cf.okPend || {})[cid], dv = cid ? deve(cid) : 0, dt = (r.agendar && r.agendar.data) || r.data;
+  if((r.intencao === 'prometeu' || r.intencao === 'parcial') && dt && cid){
+    let v = r.intencao === 'parcial' ? dv - (r.valor || 0) : dv; if(!(v > 0.004)) v = (r.agendar && r.agendar.valor) || 0;
+    cf.promessas = {...(cf.promessas || {}), [k]:{ate:iaIso(dt), valor:Math.round(v * 100) / 100, msg:it.msgId, txt:it.frase.slice(0, 80), ...(r.intencao === 'prometeu' ? {desde:it.desde} : {}), ia:1}};   // parcial: sem "desde" (o pagamento muda a dívida mais antiga)
+  }
+  if((r.intencao === 'pagou' || r.intencao === 'parcial') && cid && dv > 0.004 && !(antOk && !antOk.fim))   // pagamento NUNCA entra sozinho: vira pergunta no sino (CONFIRMAR)
+    cf.okPend = {...(cf.okPend || {}), [cid]:{valor:dv, dito:r.valor > 0 ? r.valor : 0, desde:hoje(), fim:null, ia:1}};
+  LE_CACHE.t = 0;
+  return () => { const p = {...(cf.promessas || {})}; if(antPr) p[k] = antPr; else delete p[k]; cf.promessas = p;
+    if(cid){ const o = {...(cf.okPend || {})}; if(antOk) o[cid] = antOk; else delete o[cid]; cf.okPend = o; } };
+}
+async function iaNumErrado(it, r){
+  const cf = D.cfg, z = Object.values(ZC.conv).find(x => chaveTel(x.tel) === chaveTel(it.tel));
+  if(r.resposta_sugerida && it.cid){ try{ await filaTexto(it.tel, it.cid, r.resposta_sugerida); }catch(e){ toast('não consegui mandar o pedido de desculpas: ' + e.message); } }
+  cf.numErrado = {...(cf.numErrado || {}), [it.k]:{tel:it.tel, cid:it.cid, quem:it.quem, nome:r.nome || '', frase:it.frase, em:hoje()}};   // ehLoja() passa a valer: some de cobrança, agendado, etiquetas e sino
+  if(it.cid && cf.promessas && cf.promessas[it.cid]){ const p = {...cf.promessas}; delete p[it.cid]; cf.promessas = p; }
+  const zt = z ? z.tel : String(it.tel).replace(/\D/g, ''); cf.leZap = {...(cf.leZap || {}), [zt]:{...((cf.leZap || {})[zt] || {}), tira:1, ...(z ? {} : {fora:1})}};
+  cf.iaApagar = {...(cf.iaApagar || {}), [it.k]:{tel:zt, quem:it.quem}};   // apagar a conversa é irreversível: o sino pergunta
+  salvar(); tudo(); leZapRoda();
+}
+function iaApagaConversa(a){
+  const pedido = 'l' + (++nEtq); PED_LOTE[pedido] = {acao:'apagar', extra:{}, fora:0};
+  if(TESTE) return setTimeout(() => agiu({pedido, acao:'apagar', lista:[{tel:a.tel, ok:true}]}), 400);
+  praExt({tipo:'lote', acao:'apagar', tels:[a.tel], pedido});
+}
+function iaBilhetes(){
+  const cf = D.cfg; let h = '';
+  Object.values(cf.iaFila || {}).forEach(it => { const r = it.r, dv = r.intencao === 'duvida';
+    h += `<div class="bilhete"><b>IA</b> · <b>${it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem)}</b> disse <i>"${esc(it.frase.slice(0, 90))}"</i><br>Entendi: <b>${esc(iaRot(r))}</b> (${Math.round(r.confianca * 100)}%)${r.motivo ? ' · ' + esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}<br>
+      <a href="#" data-iaok="${esc(it.id)}">${dv ? 'OK, VI' : 'CONFIRMAR'}</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a>${dv ? '' : ` · <a href="#" data-ian="${esc(it.id)}">NÃO</a>`}</div>`; });
+  Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h += `<div class="bilhete">Número errado de <b>${esc(a.quem)}</b> anotado. <b>Apagar a conversa</b> no WhatsApp? (não volta) <a href="#" data-iapg="${esc(k)}">APAGAR</a> · <a href="#" data-iapn="${esc(k)}">DEIXAR</a></div>`);
+  return h;
+}
+function iaLigaSino(){
+  const fecha = id => { const f = {...(D.cfg.iaFila || {})}; delete f[id]; D.cfg.iaFila = f; };
+  $$('#avisos [data-iaok]').forEach(a => a.onclick = async e => { e.preventDefault(); const it = (D.cfg.iaFila || {})[a.dataset.iaok]; if(!it) return; const r = it.r;
+    if(r.intencao === 'numero_errado'){ fecha(it.id); iaLog(it, 'confirmou'); await iaNumErrado(it, r); return toast('número errado anotado: ' + it.quem); }
+    if(r.intencao !== 'duvida'){ if(!it.cid) return toast('cliente sem cadastro: use CORRIGIR'); if(r.intencao !== 'pagou' && !((r.agendar && r.agendar.data) || r.data)) return toast('sem data: use CORRIGIR'); iaAplica(it, r); }
+    fecha(it.id); iaLog(it, 'confirmou'); salvar(); tudo(); });
+  $$('#avisos [data-ian]').forEach(a => a.onclick = e => { e.preventDefault(); const it = (D.cfg.iaFila || {})[a.dataset.ian]; if(!it) return;
+    iaLicao(`Cliente disse "${it.frase.slice(0, 120)}": NÃO é ${iaRot(it.r)}`); fecha(it.id); iaLog(it, 'negou'); salvar(); tudo(); toast('ok, aprendi: não é ' + iaRot(it.r)); });
+  $$('#avisos [data-iaco]').forEach(a => a.onclick = e => { e.preventDefault(); iaCorrige(a.dataset.iaco); });
+  $$('#avisos [data-iapg]').forEach(a => a.onclick = e => { e.preventDefault(); const k = a.dataset.iapg, ap = (D.cfg.iaApagar || {})[k]; if(!ap) return; const m = {...D.cfg.iaApagar}; delete m[k]; D.cfg.iaApagar = m; salvar(); iaApagaConversa(ap); pintaAvisos(); });
+  $$('#avisos [data-iapn]').forEach(a => a.onclick = e => { e.preventDefault(); const m = {...(D.cfg.iaApagar || {})}; delete m[a.dataset.iapn]; D.cfg.iaApagar = m; salvar(); pintaAvisos(); });
+}
+function iaCorrige(id){
+  const it = (D.cfg.iaFila || {})[id], dlg = $('#dlg'); if(!it) return; const r = it.r;
+  dlg.innerHTML = `<h3>Corrigir a leitura</h3><div class="peq">${esc(it.quem)} disse: <i>"${esc(it.frase)}"</i><br>A IA entendeu: <b>${esc(iaRot(r))}</b></div>
+    <label class="peq">O que ele quis dizer?</label><select id="iaI" style="width:100%;padding:10px;margin:6px 0">${[['pagou','Já pagou'],['prometeu','Vai pagar tudo numa data'],['parcial','Paga uma parte agora e o resto depois'],['numero_errado','Número errado'],['duvida','Dúvida / outra coisa'],['nada','Nada a ver com pagamento']].map(([v, t]) => `<option value="${v}"${v === r.intencao ? ' selected' : ''}>${t}</option>`).join('')}</select>
+    <input id="iaV" placeholder="valor que pagou/paga agora (R$), se houver" inputmode="decimal" value="${r.valor ? v2(r.valor) : ''}" style="width:100%;padding:10px;margin:6px 0">
+    <label class="peq">Data do pagamento (do resto, se parcial):</label><input id="iaD" type="date" value="${(r.agendar && r.agendar.data) || r.data || ''}" style="width:100%;padding:10px;margin:6px 0">
+    <div class="linha"><button class="bt" id="iaX">CANCELAR</button><button class="bt cheio" id="iaS">SALVAR</button></div><p class="peq">A correção vira lição: a IA lembra nas próximas conversas.</p>`;
+  $('#iaX').onclick = () => dlg.close();
+  $('#iaS').onclick = async () => {
+    const i = $('#iaI').value, v = num($('#iaV').value) || null, d = $('#iaD').value || null;
+    if((i === 'prometeu' || i === 'parcial') && !d) return toast('falta a data');
+    const nr = {...r, intencao:i, valor:v, data:i === 'prometeu' ? d : null, agendar:(i === 'prometeu' || i === 'parcial') ? {data:d, valor:null} : null, confianca:1, resposta_sugerida:i === 'numero_errado' ? r.resposta_sugerida : null};
+    iaLicao(`Cliente disse "${it.frase.slice(0, 120)}": é ${iaRot(nr)} (e NÃO ${iaRot(r)})`);
+    const f = {...D.cfg.iaFila}; delete f[id]; D.cfg.iaFila = f; iaLog(it, 'corrigiu'); dlg.close();
+    if(i === 'numero_errado') await iaNumErrado(it, nr); else if(i !== 'duvida' && i !== 'nada' && it.cid) iaAplica(it, nr);
+    salvar(); tudo(); toast('corrigido e aprendido');
+  };
+  dlg.showModal();
+}
+function iaTelaCusto(){
+  const dlg = $('#dlg'), dias7 = [...Array(7)].map((_, i) => diaChave(new Date(Date.now() - i * 864e5))), m = diaChave(new Date()).slice(0, 7), ms = iaMesSoma(m);
+  dlg.innerHTML = `<h3>IA das conversas · custo</h3>
+    ${IA.erro ? `<div class="peq" style="color:#a8261b"><b>Parada:</b> ${esc(IA.erro)} (tento de novo em alguns minutos)</div>` : ''}
+    <div class="lelista">${dias7.map(k => { const a = iaDia(k); return `<div class="lel"><label style="flex:1">${dataBR(iaIso(k))}${k === dias7[0] ? ' (hoje)' : ''}</label><b>${R4(a.r)}</b> <small>${a.n} leitura${a.n === 1 ? '' : 's'}</small></div>`; }).join('')}</div>
+    <p class="peq">Mês: <b>${R4(ms.r)}</b> em ${ms.n} leituras · dólar usado: R$ ${v2(iaDolar())} · preço por token é estimativa (confira em console.anthropic.com).</p>
+    <div class="linha"><button class="bt" id="iaDol">MUDAR O DÓLAR</button><button class="bt" id="iaOn">${D.cfg.iaOn === false ? 'LIGAR A IA' : 'DESLIGAR A IA'}</button></div><div class="linha"><button class="bt cheio" id="iaOk">FECHAR</button></div>`;
+  $('#iaOk').onclick = () => dlg.close();
+  $('#iaDol').onclick = () => { const v = num(prompt('Cotação do dólar (R$):', v2(iaDolar())) || ''); if(v > 0){ D.cfg.iaDolar = v; salvar(); pintaMes(); iaTelaCusto(); } };
+  $('#iaOn').onclick = () => { D.cfg.iaOn = D.cfg.iaOn === false; salvar(); pintaMes(); iaTelaCusto(); };
+  if(!dlg.open) dlg.showModal();
 }
 function conversas(){
   const g = {}, apg = D.cfg.zapApagou || {};   // apagou/limpou pelo app: mensagens até essa hora somem (a cópia na nuvem fica)
@@ -3618,7 +3755,7 @@ function pendentes(s = lerSinc()){
   return p;
 }
 // nuvem + campos que mudaram aqui; listas de datas (cobrados, etapas, áudios) juntam cliente a cliente
-const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
+const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaLido', 'iaFila', 'numErrado', 'iaApagar'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
 function juntaCfg(nuvem, aqui, campos){
   const r = Object.assign({}, nuvem);
   (campos || []).forEach(k => { r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; });
@@ -3870,7 +4007,7 @@ async function iniciarNuvem(){
 // ===== Começo =====
 $('#qr').innerHTML=[1,1,1,0,1,0,1,1,1,1,0,1,0,0,1,1,0,1,1,1,1,0,1,0,1,1,1,0,0,0,1,1,0,0,1,0,1,0,1,1,0,1,1,0,1,0,1,0,0,1,0,0,0,1,1,1,1,0,0,1,0,1,0,1,0,1,1,0,0,1,1,1,1,1,1,0,1,1,0,0,1].map(v=>`<i class="${v?'':'v'}"></i>`).join('');
 $('#data').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','').toUpperCase();
-function tudo(){ pintaHoje(); pintaAvisos(); pintaTags(); desenha(); pintaEspeto(); pintaAgend(); pintaMes(); etqAuto(); okAuto(); leAuto(); acompVolta(); curaPagamentos(); pixBaixa(); converge(); ocrRoda(); leZapRoda(); }
+function tudo(){ pintaHoje(); pintaAvisos(); pintaTags(); desenha(); pintaEspeto(); pintaAgend(); pintaMes(); etqAuto(); okAuto(); leAuto(); acompVolta(); curaPagamentos(); pixBaixa(); converge(); ocrRoda(); leZapRoda(); iaRoda(); }
 // Modo teste: 12 clientes + ~200 mensagens de exemplo; ENVIAR finge que mandou (3 em 3 falha, pra ver o "!").
 function carregaTeste(){
   const nomes = ['Ana Souza','Bruno Lima','Carla Mendes','Diego Rocha','Elaine Costa','Fábio Nunes','Gabi Torres','Hugo Prado','Íris Melo','João Pedro','Kátia Reis','Lucas Dias'];
@@ -3909,6 +4046,11 @@ function carregaTeste(){
   leM(8, c9.id, c9.tel, c9.nome, 'recebida', 'Meu nome é João Pedro, sou de Contenda', 0.4);
   leM(9, null, ze, 'Seu Zé', 'recebida', 'Já paguei ontem, segue o comprovante', 6);
   leM(10, c6.id, c6.tel, c6.nome, 'recebida', 'Vou fazer o pix amanhã cedo', 26);
+  // IA (29/11): os 2 casos reais — parcial "50 hoje e 12 dia 2" (deve 62,50) e número errado
+  [['tc13', '(41) 9798-9749', '5541997989749', 'Posso te manda 50 hoje e manda os 12 dia 2', 5], ['tc14', '(41) 9612-9049', '5541996129049', 'Não tenho Civic e não sou Cristian, número errado', 3]].forEach(([id, nome, tel, txt, qtd], i) => {
+    D.clientes.push({id, nome, tel}); D.vendas.push({id:'tv' + id, data:new Date(agora - 20 * 864e5).toISOString(), cli:id, qtd, preco:12.5, forma:'fiado'});
+    ZC.conv[tel] = {tel, nome:'', etiquetas:['1'], arquivada:false, fixada:0, nao_lidas:1, ult_data:null, ult_texto:'', ult_eu:false, ult_ack:null};
+    leM(20 + i * 2, id, tel, nome, 'enviada', 'Oi! Ficou R$ ' + v2(qtd * 12.5) + ' do pão de mel, o Pix é teste@exemplo.com', 30); leM(21 + i * 2, id, tel, nome, 'recebida', txt, 2); });
   const ultEu = Object.values(MSG.m).filter(m => m.lado==='enviada' && m.cli==='tc3').pop();
   if(ultEu){ delete MSG.m[ultEu.id]; ultEu.id = 'web_t1'; ultEu.entrega = 'sent'; MSG.m.web_t1 = ultEu; }
   setTimeout(() => gravaEspelho({acks:{t1:'delivered'}}), 6000); setTimeout(() => gravaEspelho({acks:{t1:'read'}}), 12000);
