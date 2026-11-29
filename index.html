@@ -1584,7 +1584,7 @@ function avisaFiado(c, qtd, valor){
 // ===== AGRADECIMENTO + FIDELIDADE (pedido dele 28/11): quem paga na hora recebe 1 mensagem: agradecimento + "pedido X de 10, faltam Y pro brinde". Cada 10 pedidos (editável) = 1 brinde. =====
 // 1 mensagem só (agradece + contador) em vez de 2: o WhatsApp do PC tem limite por hora e 2 por venda enche o cliente.
 const FID0 = {on:true, contador:false, meta:10, premio:'1 pão de mel de brinde',
-  msgAg:'*SHALOM, SHALOM DELÍCIAS CASEIRAS*\nagradecemos a sua confiança, {nome}! 🙏\nQueremos seu feedback mais tarde!',
+  msgAg:'*SHALOM, SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nagradecemos a sua confiança, {nome}! 🙏\nQueremos seu feedback mais tarde!',
   msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁',
   msgGanhou:'Parabéns! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.'};
 function fid(){ return {...FID0, ...(D.cfg.fidel || {})}; }
@@ -1971,12 +1971,12 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d), data:dataBR(hoje())} : {};
   const comPix = banco => { const t = pick(banco); return t.includes('{pix}') ? msgSemPix(t) : t; };   // o Pix vai em mensagem separada (enviaPixDepois), nunca dentro do texto
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
-    return pick(ganhou ? [...V_GAN, f.msgGanhou] : [...V_PED, f.msgPed]).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
+    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
   if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
   else if(tipo === 'agd'){ t = AGD_TXT; ex.linha = linhaMel(ex.linha); }
   else if(tipo === 'ped') t = ped();
-  else t = f.msgAg + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
+  else t = f.msgAg;   // agradecimento; a mensagem do brinde ('ped') vai logo depois, separada (autoTick)
   return preencher(t, c, ex).trim() + ((tipo === 'cob' || tipo === 'agd') && pixVai(cod) ? '\n\n' + PIXLINHA : '');
 }
 function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
@@ -2029,7 +2029,8 @@ async function autoTick(){
     const cod = it.tipo === 'agd' ? await pixDaDivida(it.cid, d.total) : '', tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto(it.tipo, c, d, cod);
     await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
     const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
-    await enviaPixDepois(tel, c.id, cod);
+    if(it.tipo === 'agd') await enviaPixDepois(tel, c.id, cod);   // só o aviso do agendado leva o Pix
+    if(it.tipo === 'agr' && fid().contador) await filaTexto(tel, c.id, autoTexto('ped', c, null, ''));   // logo depois do agradecimento: a mensagem do brinde
     if(TESTE && id) setTimeout(() => { if(MSG.m[id]) MSG.m[id].entrega = QS('falha') === '1' ? 'failed:teste' : 'feita'; }, 900);
     if(it.tipo === 'agr' || it.tipo === 'ped') (D.cfg.agrad ||= {})[it.cid + '|' + q.dia] = hoje();
     autoReg({cid:it.cid, nome:c.nome, tipo:it.tipo, txt:txt.slice(0, 160), id, ok:!!id});
