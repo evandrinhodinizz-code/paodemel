@@ -45,6 +45,8 @@ header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity
 #hoje .sgn,#espeto .sgn{display:inline-block;margin:3px 4px 0 0;padding:1px 5px;border:1px solid #24171033;border-radius:2px;font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;opacity:.75}
 #hoje .sgn.ok,#espeto .sgn.ok{color:var(--verde);border-color:var(--verde);opacity:1}
 #hoje .sgn.av,#espeto .sgn.av{color:var(--verm);border-color:var(--verm);opacity:1}
+#hoje .hduo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hoje .hn{font-size:15px;font-weight:700}
 #hoje .hsub{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
 #hoje .hv{margin-left:auto;font-size:15px;font-weight:700;white-space:nowrap}
 #hoje .hhero{background:var(--tinta);color:var(--papel);border-radius:2px;padding:14px 13px}
@@ -731,6 +733,7 @@ function pintaHoje(){
   const vao = ds.filter(d => { const p = prometeu(d.cid, d); return p && eh(p.ate); });
   const cobrarJa = ds.filter(d => !vao.includes(d)).slice(0, 5), resto = ds.length - cobrarJa.length - vao.length;
   el.innerHTML = `<div class="hat">Atualizado às ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})} · puxe pra baixo</div><div class="hhero"><div class="hlb">Entrou hoje</div><b>${R(ent)}</b><div class="hsub">${r.paes} ${r.paes === 1 ? 'pão vendido' : 'pães vendidos'}</div></div>`
+    + `<div class="hduo"><div class="hcx"><span class="hbar" style="background:var(--verm)"></span><span><span class="hsub">Pendentes</span><br><b class="hn">${ds.length}</b></span></div><div class="hcx"><span class="hbar" style="background:var(--verde)"></span><span><span class="hsub">Pagaram hoje</span><br><b class="hn">${new Set(D.pagamentos.filter(p => eh(p.data)).map(p => p.cli)).size}</b></span></div></div>`
     + (cobrarJa.length ? `<div class="hlb">Cobrar agora</div>` + cobrarJa.map(d => cartao(d)).join('') + (resto > 0 ? `<div class="hsub" style="text-align:center">+ ${resto} no Espeto</div>` : '') : '')
     + (vao.length ? `<div class="hlb">Vão pagar hoje</div>` + vao.map(d => cartao(d, 'prometeu pra hoje')).join('') : '')
     + (!ds.length ? `<div class="hcx hok"><span class="hnm" style="font-size:15px">Tudo em dia</span><span class="hsub">Ninguém te deve</span></div>` : '');
