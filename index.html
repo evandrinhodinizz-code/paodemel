@@ -488,6 +488,23 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 .bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
 .maco{transform:scale(.72);transform-origin:top center;height:70px;margin:0 40px 0}
 .mes .janela{margin-top:-6px}
+/* tela de entrar / criar conta (tela cheia, cara de app) */
+dialog.login{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;background:var(--kraft);box-shadow:none;padding:0;overflow-y:auto;transform:none;color:var(--tinta)}
+dialog.login::backdrop{background:var(--kraft)}
+.lg{max-width:360px;margin:0 auto;min-height:100%;padding:8vh 22px 24px;display:flex;flex-direction:column;align-items:stretch}
+.lgi{width:72px;height:72px;border-radius:18px;margin:0 auto 12px;box-shadow:0 2px 8px #2417104d}
+.lgn{text-align:center;font:700 26px Archivo,sans-serif;letter-spacing:-.6px}
+.lgs{text-align:center;font-size:11.5px;opacity:.75;margin:4px 0 22px;line-height:1.4}
+.lgab{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tinta);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.lgab button{padding:10px 0;font:500 10px var(--mono);letter-spacing:1.2px;background:transparent;color:var(--tinta)}
+.lgab button.on{background:var(--tinta);color:var(--papel)}
+dialog.login label{font-size:9.5px;font-weight:500;opacity:.75}
+dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:14px;padding:12px 11px}
+.lgsn{position:relative}.lgsn input{padding-right:52px}
+.lgsn button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:500 9px var(--mono);letter-spacing:1px;padding:7px 8px;opacity:.7}
+#eBt{width:100%;margin-top:14px;padding:13px 0;font-size:11px}
+.lgesq{margin:14px auto 0;font:500 10.5px var(--mono);text-decoration:underline;opacity:.75;padding:6px}
+.lgdica{margin-top:auto;padding-top:22px;text-align:center;font-size:10.5px;opacity:.65;line-height:1.4}
 .cupom{font-size:11px;padding:16px 15px 18px}.cupom h4{font-size:11px;letter-spacing:2.5px}.tot{font-size:20px;letter-spacing:-.5px}
 </style>
 </head>
@@ -552,17 +569,23 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 </div>
 <dialog id="dlg"></dialog>
 <dialog id="folha" class="folha"></dialog>
-<dialog id="entrar">
-  <h3 id="eTit">Entrar</h3>
-  <div class="peq" id="eDica">Seus clientes e vendas ficam na sua conta. O mesmo login no PC e no celular mostra os mesmos dados. Depois de entrar, o app fica salvo neste aparelho.</div>
-  <form id="fEntrar">
-    <label>E-MAIL</label><input id="eEmail" type="email" autocomplete="username" required>
-    <label>SENHA</label><input id="eSenha" type="password" autocomplete="current-password" required minlength="6">
-    <div id="eSenha2w" hidden><label>REPETIR A SENHA</label><input id="eSenha2" type="password" autocomplete="new-password" minlength="6"></div>
-    <div class="erro" id="eErro"></div>
-    <div class="linha" style="grid-template-columns:1fr"><button class="bt cheio" id="eBt">ENTRAR</button></div>
-  </form>
-  <div class="linha" style="grid-template-columns:1fr;margin-top:8px"><button class="bt" type="button" id="eTroca">NÃO TEM CONTA? CRIAR CONTA</button></div>
+<dialog id="entrar" class="login">
+  <div class="lg">
+    <img src="icone.svg" class="lgi" alt="">
+    <div class="lgn">Pão de Mel</div>
+    <div class="lgs">Suas vendas, fiados e cobranças num lugar só</div>
+    <div class="lgab"><button type="button" id="lgE" class="on">ENTRAR</button><button type="button" id="lgC">CRIAR CONTA</button></div>
+    <form id="fEntrar">
+      <label>E-MAIL</label><input id="eEmail" type="email" autocomplete="username" placeholder="voce@email.com" required>
+      <label>SENHA</label><div class="lgsn"><input id="eSenha" type="password" autocomplete="current-password" placeholder="6 ou mais caracteres" required minlength="6"><button type="button" id="lgVer" aria-label="Mostrar senha">VER</button></div>
+      <div id="eSenha2w" hidden><label>REPETIR A SENHA</label><input id="eSenha2" type="password" autocomplete="new-password" minlength="6"></div>
+      <div class="erro" id="eErro"></div>
+      <button class="bt cheio" id="eBt">ENTRAR</button>
+    </form>
+    <button type="button" class="lgesq" id="lgEsq">Esqueci a senha</button>
+    <div class="lgdica" id="eDica">Depois de entrar, o app fica salvo neste aparelho e abre direto.</div>
+    <span id="eTit" hidden>Entrar</span>
+  </div>
 </dialog>
 <div id="trava" hidden>
   <div class="tvc">
@@ -3250,10 +3273,18 @@ let CRIA = false;
 function modoConta(criar){
   CRIA = criar; $('#eTit').textContent = criar ? 'Criar conta' : 'Entrar'; $('#eBt').textContent = criar ? 'CRIAR CONTA' : 'ENTRAR';
   $('#eSenha2w').hidden = !criar; $('#eSenha2').required = criar; $('#eSenha').autocomplete = criar ? 'new-password' : 'current-password';
-  $('#eTroca').textContent = criar ? 'JÁ TENHO CONTA: ENTRAR' : 'NÃO TEM CONTA? CRIAR CONTA'; $('#eErro').textContent = ''; $('#eErro').style.color = '';
-  $('#eDica').textContent = criar ? 'Cada pessoa tem a sua conta, com os seus clientes e vendas (ninguém vê os dados dos outros). Use um e-mail que você acessa.' : 'Seus clientes e vendas ficam na sua conta. O mesmo login no PC e no celular mostra os mesmos dados. Depois de entrar, o app fica salvo neste aparelho.';
+  $('#lgE').classList.toggle('on', !criar); $('#lgC').classList.toggle('on', criar); $('#lgEsq').hidden = criar; $('#eErro').textContent = ''; $('#eErro').style.color = '';
+  $('#eDica').textContent = criar ? 'Cada pessoa tem a sua conta, com os seus clientes e vendas. Ninguém vê os dados dos outros. Use um e-mail que você acessa.' : 'Depois de entrar, o app fica salvo neste aparelho e abre direto.';
 }
-$('#eTroca').onclick = () => modoConta(!CRIA);
+$('#lgE').onclick = () => modoConta(false); $('#lgC').onclick = () => modoConta(true);
+$('#lgVer').onclick = () => { const i = $('#eSenha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; $('#lgVer').textContent = ver ? 'OCULTAR' : 'VER'; };
+$('#lgEsq').onclick = async () => {
+  const em = $('#eEmail').value.trim(), er = $('#eErro'); er.style.color = '';
+  if(!em) return er.textContent = 'Escreva seu e-mail acima e toque de novo.';
+  const {error} = await sb.auth.resetPasswordForEmail(em, {redirectTo: location.origin + location.pathname});
+  if(error) return er.textContent = /rate|limit/i.test(error.message) ? 'Muitas tentativas. Espere alguns minutos.' : error.message;
+  er.style.color = 'var(--verde)'; er.textContent = 'Mandamos um e-mail pra ' + em + '. Abra e toque no link pra criar uma senha nova.';
+};
 
 // ===== Trava de abertura (biometria WebAuthn ou PIN): só trava ESTE aparelho; a senha da conta continua no servidor =====
 // Guardado no aparelho (localStorage real, nunca na nuvem): {t:'bio', id:<credencial>} ou {t:'pin', s:<sal>, h:<hash>}
@@ -3384,7 +3415,9 @@ async function iniciarNuvem(){
   if(data.session) entrou(data.session.user);
   else if(localStorage.getItem(K_DONO) && !navigator.onLine) marcaNuvem('off', 'sem internet');   // usa a cópia do aparelho
   else pedirLogin();
-  sb.auth.onAuthStateChange((ev, ses) => { if(ev === 'SIGNED_OUT' && usuario){ usuario = null; marcaNuvem('off', 'saiu da conta'); pedirLogin(); } });
+  sb.auth.onAuthStateChange((ev, ses) => {
+    if(ev === 'PASSWORD_RECOVERY'){ const p = prompt('Escolha a nova senha (6 ou mais caracteres):'); if(p && p.length >= 6) sb.auth.updateUser({password:p}).then(({error}) => toast(error ? error.message : 'senha trocada')); }
+    if(ev === 'SIGNED_OUT' && usuario){ usuario = null; marcaNuvem('off', 'saiu da conta'); pedirLogin(); } });
   addEventListener('online', sincronizar);
   document.addEventListener('visibilitychange', () => { if(!document.hidden){ sincronizar(); if(usuario && !aoVivo) ligaAoVivo(); } });   // celular voltou do fundo: religa o "ao vivo"
   setInterval(() => { if(!document.hidden) sincronizar(); }, 10000);   // 10 s: ZAP do app e WhatsApp Business juntos enquanto ele trabalha
