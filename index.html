@@ -1553,7 +1553,8 @@ const pluralProd = n => { const p = String(n || 'pão de mel').trim().toLowerCas
 function linhaDivida(d){
   const ab = (fiados()[d.cid] || []).filter(f => f.falta > 0.004), g = {};
   ab.forEach(f => { const pk = (D.cfg.prodVenda || {})[f.v.id] || 'pao', o = g[pk] ||= {n:(prodPor(pk) || {}).n || 'pão de mel', q:0, v:0}; o.q += f.v.preco > 0 ? Math.round(f.falta / f.v.preco) : f.v.qtd; o.v += f.falta; });
-  return Object.values(g).map(o => o.q + 'x ' + pluralProd(o.n) + ' = R$' + v2(o.v)).join('\n');
+  if(!Object.keys(g).length && d.qtd) return '*' + d.qtd + 'x ' + pluralProd((produtos()[0] || {}).n) + ' = R$' + v2(d.total) + '*';
+  return Object.values(g).map(o => '*' + o.q + 'x ' + pluralProd(o.n) + ' = R$' + v2(o.v) + '*').join('\n');
 }
 // PIX DEPOIS DA COBRANÇA (pedido dele 29/11, igual ao fiado): mensagem 1 e logo depois SÓ o Pix pra copiar e colar:
 // Pix automático ligado = o código "copia e cola" com o valor; senão o cartão "copiar chave Pix" do WhatsApp; sem nome do recebedor = a chave sozinha. Nunca a chave dentro do texto da cobrança.
@@ -1567,7 +1568,7 @@ function textoFiado(c, qtd, valor, semFixo){
   if(!c) return '';
   let modelo = D.cfg.msgFiado || PADRAO.cfg.msgFiado;
   if(!D.cfg.chavePix || semFixo) modelo = msgSemPix(modelo);   // sem chave: tira o trecho do Pix
-  return preencher(modelo, c, {valor:v2(valor), qtd, linha:qtd + 'x ' + pluralProd((produtos()[0] || {}).n) + ' = R$' + v2(valor)}).trim();
+  return preencher(modelo, c, {valor:v2(valor), qtd, linha:'*' + qtd + 'x ' + pluralProd((produtos()[0] || {}).n) + ' = R$' + v2(valor) + '*'}).trim();
 }
 function avisaFiado(c, qtd, valor){
   if(!c || !c.tel || ehLoja(c.tel)) return;
@@ -1583,7 +1584,7 @@ function avisaFiado(c, qtd, valor){
 // ===== AGRADECIMENTO + FIDELIDADE (pedido dele 28/11): quem paga na hora recebe 1 mensagem: agradecimento + "pedido X de 10, faltam Y pro brinde". Cada 10 pedidos (editável) = 1 brinde. =====
 // 1 mensagem só (agradece + contador) em vez de 2: o WhatsApp do PC tem limite por hora e 2 por venda enche o cliente.
 const FID0 = {on:true, contador:false, meta:10, premio:'1 pão de mel de brinde',
-  msgAg:'NÓS DA SHALOM, SHALOM DELÍCIAS CASEIRAS, agradecemos a sua confiança, {nome}! 🙏 Queremos seu feedback mais tarde!',
+  msgAg:'*SHALOM, SHALOM DELÍCIAS CASEIRAS*\nagradecemos a sua confiança, {nome}! 🙏\nQueremos seu feedback mais tarde!',
   msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁',
   msgGanhou:'Parabéns! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.'};
 function fid(){ return {...FID0, ...(D.cfg.fidel || {})}; }
@@ -1971,7 +1972,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
   else if(tipo === 'agd') t = comPix(V_AGD);
   else if(tipo === 'ped') t = ped();
-  else t = pick(f.msgAg !== FID0.msgAg ? [...V_AGR, f.msgAg] : V_AGR) + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
+  else t = f.msgAg + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
   return preencher(t, c, ex).trim() + (tipo === 'agd' && d && !/\dx .* = R\$/.test(t) ? '\n' + linhaDivida(d) : '');
 }
 function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
