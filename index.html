@@ -1853,7 +1853,7 @@ function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agrad
     if(!c || !c.tel || ehLoja(c.tel) || devedores().some(x => x.cid === v.cli)) return; vistos.add(v.cli); if(ag[v.cli + '|' + k] && !f.contador) return; q.push({cid:v.cli, tipo:ag[v.cli + '|' + k] ? 'ped' : 'agr'}); });
   return q;
 }
-const autoCobFila = () => filaTodos().filter(d => !autoJa(d.cid) && proxEtapa(d) <= 3).sort((a, b) => proxEtapa(a) - proxEtapa(b));   // 1ªs primeiro, depois 2ªs e 3ªs
+const autoCobFila = () => filaTodos().filter(d => !autoJa(d.cid) && proxEtapa(d) <= 3 && (proxEtapa(d) === 1 || (((D.cfg.audios || {})[proxEtapa(d)] || {}).path))).sort((a, b) => proxEtapa(a) - proxEtapa(b));   // 1ªs primeiro, depois 2ªs e 3ªs
 function autoPrevia(){
   const k = diaChave(new Date()), cob = autoCobFila(), q = autoMonta(k), n = t => q.filter(x => x.tipo === t).length;
   const ex = [...cob.slice(0, 1).map(d => ({c:d.cli, tipo:'cob', d})), ...q.filter(x => x.tipo === 'agd').slice(0, 1).map(x => ({c:cliPor(x.cid), tipo:'agd', d:devedores().find(z => z.cid === x.cid)})),
