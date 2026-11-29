@@ -506,6 +506,21 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 .ech{width:34px;font-size:9.5px;padding:3px 0;opacity:.85}.ech.lig{font-size:8.5px}
 .eds{font-size:10.5px;font-weight:500;opacity:.75}.evl{font-size:13px;font-weight:700}
 .elin button{opacity:.4}
+/* ESPETO clean (pedido dele 29/11): cartões por período, fonte e cores do app todo (igual à aba MÊS) */
+.elista{background:transparent;box-shadow:none;margin:0 14px 14px;overflow:visible}
+.esg{background:var(--papel);border-radius:18px;margin-bottom:14px;overflow:hidden;box-shadow:var(--sombra);font-family:Archivo,system-ui,sans-serif}
+.esh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;color:#fff}
+.esh b{font:700 15px Archivo,sans-serif;letter-spacing:.4px;text-transform:uppercase}.esh small{display:block;font:500 11px Archivo,sans-serif;opacity:.85;margin-top:2px;text-transform:none;letter-spacing:0}
+.esh em{font:700 20px Archivo,sans-serif;font-style:normal;text-align:right;white-space:nowrap}.esh em small{text-align:right}
+.esg.semana .esh{background:var(--verde)}.esg.mes .esh{background:var(--mel);color:var(--tinta)}.esg.antigo .esh{background:var(--verm)}
+.esb .eit{border:0;border-left:0;border-radius:0;margin:0;background:transparent;border-bottom:1px solid #e9dcc6}.esb .eit:last-child{border-bottom:0}.esb .eit.on{background:#f3ebdc}
+.esb .enm,.esb .evl,.esb .eds,.esb .ech{font-family:Archivo,sans-serif}.esb .enm{font-weight:600}.esb .enm small{font-family:Archivo,sans-serif;font-size:10.5px}
+.esb .evl{font-size:14px;font-weight:700;color:var(--tinta)}
+.esb .eds{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--verde);color:#fff;opacity:1;font:600 11px Archivo,sans-serif}.esb .eds.ve{background:var(--mel);color:var(--tinta)}.esb .eds.risc{background:var(--verm);color:#fff}
+.esb .ech{font:600 10px Archivo,sans-serif}
+.esb .enm{white-space:normal;overflow:visible;padding:2px 0}.esb #espeto .sgn,#espeto .esb .sgn{display:inline-block;border-radius:99px;font:600 10px/1.3 Archivo,sans-serif;letter-spacing:0;text-transform:none;padding:2px 8px;margin:4px 4px 0 0;white-space:nowrap;background:#f3ebdc}
+#espeto .esb .sgn.av{width:auto;height:auto;min-width:0;display:inline-block;border-radius:99px;background:#fbe3df;color:var(--verm);border:1px solid var(--verm)}#espeto .esb .sgn.ok{background:#e3f1e6;border-radius:99px}
+.ptrg{position:fixed;left:50%;top:78px;transform:translate(-50%,-40px);opacity:0;background:var(--tinta);color:var(--papel);font:600 11px Archivo,sans-serif;padding:7px 14px;border-radius:99px;z-index:40;pointer-events:none;transition:opacity .15s}
 .cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:10px;padding:9px 6px;font-weight:500}
 .bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
 .maco{transform:scale(.72);transform-origin:top center;height:70px;margin:0 40px 0}
@@ -743,7 +758,7 @@ function chipsSinal(sg){   // chips mono pequenos, mesmo estilo clean
 const inicioSemana = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };   // segunda-feira
 const ehHoje = d => diaChave(d.maisAntiga) === diaChave(new Date());
 const periodoD = d => { const m = new Date(d.maisAntiga); return m >= inicioSemana() ? 'semana' : mesLocal(m) === mesLocal(new Date()) ? 'mes' : 'antigo'; };
-const PER_NOME = {semana:'NESTA SEMANA', mes:'NO MÊS (antes desta semana)', antigo:'MAIS ANTIGOS (meses anteriores)'};
+const PER_NOME = {semana:'Nesta semana', mes:'No mês', antigo:'Mais antigos'}, PER_SUB = {semana:'de segunda até hoje', mes:'antes desta semana', antigo:'meses anteriores'};
 // ===== HOJE (aba clean) =====
 function pintaHoje(){
   const el = $('#hoje'); if(!el) return;
@@ -789,6 +804,28 @@ function abreHoje(cid){
   pg.addEventListener('touchend', solta); pg.addEventListener('touchcancel', solta);
   setInterval(() => { if(!document.hidden && atual === 3 && !busy) pintaHoje(); }, 15000);
 })();
+
+// Puxar pra baixo = atualizar nas outras abas (VENDER, AGENDADO, ESPETO, MÊS) e na lista do WHATSAPP (pedido dele 29/11)
+function puxaAtualiza(raiz, achaRol, host, acao){
+  if(!raiz) return; let y0 = null, x0 = 0, dy = 0, busy = false, ind = null;
+  const pega = () => { if(!ind || !ind.isConnected){ ind = document.createElement('div'); ind.className = 'ptrg'; (host || document.body).appendChild(ind); } return ind; };
+  raiz.addEventListener('touchstart', e => { const r = busy ? null : achaRol(e.target); y0 = (r && r.scrollTop <= 0) ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; dy = 0; }, {passive:true});
+  raiz.addEventListener('touchmove', e => {
+    if(y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if(Math.abs(e.touches[0].clientX - x0) > dy) { y0 = null; return; } if(dy < 8) return;
+    const i = pega(); i.style.opacity = Math.min(1, dy / 80); i.style.transform = 'translate(-50%,' + (Math.min(dy * .4, 48) - 40) + 'px)'; i.textContent = dy > 110 ? 'Solte pra atualizar' : 'Puxe pra atualizar';
+  }, {passive:true});
+  const solta = async () => {
+    if(y0 === null) return; const ok = dy > 110; y0 = null; const i = ind;
+    if(!ok){ if(i) i.style.opacity = 0; return; }
+    busy = true; i.textContent = 'Atualizando…'; i.style.opacity = 1;
+    try{ await acao(); }catch(e){}
+    const j = pega(); j.textContent = 'Atualizado'; j.style.opacity = 1; await new Promise(r => setTimeout(r, 700)); j.style.opacity = 0; busy = false;
+  };
+  raiz.addEventListener('touchend', solta); raiz.addEventListener('touchcancel', solta);
+}
+const atualizaTudo = async () => { try{ await sincronizar(); }catch(e){} tudo(); };
+$$('.pag:not(.hojepg)').forEach(pg => puxaAtualiza(pg, () => pg, null, atualizaTudo));
+puxaAtualiza($('#folha'), t => $('#folha').classList.contains('zap') && zapTela === 'lista' ? t.closest('.zl') : null, $('#folha'), async () => { try{ await sincronizar(); }catch(e){} if(zapTela === 'lista') telaZap(); });
 
 // ===== VENDER =====
 let sel = null, q = 1, preco = D.cfg.preco, ocupado = false;
@@ -964,11 +1001,11 @@ function pintaEspeto(){
   $('#espeto').innerHTML = `<div class="cab"><small>NO ESPETO · ${todos.length} NOTA${todos.length===1?'':'S'}${ds.length!==todos.length?` · MOSTRANDO ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})`:''}</small><b>${R(total)}</b></div>`
    + (() => { const nq = filaAgr().length; return nq ? `<div class="etsinc dif">Agradecimentos na fila: ${nq} (1 a cada 3 min, app aberto no PC)</div>` : ''; })()
    + (() => { const ft = filaTodos(); return CT ? `<button class="bt cheio cttopo" id="cobTodos">${esc(resumoTodos().txt)} ›</button>` : ft.length ? `<button class="bt cheio cttopo" id="cobTodos">COBRAR TODOS · ${ft.length} · ${R(ft.reduce((s,d)=>s+d.total,0))}</button>` : ''; })()
-   + pintaSinc() + pintaComprov() + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? `<div class="esec"><b>${PER_NOME[gp]}</b><span>${gl.length} · ${R(gl.reduce((t, x) => t + x.total, 0))}</span></div>` : '';
+   + pintaSinc() + pintaComprov() + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb">` : '';
       const n=dias(d.maisAntiga), et=etapaDe(d.cid, d), lig = et && et.n>=3, pm = prometeu(d.cid, d), pa = (D.cfg.pixAbertos || {})[d.cid];
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
       return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}<small>${esc(d.cli.tel ? telBonito(d.cli.tel) : 'sem WhatsApp')}${pm ? ' · promete ' + dataBR(pm.ate) : ''}</small>${chipsSinal(SG[d.cid])}</div><span class="ech ${cc}">${ct}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span><button class="eic" data-edita="${d.cid}" aria-label="editar">${ICO.lapis}</button><button class="eic" data-apaga="${d.cid}" aria-label="apagar">${ICO.lixo}</button></div>
-      <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div>`
+      <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div></div></div>`
    : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Espeto vazio.<br>Ninguém devendo.'}</div>`)
    + pintaPend();
   $$('#espeto [data-edita]').forEach(b=>b.onclick=()=>notasDo(b.dataset.edita));
