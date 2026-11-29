@@ -2503,9 +2503,9 @@ const REC = {rodando:false, pedido:''};
 function recuperaArquivos(){
   if(REC.rodando || !EXT || !usuario || !sb || TESTE) return;
   const tent = D.cfg.recTent ||= {}, falt = [], dv = devedores();
-  dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && !tent[x.id] && d.cli.tel) falt.push({d, x}); }));
+  dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && (!tent[x.id] || Date.now() - Date.parse(tent[x.id]) > 6 * 36e5) && d.cli.tel) falt.push({d, x}); }));
   if(!falt.length) return;
-  if(EXTV < 9){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
+  if(EXTV < 10){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
   REC.rodando = true; REC.pedido = 'rec' + Date.now(); setTimeout(() => { REC.rodando = false; }, 6 * 60000);
   falt.forEach(f => { tent[f.x.id] = hoje(); }); salvar();
   const desde = Math.floor(Math.min(...falt.map(f => Date.parse(f.x.data))) / 1000) - 3600;
@@ -3307,7 +3307,7 @@ addEventListener('message', async e => {
   else if(m.tipo === 'etiquetarFila'){ if(m.r && m.r.erro) etiquetou({pedido:m.pedido, ok:false, erro:m.r.erro}); }
   else if(m.tipo === 'agiu') agiu(m);
   else if(m.tipo === 'arquivoRec') recebeArquivoRec(m.d);
-  else if(m.tipo === 'arquivoRecFim'){ REC.rodando = false; if(m.d && m.d.erro) console.warn('recuperar arquivos:', m.d.erro); else if(m.d && m.d.n) toast(m.d.n + ' comprovante' + (m.d.n === 1 ? '' : 's') + ' antigo' + (m.d.n === 1 ? '' : 's') + ' recuperado' + (m.d.n === 1 ? '' : 's') + ': lendo agora'); }
+  else if(m.tipo === 'arquivoRecFim'){ REC.rodando = false; REC.fim = m.d || null; if(m.d && m.d.erro) console.warn('recuperar arquivos:', m.d.erro); else if(m.d && m.d.n) toast(m.d.n + ' comprovante' + (m.d.n === 1 ? '' : 's') + ' antigo' + (m.d.n === 1 ? '' : 's') + ' recuperado' + (m.d.n === 1 ? '' : 's') + ': lendo agora'); }
   else if(m.tipo === 'painel') chegouPainel(m.dados);
   else if(m.tipo === 'loteFila'){ if(m.r && m.r.erro){ const p = PED_LOTE[m.pedido]; if(p) agiu({pedido:m.pedido, acao:p.acao, lista:[{tel:'', ok:false, erro:m.r.erro}]}); } }
   else if(m.tipo === 'naFila'){ if(m.r && m.r.semWhats && !naFila.calado) toast('abra o WhatsApp Web neste PC pra enviar');
