@@ -249,6 +249,8 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .barcode{display:flex;align-items:flex-end;gap:2px;height:72px;margin:8px 0 2px}
 .barcode i{flex:1;background:#2b2b2b;min-height:2px}.barcode i.h{background:var(--verm)}
 .mc{background:var(--papel);border-radius:16px;margin:0 14px 12px;padding:16px 14px 18px;box-shadow:var(--sombra);color:var(--tinta);font-family:Archivo,system-ui,sans-serif}
+html.escuro{filter:invert(1) hue-rotate(180deg);background:#e5edf3}html.escuro img,html.escuro video,html.escuro canvas,html.escuro iframe{filter:invert(1) hue-rotate(180deg)}
+.mc-tema{display:flex;gap:6px;margin-top:10px}.mc-tema button{flex:1;padding:11px 0;border-radius:10px;background:#f3ebdc;font-size:13px;font-weight:600;color:#6b5a4a}.mc-tema button.on{background:var(--tinta);color:var(--papel)}
 .mc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mc-nav b{font-weight:600;font-size:15px}.mc-nav button{font-size:20px;padding:4px 8px;color:#6b5a4a}
 .mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .mc-lb{font-size:12px;color:#7a6a5a}.mc-pill{font-size:11px;padding:5px 10px;border-radius:99px;background:#ece3d3;color:#6b5a4a;white-space:nowrap}
@@ -1156,6 +1158,9 @@ function lucroDias(m){
   Object.entries(D.cfg.gastos || {}).forEach(([k, g]) => { if(k.slice(0, 7) === m) add(k, -g.reduce((s, x) => s + x.valor, 0)); });
   return L;   // mesma conta do resumoDia(k).lucro
 }
+const temaEscuro = () => { try{ return localStorage.getItem('paodemel_tema') === 'escuro'; }catch(e){ return false; } };
+function aplicaTema(){ document.documentElement.classList.toggle('escuro', temaEscuro()); const t = document.querySelector('meta[name=theme-color]'); if(t) t.content = temaEscuro() ? '#dbe8f0' : '#241710'; }
+aplicaTema();
 const MV = {off:0, sel:null};
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function pintaMes(){
@@ -1185,9 +1190,10 @@ function pintaMes(){
     ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
     <button class="bt" id="btAuto" style="width:100%;margin-top:16px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
+    <div class="mc-tema"><button id="tmC" class="${temaEscuro() ? '' : 'on'}">☀️ Tema claro</button><button id="tmE" class="${temaEscuro() ? 'on' : ''}">🌙 Tema escuro</button></div>
     <button class="bt cheio" id="btNeg" style="width:100%;margin-top:10px">Análise do negócio ›</button>
     <div class="mc-lb" style="margin-top:10px">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão. O exato vem com o extrato do banco.</div></div>`;
-  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
+  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
   $('#mes').querySelectorAll('.mc-d:not(.off)').forEach(b => b.onclick = () => { MV.sel = b.dataset.k; pintaMes(); });
   if($('#mcVer')) $('#mcVer').onclick = e => { e.preventDefault(); telaResumoDia(MV.sel); };
   $('#btMeta').onclick = () => { const v = prompt('Meta de lucro por dia (R$):', metaDia()); if(v === null) return; const n = num(v); if(!(n > 0)) return toast('valor inválido'); D.cfg.metaDia = n; salvar(); pintaMes(); };
