@@ -2214,12 +2214,13 @@ function telaMenu(){
   const falta = {dados: !D.cfg.chavePix ? 'falta a chave Pix' : '', backup: !D.cfg.ultimoBackup ? 'nunca feito' : dias(D.cfg.ultimoBackup)+' dias atrás'};
   f.innerHTML = `<button class="bt fechar" style="padding:8px 12px" id="fx">FECHAR</button><h3>Menu</h3>
     <button class="menu-it" id="mAtu"><b>⟳ Atualizar o app</b><small>pega a versão nova</small><span>›</span></button>
+    <button class="menu-it" id="mIA"><b>IA${iaLNovas() ? ' <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#d93025;vertical-align:middle"></i>' : ''}</b><small>${(D.cfg.licoes || []).length} lições${iaLNovas() ? ' · ' + iaLNovas() + ' nova' + (iaLNovas() > 1 ? 's' : '') : ''}</small><span>›</span></button>
     <button class="menu-it" id="mRes"><b>Resumo do dia</b><small>lucro, gráfico por hora, tabela</small><span>›</span></button>
     <button class="menu-it" id="mFec"><b>Fechamento automático</b><small>${fecOn() ? 'todo dia às ' + fecHora() + 'h' : 'desligado'}</small><span>›</span></button>
     <button class="menu-it" id="mFid"><b>Agradecimento e brinde</b><small>${fid().on ? 'a cada ' + fid().meta + ' pedidos' : 'desligado'}</small><span>›</span></button>
     ${Object.keys(SECOES).map(k=>`<button class="menu-it" data-sec="${k}"><b>${SECOES[k]}</b>${falta[k]?`<small>${falta[k]}</small>`:''}<span>›</span></button>`).join('')}
     <button class="menu-it" data-sec="cfg"><b>Ajustes do app</b><small>conta</small><span>›</span></button>`;
-  $('#fx').onclick=()=>f.close(); $('#mAtu').onclick=atualizaApp; $('#mFid').onclick=()=>{ f.close(); telaFidel(); }; $('#mRes').onclick=()=>{ f.close(); telaResumoDia(); }; $('#mFec').onclick=()=>{ f.close(); telaFecha(); };
+  $('#fx').onclick=()=>f.close(); $('#mIA').onclick=()=>telaIA(); $('#mAtu').onclick=atualizaApp; $('#mFid').onclick=()=>{ f.close(); telaFidel(); }; $('#mRes').onclick=()=>{ f.close(); telaResumoDia(); }; $('#mFec').onclick=()=>{ f.close(); telaFecha(); };
   f.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=> b.dataset.sec==='cfg' ? telaConfig() : telaSecao(b.dataset.sec));
   troca(f, 'menu'); if(!f.open) f.showModal();
 }
@@ -2861,12 +2862,35 @@ const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0, g:0}; retu
 const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar(), g:s.g + (a.g || 0), sk:s.sk + (a.sk || 0), tin:s.tin + (a.tin || 0), tout:s.tout + (a.tout || 0)}), {n:0, r:0, g:0, sk:0, tin:0, tout:0});
 const iaTxt = a => a.r < 1e-9 && a.g > 0 ? 'grátis' : R4(a.r) + (a.g ? ' + ' + a.g + ' grátis' : '');
 const R4 = v => 'R$ ' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace('.', ',');   // centavos aparecem (a IA custa frações)
+const iaLT = x => typeof x === 'string' ? x : x.t;   // lição = texto antigo OU {t:texto, d:data}
 function iaLicoesPara(txt){   // as últimas + as que repetem palavras da mensagem nova (exemplo no prompt, não é treino)
-  const l = D.cfg.licoes || [], w = new Set(semAc(txt).split(/\W+/).filter(x => x.length > 3));
+  const l = (D.cfg.licoes || []).map(iaLT), w = new Set(semAc(txt).split(/\W+/).filter(x => x.length > 3));
   const pts = l.map((t, i) => ({t, s:semAc(t).split(/\W+/).filter(x => w.has(x)).length * 10 + i / 100}));
   return [...new Set([...pts.sort((a, b) => b.s - a.s).slice(0, 6).map(x => x.t), ...l.slice(-4)])].slice(0, 10);
 }
-const iaLicao = t => { D.cfg.licoes = [...(D.cfg.licoes || []).filter(x => x !== t), t].slice(-60); };
+const iaLicao = t => { D.cfg.licoes = [...(D.cfg.licoes || []).filter(x => iaLT(x) !== t), {t, d:Date.now()}].slice(-60); };
+// ===== TELA "IA" (29/11): casca aberta pelo ☰; hoje só LIÇÕES (as outras seções ficam "em breve") =====
+const iaLOrigem = t => /^Resposta ao cliente/.test(t) ? 'você editou uma resposta' : /NÃO responda assim/.test(t) ? 'você recusou uma resposta' : /^Caso fora do comum/.test(t) ? 'você respondeu o sino' : /^Baixa em dobro|hoje e Y/.test(t) ? 'Conferência' : /NÃO é/.test(t) && /\(e NÃO/.test(t) ? 'você corrigiu no sino' : /NÃO é/.test(t) ? 'você disse NÃO / desfez' : 'correção';
+const iaLFrase = t => ((String(t).match(/"([^"]{4,})"/) || [])[1] || '').toLowerCase().replace(/\s+/g, ' ').slice(0, 40);
+function iaLContra(l){   // mesma frase do cliente com 2 lições diferentes = podem se contradizer
+  const g = {}; l.forEach((x, i) => { const k = iaLFrase(iaLT(x)); if(k) (g[k] ||= []).push(i); }); return Object.values(g).filter(a => a.length > 1);
+}
+const iaLNovas = () => (D.cfg.licoes || []).filter(x => typeof x !== 'string' && x.d > (D.cfg.iaVisto || 0)).length;
+function telaIA(sec){
+  const f = $('#folha'); f.classList.remove('zap'); delete f.dataset.k;
+  const l = D.cfg.licoes || [], con = iaLContra(l), idx = new Set(con.flat());
+  D.cfg.iaVisto = Date.now(); salvar();
+  const brevemente = ['Conferência', 'Custo', 'Respostas esperando', 'Ideia da semana'].map(n => `<button class="menu-it" disabled style="opacity:.5"><b>${n}</b><small>em breve (hoje fica na aba MÊS)</small><span></span></button>`).join('');
+  f.innerHTML = `<button class="bt fechar" style="padding:8px 12px" id="fx">VOLTAR</button><h3>IA</h3>
+    <div class="ficha"><div class="peq"><b>Lições</b> · ${l.length} de 60 · toda correção sua vira uma lição; a IA lê as mais parecidas e as últimas. Se uma lição estiver errada, apague.</div>
+    ${con.length ? `<div class="peq" style="color:#b3261e"><b>⚠ ${con.length} aviso${con.length > 1 ? 's' : ''}:</b> lições marcadas ⚠ falam da mesma frase de cliente e podem se contradizer. Apague a errada.</div>` : ''}
+    <div class="ctlista" style="max-height:340px">${l.map((x, i) => { const t = iaLT(x); return `<div class="ficha" style="margin:6px 0"><div class="peq">${idx.has(i) ? '⚠ ' : ''}${x.d ? new Date(x.d).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) : 'antiga'} · ${iaLOrigem(t)}</div><div class="ctmsg">${esc(t)}</div><div class="linha" style="grid-template-columns:1fr"><button class="bt" data-ap="${i}">APAGAR</button></div></div>`; }).reverse().join('') || '<div class="peq">nenhuma lição ainda</div>'}</div></div>
+    ${brevemente}`;
+  $('#fx').onclick = telaMenu;
+  f.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { const i = +b.dataset.ap, x = D.cfg.licoes[i]; D.cfg.licoes = D.cfg.licoes.filter((_, j) => j !== i); salvar(); telaIA();
+    toast('lição apagada', () => { const a = [...(D.cfg.licoes || [])]; a.splice(Math.min(i, a.length), 0, x); D.cfg.licoes = a.slice(-60); salvar(); telaIA(); }); });
+  troca(f, 'menu'); if(!f.open) f.showModal();
+}
 function iaCands(){
   const cf = D.cfg, out = [];
   conversas().forEach(c => {
@@ -2996,8 +3020,9 @@ function iaCorrige(id){
     <label class="peq">O que ele quis dizer?</label><select id="iaI" style="width:100%;padding:10px;margin:6px 0">${[['pagou','Já pagou'],['prometeu','Vai pagar tudo numa data'],['parcial','Paga uma parte agora e o resto depois'],['numero_errado','Número errado'],['duvida','Dúvida / outra coisa'],['nada','Nada a ver com pagamento']].map(([v, t]) => `<option value="${v}"${v === r.intencao ? ' selected' : ''}>${t}</option>`).join('')}</select>
     <input id="iaV" placeholder="valor que pagou/paga agora (R$), se houver" inputmode="decimal" value="${r.valor ? v2(r.valor) : ''}" style="width:100%;padding:10px;margin:6px 0">
     <label class="peq">Data do pagamento (do resto, se parcial):</label><input id="iaD" type="date" value="${(r.agendar && r.agendar.data) || r.data || ''}" style="width:100%;padding:10px;margin:6px 0">
-    <div class="linha"><button class="bt" id="iaX">CANCELAR</button><button class="bt cheio" id="iaS">SALVAR</button></div><p class="peq">A correção vira lição: a IA lembra nas próximas conversas.</p>`;
+    <div class="linha"><button class="bt" id="iaX">CANCELAR</button><button class="bt cheio" id="iaS">SALVAR</button></div><p class="peq">A correção vira lição: a IA lembra nas próximas conversas. <a href="#" id="iaVL">ver lições</a></p>`;
   $('#iaX').onclick = () => dlg.close();
+  $('#iaVL').onclick = e => { e.preventDefault(); dlg.close(); telaIA(); };
   $('#iaS').onclick = async () => {
     const i = $('#iaI').value, v = num($('#iaV').value) || null, d = $('#iaD').value || null;
     if((i === 'prometeu' || i === 'parcial') && !d) return toast('falta a data');
