@@ -1512,7 +1512,7 @@ const nomeMsg = c => { const n = (c.nome || '').trim(); return letras(n) ? n.spl
 function preencher(txt, c, extra){
   const n = nomeMsg(c); txt = n ? txt.replace(/\{nome\}/g, n) : txt.replace(/[ \t]*,?[ \t]*\{nome\}/g, '');
   txt = txt.replace(/(?:pão de mel\s*)?\{qtd\}\s*[-–]\s*\{valor\}/gi, '{linha}');   // 29/11: quantidade e preço = "5x pães de mel = R$62,50"
-  return txt.replace(/\{linha\}/g, extra.linha||'').replace(/\{valor\}/g, extra.valor||'').replace(/\{qtd\}/g, extra.qtd||'')
+  return txt.replace(/\{data\}/g, extra.data||'').replace(/\{linha\}/g, extra.linha||'').replace(/\{valor\}/g, extra.valor||'').replace(/\{qtd\}/g, extra.qtd||'')
     .replace(/\{pix\}/g, D.cfg.chavePix + (D.cfg.recebedor?` (${D.cfg.recebedor})`:'')).replace(/\{produto\}/g, D.cfg.produtoNovo||'');
 }
 // PC: abre o app do WhatsApp instalado (whatsapp://) ou, se escolhido no ⚙, o WhatsApp Web (sempre na MESMA aba). Celular: wa.me.
@@ -1955,6 +1955,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const V_COB = ['Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que ficou pendente: R$ {valor}.', 'Oi {nome}, tudo certo? Só lembrando dos R$ {valor} do pão de mel que ficaram em aberto.',
   'Olá {nome}! Tudo bem por aí? Ficou R$ {valor} pendente do pão de mel, consegue acertar?', 'E aí {nome}, beleza? Passando só pra lembrar dos R$ {valor} do pão de mel. Quando puder me avisa!',
   'Oi {nome}! Lembrete rápido: tem R$ {valor} do pão de mel em aberto. Qualquer coisa me chama!', 'Oi {nome}, tudo bem? Tô organizando as contas e vi R$ {valor} pendente do pão de mel. Consegue ver pra mim?'];
+const AGD_TXT = '*SHALOM SHALOM DELÍCIAS CASEIRAS* deseja um excelente dia para você!\n\nOi {nome}! Tudo bem com você?\nHoje é dia {data}, que combinamos de você me enviar o pix. fico no aguardo do seu comprovante.\n{linha}';   // texto dele (29/11); o Pix vai em mensagem separada
 const V_AGD = ['Oi {nome}! Hoje é o dia que combinamos do pagamento (R$ {valor}), tudo certo?', 'Olá {nome}, tudo bem? Passando pra lembrar que hoje é o dia combinado do acerto do pão de mel: R$ {valor}.',
   'Oi {nome}! Chegou o dia combinado 😊 Fica R$ {valor} do pão de mel, consegue me passar hoje?', 'Oi {nome}, tudo bem? Hoje é o dia do pagamento que a gente combinou: R$ {valor}. Qualquer coisa me avisa!'];
 const V_PIX = [' Pode pagar no Pix: {pix}. Obrigado!', ' O Pix é {pix}. Obrigado! 🙏', ' Se for pagar, a chave Pix é {pix}. Valeu!', ' Chave Pix: {pix}. Obrigado!'];
@@ -1964,16 +1965,16 @@ const V_PED = ['Esse foi o seu pedido {n} de {meta}, {nome}! Faltam {faltam} pra
   'Olha só, {nome}: {n} de {meta} pedidos! Mais {faltam} e você ganha {premio} 🎉', 'Você já fez {n} de {meta} pedidos, {nome}. Faltam {faltam} pra ganhar {premio} 🎁'];
 const V_GAN = ['Parabéns, {nome}! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.', 'Oi {nome}! Fechou {meta} pedidos 🎉 O brinde é seu: {premio}. Me chama pra combinar a entrega!'];
 function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o código Pix copia e cola: então não escreve a chave)
-  const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)} : {};
+  const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d), data:dataBR(hoje())} : {};
   const comPix = banco => { const t = pick(banco); return t.includes('{pix}') ? msgSemPix(t) : t; };   // o Pix vai em mensagem separada (enviaPixDepois), nunca dentro do texto
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
     return pick(ganhou ? [...V_GAN, f.msgGanhou] : [...V_PED, f.msgPed]).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
   if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
-  else if(tipo === 'agd') t = comPix(V_AGD);
+  else if(tipo === 'agd') t = AGD_TXT;
   else if(tipo === 'ped') t = ped();
   else t = f.msgAg + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
-  return preencher(t, c, ex).trim() + (tipo === 'agd' && d && !/\dx .* = R\$/.test(t) ? '\n' + linhaDivida(d) : '');
+  return preencher(t, c, ex).trim();
 }
 function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
   const q = [], vistos = new Set(), f = fid(), ag = D.cfg.agrad || {};
