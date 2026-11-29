@@ -2857,8 +2857,8 @@ function iaGasta(u, modelo, gratis){   // soma 1 leitura no dia (em dólar; o re
   const p = IA_PRECOS[modelo] || IA_PRECO_PAD, usd = gratis ? 0 : ((u.entrada || 0) * p.in + (u.saida || 0) * p.out) / 1e6, k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0, g:0};
   D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{n:a.n + 1, tin:a.tin + (u.entrada || 0), tout:a.tout + (u.saida || 0), usd:a.usd + usd, g:(a.g || 0) + (gratis ? 1 : 0)}};   // g = leituras no plano grátis (Gemini): custo R$ 0,00
 }
-const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0, g:0}; return {n:a.n, r:a.usd * iaDolar(), g:a.g || 0}; };
-const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar(), g:s.g + (a.g || 0)}), {n:0, r:0, g:0});
+const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0, g:0}; return {n:a.n, r:a.usd * iaDolar(), g:a.g || 0, sk:a.sk || 0, tin:a.tin || 0, tout:a.tout || 0}; };
+const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar(), g:s.g + (a.g || 0), sk:s.sk + (a.sk || 0), tin:s.tin + (a.tin || 0), tout:s.tout + (a.tout || 0)}), {n:0, r:0, g:0, sk:0, tin:0, tout:0});
 const iaTxt = a => a.r < 1e-9 && a.g > 0 ? 'grátis' : R4(a.r) + (a.g ? ' + ' + a.g + ' grátis' : '');
 const R4 = v => 'R$ ' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace('.', ',');   // centavos aparecem (a IA custa frações)
 function iaLicoesPara(txt){   // as últimas + as que repetem palavras da mensagem nova (exemplo no prompt, não é treino)
@@ -3009,15 +3009,25 @@ function iaCorrige(id){
   };
   dlg.showModal();
 }
+const iaTetoVal = () => D.cfg.iaTeto == null ? 2 : D.cfg.iaTeto;
+function iaEconomiaHtml(ms){   // custo real medido + o que o app economizou (pedido dele 29/11; preços = estimativa)
+  const hj = iaDia(diaChave(new Date())), med = ms.n ? ms.r / ms.n : 0, dias = Object.keys(D.cfg.iaUso || {}).filter(k => k.slice(0, 7) === diaChave(new Date()).slice(0, 7)).length || 1;
+  const pago = ms.n - ms.g, tk = ms.n ? Math.round((ms.tin + ms.tout) / ms.n) : 0;
+  return `<div class="mc" style="margin:8px 0"><div class="peq"><b>Custo real medido (mês):</b> ${ms.n} leituras · média ${tk} tokens cada${pago > 0 ? ' · ' + R4(med) + ' por leitura paga · projeção 30 dias ≈ ' + R4(ms.r / dias * 30) : ' · tudo no plano grátis (R$ 0,00)'}</div>
+    <div class="peq"><b>Economia do leitor de regras:</b> ${ms.sk} ${ms.sk === 1 ? 'mensagem' : 'mensagens'} de cumprimento/emoji não chamaram a IA${med > 0 ? ' ≈ ' + R4(ms.sk * med) + ' (estimativa)' : ''}.</div>
+    <div class="peq"><b>Teto por dia:</b> R$ ${v2(iaTetoVal())} (só vale se a IA for paga)${iaTeto() ? ' · <b style="color:#a8261b">PAUSADA hoje: passou do teto</b>' : ' · hoje gastou ' + R4(hj.r)}</div></div>`;
+}
 function iaTelaCusto(){
   const dlg = $('#dlg'), dias7 = [...Array(7)].map((_, i) => diaChave(new Date(Date.now() - i * 864e5))), m = diaChave(new Date()).slice(0, 7), ms = iaMesSoma(m);
   dlg.innerHTML = `<h3>IA das conversas · custo</h3>
     ${IA.erro ? `<div class="peq" style="color:#a8261b"><b>Parada:</b> ${esc(IA.erro)} (tento de novo em alguns minutos)</div>` : ''}
-    <div class="lelista">${dias7.map(k => { const a = iaDia(k); return `<div class="lel"><label style="flex:1">${dataBR(iaIso(k))}${k === dias7[0] ? ' (hoje)' : ''}</label><b>${iaTxt(a)}</b> <small>${a.n} leitura${a.n === 1 ? '' : 's'}</small></div>`; }).join('')}</div>
+    <div class="lelista">${dias7.map(k => { const a = iaDia(k); return `<div class="lel"><label style="flex:1">${dataBR(iaIso(k))}${k === dias7[0] ? ' (hoje)' : ''}</label><b>${iaTxt(a)}</b> <small>${a.n} leitura${a.n === 1 ? '' : 's'}${a.sk ? ' · ' + a.sk + ' pulada' + (a.sk === 1 ? '' : 's') : ''}</small></div>`; }).join('')}</div>
+    ${iaEconomiaHtml(ms)}
     <p class="peq">Mês: <b>${iaTxt(ms)}</b> em ${ms.n} leituras · dólar usado: R$ ${v2(iaDolar())} · preço por token é estimativa (confira em console.anthropic.com).</p>
-    <div class="linha"><button class="bt" id="iaDol">MUDAR O DÓLAR</button><button class="bt" id="iaOn">${D.cfg.iaOn === false ? 'LIGAR A IA' : 'DESLIGAR A IA'}</button></div><div class="linha"><button class="bt cheio" id="iaOk">FECHAR</button></div>`;
+    <div class="linha"><button class="bt" id="iaDol">MUDAR O DÓLAR</button><button class="bt" id="iaTt">MUDAR O TETO</button><button class="bt" id="iaOn">${D.cfg.iaOn === false ? 'LIGAR A IA' : 'DESLIGAR A IA'}</button></div><div class="linha"><button class="bt cheio" id="iaOk">FECHAR</button></div>`;
   $('#iaOk').onclick = () => dlg.close();
   $('#iaDol').onclick = () => { const v = num(prompt('Cotação do dólar (R$):', v2(iaDolar())) || ''); if(v > 0){ D.cfg.iaDolar = v; salvar(); pintaMes(); iaTelaCusto(); } };
+  $('#iaTt').onclick = () => { const v = num(prompt('Teto de gasto da IA por dia (R$):', v2(iaTetoVal())) || ''); if(v > 0){ D.cfg.iaTeto = v; salvar(); iaTelaCusto(); } };
   $('#iaOn').onclick = () => { D.cfg.iaOn = D.cfg.iaOn === false; salvar(); pintaMes(); iaTelaCusto(); };
   if(!dlg.open) dlg.showModal();
 }
@@ -3984,7 +3994,7 @@ function pendentes(s = lerSinc()){
   return p;
 }
 // nuvem + campos que mudaram aqui; listas de datas (cobrados, etapas, áudios) juntam cliente a cliente
-const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaLido', 'iaFila', 'numErrado', 'iaApagar'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
+const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaTeto', 'iaLido', 'iaFila', 'numErrado', 'iaApagar'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
 function juntaCfg(nuvem, aqui, campos){
   const r = Object.assign({}, nuvem);
   (campos || []).forEach(k => { r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; });
