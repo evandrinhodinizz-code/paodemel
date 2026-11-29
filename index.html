@@ -2505,7 +2505,7 @@ function recuperaArquivos(){
   const tent = D.cfg.recTent ||= {}, falt = [], dv = devedores();
   dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && (!tent[x.id] || Date.now() - Date.parse(tent[x.id]) > 6 * 36e5) && d.cli.tel) falt.push({d, x}); }));
   if(!falt.length) return;
-  if(EXTV < 11){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
+  if(EXTV < 12){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
   REC.rodando = true; REC.pedido = 'rec' + Date.now(); setTimeout(() => { REC.rodando = false; }, 6 * 60000);
   falt.forEach(f => { tent[f.x.id] = hoje(); }); salvar();
   const desde = Math.floor(Math.min(...falt.map(f => Date.parse(f.x.data))) / 1000) - 3600;
