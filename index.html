@@ -1546,7 +1546,7 @@ async function filaTexto(tel, cid, texto, tipo){   // 1 mensagem de texto na fil
   const {data, error} = TESTE ? {data:{ok:true, id:'fila_t' + Date.now() + Math.random().toString(36).slice(2, 5), data:new Date().toISOString()}, error:null} : await sb.functions.invoke('zap-extensao', {body:{fila:{tel, cli:cid, texto, tipo:tipo === 'pix' ? 'pix' : 'text'}}});
   if(error || !data || !data.ok) throw new Error(error ? error.message : 'sem resposta');
   MSG.m[data.id] = {id:data.id, tel:String(tel).replace(/\D/g,''), nome:'', cli:cid, lado:'enviada', tipo:tipo === 'pix' ? 'pix' : 'text', texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
-  guardaMsg(); if(!TESTE && EXT) despachaZap();
+  guardaMsg(); if(!TESTE && EXT) despachaZap(); salvaContato(cid);
 }
 // LINHA DA DÍVIDA (pedido dele 29/11): "5x pães de mel = R$62,50" no fim da mensagem de cobrança (1 linha por produto, só o que está em aberto)
 const pluralProd = n => { const p = String(n || 'pão de mel').trim().toLowerCase().split(' '), w = p[0]; p[0] = w === 'pão' ? 'pães' : /ão$/.test(w) ? w.slice(0, -2) + 'ões' : /s$/.test(w) ? w : w + 's'; return p.join(' '); };
@@ -2469,7 +2469,17 @@ function carregaTesseract(){
 }
 const cidadeVenda = () => (D.cfg.cidadeVenda || 'Araucária').trim();   // onde ele está vendendo agora (☰ > Dados): vai no nome do contato
 const cidadeDe = cid => { const cl = cliPor(cid); return (D.cfg.cidades || {})[cid] || (D.cfg.cidades || {})['t' + chaveTel(cl.tel || '')] || cidadeVenda(); };
-const sobreContato = cid => cidadeDe(cid) + ' CLIENTE';   // contato no WhatsApp = "Pedro Araucária CLIENTE" (nome + sobrenome)
+const sobreContato = cid => 'CLIENTE ' + cidadeDe(cid);
+// CONTATO AUTOMÁTICO (pedido dele 29/11): na 1ª mensagem enviada a um cliente (fiado, agradecimento, pago na hora, cobrança) o app salva o contato na agenda do WhatsApp como "Nome CLIENTE Cidade". 1 vez por cliente.
+function salvaContato(cid){
+  try{
+    const cl = cid && cliPor(cid); if(!cl || !cl.tel || pareceTel(cl.nome) || ehLoja(cl.tel)) return;
+    const cf = D.cfg, feitos = (cf.contatoFeito ||= {}); if(feitos[cid]) return;
+    const z = Object.values(ZC.conv).find(x => chaveTel(x.tel) === chaveTel(cl.tel)), k = z ? z.tel : String(cl.tel).replace(/\D/g, '');
+    cf.leZap = {...(cf.leZap || {}), [k]:{...((cf.leZap || {})[k] || {}), nome:cl.nome, sobre:sobreContato(cid), ...(z ? {} : {fora:1})}};
+    feitos[cid] = hoje(); salvar(); setTimeout(leZapRoda, 4000);
+  }catch(e){ console.warn('contato:', e.message); }
+}   // contato no WhatsApp = "Pedro Araucária CLIENTE" (nome + sobrenome)
 const MESES_OCR = {jan:0,fev:1,mar:2,abr:3,mai:4,jun:5,jul:6,ago:7,set:8,out:9,nov:10,dez:11};
 function leComprovante(txt){   // texto lido da foto → {valor, dataOk, recOk, ok}
   const t = semAc(txt).replace(/\s+/g, ' '), ach = [], re = /(?:r\$|rs|r \$)\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+[.,]\d{2}|\d+)/g; let m;
@@ -3436,6 +3446,7 @@ async function responderZap(c, texto, depois, tipo, quieto){   // quieto = manda
       if(error || !data || !data.ok){ let msg = error ? error.message : 'sem resposta'; try{ const j = await error.context.json(); msg = j.erro || msg; }catch(e){} throw new Error(msg); }
       MSG.m[data.id] = {id:data.id, tel:String(tel).replace(/\D/g,''), nome:'', cli:c.cli, lado:'enviada', tipo, texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
       guardaMsg(); if(!quieto){ telaConversa(c.k, true); $('#zm').scrollTop = 1e9; }
+      salvaContato(c.cli);
       if(EXT) despachaZap(); else if(!quieto) toast('na fila: sai pelo PC (WhatsApp Web aberto)');
       if(depois) depois();
     }catch(e){
