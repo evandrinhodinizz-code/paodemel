@@ -1334,7 +1334,7 @@ function pintaMes(){
     ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
     ${(() => { const hj = iaDia(diaChave(agora)), ms = iaMesSoma(m), ne = Object.values(D.cfg.numErrado || {}).filter(x => String(x.em).slice(0, 7) === m).length;
-      return `<div class="mc-cards" id="iaCard" style="margin-top:14px;cursor:pointer"><div><span class="mc-lb">🤖 IA hoje${IA.erro ? ' ⚠' : D.cfg.iaOn === false ? ' (off)' : ''}</span><b>${iaTxt(hj)}</b><span class="mc-lb">${hj.n} leitura${hj.n === 1 ? '' : 's'}</span></div><div><span class="mc-lb">IA no mês</span><b>${iaTxt(ms)}</b><span class="mc-lb">${ms.n} leituras</span></div><div><span class="mc-lb">Nº errado (mês)</span><b>${ne}</b></div></div>`; })()}
+      return `<div class="mc-cards" id="iaCard" style="margin-top:14px;cursor:pointer"><div><span class="mc-lb">🤖 IA hoje${IA.erro ? ' ⚠' : D.cfg.iaOn === false ? ' (off)' : ''}</span><b>${iaTxt(hj)}</b><span class="mc-lb">${hj.n} leitura${hj.n === 1 ? '' : 's'}${hj.au ? ' · ' + hj.au + ' áudio' + (hj.au === 1 ? '' : 's') + ' no PC (R$ 0)' : ''}</span></div><div><span class="mc-lb">IA no mês</span><b>${iaTxt(ms)}</b><span class="mc-lb">${ms.n} leituras</span></div><div><span class="mc-lb">Nº errado (mês)</span><b>${ne}</b></div></div>`; })()}
     <button class="bt" id="btConf" style="width:100%;margin-top:16px;display:flex;justify-content:space-between;padding:12px 14px"><span>Conferência (o app errou?)</span><b style="color:${CF && CF.r ? (CF.r.n ? '#a8261b' : '#1f7a3a') : 'inherit'}">${CF && CF.r ? (CF.r.n ? CF.r.n + ' pra ver' : 'tudo certo ✓') : 'conferir'} ›</b></button>
     <button class="bt cheio" id="btAgora" style="width:100%;margin-top:16px">Cobrar agora · ${autoCobFila().length} pendentes · ${autoMonta(diaChave(new Date())).filter(x => x.tipo === 'agd').length} agendados</button>
     <button class="bt" id="btAgdM" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Aviso dos agendados às 8h</span><b style="color:${agdManhaOn() ? '#1f7a3a' : '#a8261b'}">${agdManhaOn() ? 'LIGADO' : 'DESLIGADO'}</b></button>
@@ -2659,9 +2659,9 @@ const REC = {rodando:false, pedido:''};
 function recuperaArquivos(){
   if(REC.rodando || !EXT || !usuario || !sb || TESTE) return;
   const tent = D.cfg.recTent ||= {}, falt = [], dv = devedores();
-  dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && (!tent[x.id] || Date.now() - Date.parse(tent[x.id]) > 6 * 36e5) && d.cli.tel) falt.push({d, x}); }));
+  dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem|áudio|audio)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && (!tent[x.id] || Date.now() - Date.parse(tent[x.id]) > 6 * 36e5) && d.cli.tel) falt.push({d, x}); }));
   if(!falt.length) return;
-  if(EXTV < 14){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
+  if(EXTV < 15){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
   REC.rodando = true; REC.pedido = 'rec' + Date.now(); setTimeout(() => { REC.rodando = false; }, 6 * 60000);
   falt.forEach(f => { tent[f.x.id] = hoje(); }); salvar();
   const desde = Math.floor(Math.min(...falt.map(f => Date.parse(f.x.data))) / 1000) - 3600;
@@ -2671,12 +2671,12 @@ async function recebeArquivoRec(d){
   if(!d || !d.id || typeof d.arq !== 'string' || !d.arq.startsWith('data:') || !sb || !usuario) return;
   const mid = 'web_' + d.id, x = MSG.m[mid]; if(!x || x.midia) return;
   try{
-    const b = await (await fetch(d.arq)).blob(), mime = b.type || d.mime || '', pdf = /pdf/i.test(mime) || /\.pdf$/i.test(d.arqNome || '');
-    const ext = pdf ? 'pdf' : /png/.test(mime) ? 'png' : /webp/.test(mime) ? 'webp' : 'jpg', path = usuario.id + '/rec/' + String(d.id).replace(/[^\w-]/g, '').slice(0, 80) + '.' + ext;
+    const b = await (await fetch(d.arq)).blob(), mime = b.type || d.mime || '', pdf = /pdf/i.test(mime) || /\.pdf$/i.test(d.arqNome || ''), aud = /audio|ogg|opus/i.test(mime);
+    const ext = pdf ? 'pdf' : aud ? 'ogg' : /png/.test(mime) ? 'png' : /webp/.test(mime) ? 'webp' : 'jpg', path = usuario.id + '/rec/' + String(d.id).replace(/[^\w-]/g, '').slice(0, 80) + '.' + ext;
     const up = await sb.storage.from('zap').upload(path, b, {contentType: mime || 'application/octet-stream', upsert:true}); if(up.error) throw new Error(up.error.message);
-    const tipo = pdf ? 'document' : 'image', midia = {path, mime, nome: d.arqNome || '', seg: 0};
+    const tipo = pdf ? 'document' : aud ? 'audio' : 'image', midia = {path, mime, nome: d.arqNome || '', seg: 0};
     const {error} = await sb.from('mensagens').update({tipo, midia}).eq('id', mid); if(error) throw new Error(error.message);
-    x.tipo = tipo; x.midia = midia; OCR.pausa = 0; setTimeout(ocrRoda, 500);
+    x.tipo = tipo; x.midia = midia; OCR.pausa = 0; setTimeout(aud ? trRoda : ocrRoda, 500);
   }catch(e){ console.warn('arquivo recuperado não subiu:', e.message); }
 }
 setInterval(() => { if(!document.hidden) recuperaArquivos(); }, 60000); setTimeout(recuperaArquivos, 25000);
@@ -2847,6 +2847,81 @@ function leAuto(){   // ligado por ele: aplica sozinho o certeiro (forte); "(con
   if(D.cfg.leAuto === false || !usuario) return;   // padrão LIGADO (pedido dele 26/11: tudo automático); só desliga se ele desmarcar
   const ps = leProps().filter(p => p.forca === 'forte'); if(ps.length) leAplica(ps);
 }
+// ===== OUVIDO (fase 2, decisão dele 29/11): áudio do cliente → texto, GRÁTIS e no próprio PC =====
+// Whisper (código aberto, transformers.js) roda NO NAVEGADOR dentro de um Worker: o áudio não sai do PC, sem chave e sem conta. O modelo baixa 1 vez e fica no cache do Chrome.
+// Reserva: se o local falhar ou demorar, a função ia-conversas (modo "transcrever") usa o Gemini (segredo GEMINI_API_KEY; só se ele criar). O texto transcrito NUNCA vai ao cliente: só entra no cérebro.
+const TR = {w:null, rodando:false, ate:0, erro:'', st:'', cb:null, vivo:0, falhas:{}};
+const TR_MODELO = 'Xenova/whisper-small';   // small: bom em português; se ficar lento no PC dele, trocar por Xenova/whisper-base (menor)
+const TR_SRC = `import {pipeline, env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6';
+env.allowLocalModels = false; let asr = null, disp = '';
+const mk = (device, dtype, modelo) => pipeline('automatic-speech-recognition', modelo, {dtype, device, progress_callback:p => { if(p.status === 'progress') self.postMessage({st:'baixando', p:Math.round(p.progress || 0)}); }});
+const roda = async (d) => { const o = await asr(d.audio, {language:'portuguese', task:'transcribe', chunk_length_s:30, stride_length_s:5}); return String(o.text || '').trim(); };
+self.onmessage = async e => { const d = e.data;
+  try{
+    if(!asr){ if(self.navigator && navigator.gpu){ try{ asr = await mk('webgpu', {encoder_model:'fp16', decoder_model_merged:'q4'}, d.modelo); disp = 'webgpu'; }catch(x){ asr = null; } } if(!asr){ asr = await mk('wasm', 'q8', d.modelo); disp = 'wasm'; } }
+    self.postMessage({st:'pronto'}); const t0 = performance.now(); let texto;
+    try{ texto = await roda(d); }
+    catch(x){ if(disp !== 'webgpu') throw x; asr = await mk('wasm', 'q8', d.modelo); disp = 'wasm'; texto = await roda({audio:d.audio2 || d.audio}); }   // GPU falhou no meio: refaz no processador
+    self.postMessage({fim:1, id:d.id, texto, disp, ms:Math.round(performance.now() - t0)});
+  }catch(err){ self.postMessage({erro:String((err && err.message) || err), id:d.id}); }
+};`;
+function trWorker(){
+  if(TR.w) return TR.w;
+  const w = new Worker(URL.createObjectURL(new Blob([TR_SRC], {type:'text/javascript'})), {type:'module'});
+  w.onmessage = e => { const d = e.data; TR.vivo = Date.now(); if(d.st){ TR.st = d.st === 'baixando' ? 'baixando o modelo de áudio ' + d.p + '%' : ''; return; } if(TR.cb) TR.cb(d); };
+  w.onerror = e => { const cb = TR.cb; TR.w = null; if(cb) cb({erro:'worker: ' + (e.message || 'não abriu')}); };
+  return TR.w = w;
+}
+async function trDecodifica(blob){   // OGG/Opus do WhatsApp → 16 kHz mono (o que o Whisper entende)
+  const ab = await blob.arrayBuffer(), ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:16000});
+  try{ const b = await ctx.decodeAudioData(ab), out = new Float32Array(b.length), n = b.numberOfChannels;
+    for(let c = 0; c < n; c++){ const ch = b.getChannelData(c); for(let i = 0; i < out.length; i++) out[i] += ch[i] / n; }
+    return {pcm:out, seg:b.duration}; }
+  finally{ ctx.close(); }
+}
+function trLocal(pcm, id, seg){   // {texto, ms}; erro ou ficar parado demais = rejeita (aí entra o Gemini)
+  return new Promise((ok, ruim) => {
+    const w = trWorker(); TR.vivo = Date.now();
+    const lim = setInterval(() => { if(Date.now() - TR.vivo > 90000 + (seg || 0) * 4000){ clearInterval(lim); TR.cb = null; try{ w.terminate(); }catch(e){} TR.w = null; ruim(new Error('demorou demais')); } }, 2000);
+    TR.cb = d => { if(d.id !== id) return; clearInterval(lim); TR.cb = null; d.erro ? ruim(new Error(d.erro)) : ok(d); };
+    w.postMessage({id, modelo:TR_MODELO, audio:pcm, audio2:pcm.slice()}, [pcm.buffer]);
+  });
+}
+async function trGemini(blob){
+  const b64 = await new Promise((ok, ruim) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ruim; r.readAsDataURL(blob); });
+  const {data, error} = await sb.functions.invoke('ia-conversas', {body:{modo:'transcrever', contexto:{}, audio:{base64:b64, mime:(blob.type || 'audio/ogg').split(';')[0]}, tela:'transcricao'}});
+  if(error || !data || data.erro){ let m = error ? error.message : (data && data.erro) || 'sem resposta'; try{ const j = await error.context.json(); m = j.erro || m; }catch(e){} throw new Error(m); }
+  iaGasta(data.usage || {}, data.modelo, true); return data.transcricao || '';
+}
+const trFalso = () => new Promise(ok => setTimeout(() => ok({texto:window.TR_FALA || 'oi, vou pagar na sexta', ms:300}), 400));   // ?teste=1: ouvido de mentira (use ?teste=1&whisper=1 pro Whisper de verdade)
+async function trTexto(blob, id){   // blob de áudio → {t, via, ms, seg}
+  const t0 = Date.now(); let seg = 0;
+  try{
+    if(TESTE && !/whisper=1/.test(location.search)){ const r = await trFalso(); return {t:r.texto, via:'local', ms:r.ms, seg:3}; }
+    const a = await trDecodifica(blob); seg = a.seg; const r = await trLocal(a.pcm, id, seg); return {t:r.texto, via:'local', ms:r.ms, seg:Math.round(seg), disp:r.disp};
+  }catch(e){
+    if(D.cfg.geminiOuvido === false || TESTE) throw e; console.warn('ouvido local falhou, tentando o Gemini:', e.message);
+    return {t:await trGemini(blob), via:'gemini', ms:Date.now() - t0, seg:Math.round(seg)};
+  }
+}
+window.trTesta = async (url, id) => await trTexto(await (await fetch(url)).blob(), id || 'teste' + Date.now());   // teste à mão no console
+const ehAudio = m => m && (m.tipo === 'audio' || (m.tipo === 'text' && /^\[áudio\]/i.test(m.texto || '')));
+function trPend(){   // áudios recebidos (com arquivo guardado) de quem está na cobrança e ainda sem texto
+  const tr = D.cfg.transc || {};
+  return iaBase().filter(x => ehAudio(x.ur) && x.ur.midia && x.ur.midia.path && !tr[x.ur.id] && (TR.falhas[x.ur.id] || 0) < 3 && Date.now() - Date.parse(x.ur.data) < 10 * 864e5).map(x => x.ur);
+}
+async function trRoda(){
+  if(TR.rodando || !usuario || !sb || !(EXT || TESTE) || D.cfg.iaOn === false || Date.now() < TR.ate) return;
+  const m = trPend()[0]; if(!m) return; TR.rodando = true;
+  try{
+    const blob = await (await fetch(await urlMidia(m))).blob(), r = await trTexto(blob, m.id);
+    D.cfg.transc = Object.fromEntries(Object.entries({...(D.cfg.transc || {}), [m.id]:{t:r.t, via:r.via, ms:r.ms, seg:r.seg, disp:r.disp || '', em:hoje()}}).slice(-150));
+    if(r.via === 'local'){ const k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0, g:0}; D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{...a, au:(a.au || 0) + 1}}; }
+    TR.erro = ''; TR.st = ''; salvar(); tudo();
+  }catch(e){ TR.erro = e.message; TR.falhas[m.id] = (TR.falhas[m.id] || 0) + 1; TR.ate = Date.now() + 3 * 60e3; console.warn('ouvido:', e.message); pintaMes(); pintaAvisos(); }
+  finally{ TR.rodando = false; }
+}
+setInterval(trRoda, TESTE ? 2500 : 20000); setTimeout(trRoda, TESTE ? 2000 : 30000);
 // ===== IA DAS CONVERSAS — fase 1 (decisão dele 29/11) =====
 // Cérebro = Edge Function ia-conversas (API do Claude). Lê a última mensagem NOVA de quem deve / está agendado / tem etiqueta pendente e devolve intenção.
 // Certeiro (confiança ≥ 85%) e só agendamento → o app faz sozinho (com DESFAZER). Dinheiro (pagou/parcial), número errado e dúvida → SINO, 1 toque.
@@ -2859,9 +2934,9 @@ const iaRot = r => ({pagou:'já pagou', prometeu:'vai pagar', parcial:'pagamento
   + (r.valor ? ' ' + R(r.valor) : '') + (r.agendar && r.agendar.data ? ' · agenda ' + dataBR(iaIso(r.agendar.data)) + (r.agendar.valor ? ' ' + R(r.agendar.valor) : '') : r.data ? ' · dia ' + dataBR(iaIso(r.data)) : '');
 function iaGasta(u, modelo, gratis){   // soma 1 leitura no dia (em dólar; o real sai da cotação em ☰ / aba Mês)
   const p = IA_PRECOS[modelo] || IA_PRECO_PAD, usd = gratis ? 0 : ((u.entrada || 0) * p.in + (u.saida || 0) * p.out) / 1e6, k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0, g:0};
-  D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{n:a.n + 1, tin:a.tin + (u.entrada || 0), tout:a.tout + (u.saida || 0), usd:a.usd + usd, g:(a.g || 0) + (gratis ? 1 : 0)}};   // g = leituras no plano grátis (Gemini): custo R$ 0,00
+  D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{n:a.n + 1, tin:a.tin + (u.entrada || 0), tout:a.tout + (u.saida || 0), usd:a.usd + usd, g:(a.g || 0) + (gratis ? 1 : 0), au:a.au || 0}};   // g = leituras no plano grátis (Gemini): custo R$ 0,00
 }
-const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0, g:0}; return {n:a.n, r:a.usd * iaDolar(), g:a.g || 0, sk:a.sk || 0, tin:a.tin || 0, tout:a.tout || 0}; };
+const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0, g:0}; return {n:a.n, r:a.usd * iaDolar(), g:a.g || 0, sk:a.sk || 0, tin:a.tin || 0, tout:a.tout || 0, au:a.au || 0}; };
 const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar(), g:s.g + (a.g || 0), sk:s.sk + (a.sk || 0), tin:s.tin + (a.tin || 0), tout:s.tout + (a.tout || 0)}), {n:0, r:0, g:0, sk:0, tin:0, tout:0});
 const iaTxt = a => a.r < 1e-9 && a.g > 0 ? 'grátis' : R4(a.r) + (a.g ? ' + ' + a.g + ' grátis' : '');
 const R4 = v => 'R$ ' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace('.', ',');   // centavos aparecem (a IA custa frações)
@@ -2894,17 +2969,25 @@ function telaIA(sec){
     toast('lição apagada', () => { const a = [...(D.cfg.licoes || [])]; a.splice(Math.min(i, a.length), 0, x); D.cfg.licoes = a.slice(-60); salvar(); telaIA(); }); });
   troca(f, 'menu'); if(!f.open) f.showModal();
 }
-function iaCands(){
+function iaBase(){   // quem está na cobrança/agendado/pendente + a última mensagem que o cliente mandou (qualquer tipo)
   const cf = D.cfg, out = [];
   conversas().forEach(c => {
     if(!c.tel || ehLoja(c.tel) || !c.msgs.length) return;
     const k = c.cli || 't' + chaveTel(c.tel), d = c.cli && devedores().find(x => x.cid === c.cli), pend = c.etqs.some(ehCobrar), pm = c.cli && (cf.promessas || {})[c.cli];
     if(!d && !pend && !pm) return;
-    const ur = [...c.msgs].reverse().find(m => m.lado === 'recebida'); if(!ur || !String(ur.texto || '').trim() || /audio|ptt|image|document|sticker|video/.test(ur.tipo || '')) return;   // áudio = fase 2; foto/PDF = leitor de comprovante
-    if(Date.now() - Date.parse(ur.data) > 10 * 864e5 || (cf.iaLido || {})[k] === ur.id) return;
+    const ur = [...c.msgs].reverse().find(m => m.lado === 'recebida'); if(!ur) return;
     out.push({c, k, cid:c.cli || null, tel:c.z ? c.z.tel : c.tel, quem:c.titulo, ur, d:d || null});
   });
-  return out.sort((a, b) => a.ur.data < b.ur.data ? 1 : -1);
+  return out;
+}
+function iaCands(){
+  const cf = D.cfg, tr = cf.transc || {};
+  return iaBase().map(x => { const ur = x.ur;
+    if(Date.now() - Date.parse(ur.data) > 10 * 864e5 || (cf.iaLido || {})[x.k] === ur.id) return null;
+    if(ehAudio(ur)){ const t = tr[ur.id]; return t && String(t.t || '').trim() ? {...x, txt:'🎤 ' + t.t, audio:true} : null; }   // áudio: só depois de virar texto (ouvido)
+    if(!String(ur.texto || '').trim() || /audio|ptt|image|document|sticker|video/.test(ur.tipo || '')) return null;   // foto/PDF = leitor de comprovante
+    return {...x, txt:String(ur.texto)};
+  }).filter(Boolean).sort((a, b) => a.ur.data < b.ur.data ? 1 : -1);
 }
 function iaContexto(x){
   const {c, ur, d, cid} = x, cf = D.cfg, pr = cid && (cf.promessas || {})[cid], cl = cid && cliPor(cid), ultEnv = [...c.msgs].reverse().find(m => m.lado === 'enviada');
@@ -2913,8 +2996,8 @@ function iaContexto(x){
     pagamentos:cid ? D.pagamentos.filter(p => p.cli === cid).slice(-3).map(p => ({data:diaChave(p.data), valor:p.valor, forma:p.forma})) : [],
     fiados:cid ? D.vendas.filter(v => v.cli === cid && v.forma === 'fiado').slice(-4).map(v => ({data:diaChave(v.data), total:v.qtd * v.preco})) : [],
     agendado:pr ? {ate:diaChave(pr.ate), valor:pr.valor || null} : null, etiquetas:c.etqs.map(e => e.nome), notas:(cf.notasCli || {})[cid] || undefined},
-    mensagens:c.msgs.filter(m => String(m.texto || '').trim() || m.tipo !== 'text').slice(-8).map(m => ({lado:m.lado === 'enviada' ? 'eu' : 'cliente', texto:String(m.texto || '').slice(0, 300) || '[' + (m.tipo || 'arquivo') + ']', data:String(m.data).slice(0, 16).replace('T', ' '), nova:m.lado !== 'enviada' && (!ultEnv || m.data > ultEnv.data)})),
-    licoes:iaLicoesPara(ur.texto)};
+    mensagens:c.msgs.filter(m => String(m.texto || '').trim() || m.tipo !== 'text').slice(-8).map(m => ({lado:m.lado === 'enviada' ? 'eu' : 'cliente', texto:ehAudio(m) && (cf.transc || {})[m.id] ? '(áudio do cliente, transcrição automática, pode ter erros) ' + String((cf.transc[m.id] || {}).t || '').slice(0, 400) : String(m.texto || '').slice(0, 300) || '[' + (m.tipo || 'arquivo') + ']', data:String(m.data).slice(0, 16).replace('T', ' '), nova:m.lado !== 'enviada' && (!ultEnv || m.data > ultEnv.data)})),
+    licoes:iaLicoesPara(x.txt), exemplos_evandro:iaEstilo(), respostas_recentes:(cf.iaRespHist || []).slice(-6)};
 }
 function iaFalso(txt, d){   // MODO TESTE (?teste=1): cérebro de mentira pra testar a tela sem gastar
   const t = semAc(txt), amanha = diaChave(new Date(Date.now() + 864e5)), dv = d ? Math.round(d.total * 100) / 100 : 0, u = {entrada:900, saida:80};
@@ -2928,12 +3011,12 @@ function iaFalso(txt, d){   // MODO TESTE (?teste=1): cérebro de mentira pra te
 }
 async function iaLe(x){
   let r;
-  if(TESTE) r = iaFalso(x.ur.texto, x.d);
+  if(TESTE){ r = iaFalso(x.txt, x.d); if(r.resposta === undefined) r.resposta = {pagou:'Recebi, ' + ((x.quem || '').split(' ')[0] || 'oi') + '! Vou conferir aqui e já te falo 🙏', prometeu:'Beleza, combinado então! Fico no aguardo 😊', parcial:'Tranquilo, fico no aguardo do resto então 🙌', nada:'Opa, tudo bem?'}[r.intencao] || null; }
   else { const {data, error} = await sb.functions.invoke('ia-conversas', {body:{contexto:iaContexto(x), tela:'conversa'}});
     if(error || !data || data.erro){ let m = error ? error.message : (data && data.erro) || 'sem resposta'; try{ const j = await error.context.json(); m = j.erro || m; }catch(e){} throw new Error(m); }
     r = data; }
   IA.erro = ''; iaGasta(r.usage || {}, r.modelo, !!r.gratis);
-  D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; iaTrata(x, r); salvar(); tudo();
+  D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; iaTrata(x, r); try{ iaRespPropoe(x, r); }catch(e){ console.warn('IA resposta:', e.message); } salvar(); tudo();
 }
 // ECONOMIA (29/11): regras primeiro, IA só no "não entendi". Mensagem só de cumprimento/agradecimento/emoji, sem número nem palavra de dinheiro/data, não chama a IA (vira "lida", o leitor de regras segue valendo). Teto diário em R$ (padrão 2): passou, a IA pausa até amanhã; plano grátis (R$ 0) nunca pausa.
 // só cumprimento, agradecimento e emoji (NÃO "ok/sim/certo": depois de "vai pagar hoje?" isso é promessa e a IA precisa ler)
@@ -2952,12 +3035,114 @@ async function iaRoda(){
 setInterval(iaRoda, TESTE ? 3000 : 60000); setTimeout(iaRoda, TESTE ? 2500 : 20000);
 function iaTrata(x, r){
   const cf = D.cfg, id = 'ia:' + x.ur.id; if(!r || typeof r !== 'object' || !r.intencao || r.intencao === 'nada') return; r.confianca = typeof r.confianca === 'number' ? r.confianca : 0;
-  const it = {id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.ur.texto).slice(0, 160), desde:x.d ? x.d.maisAntiga : null, valor:x.d ? Math.round(x.d.total * 100) / 100 : 0, em:hoje(), r};
+  const it = {id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.txt).slice(0, 160), desde:x.d ? x.d.maisAntiga : null, valor:x.d ? Math.round(x.d.total * 100) / 100 : 0, em:hoje(), r};
   const dt = (r.agendar && r.agendar.data) || r.data, futuro = dt && iaIso(dt) >= new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   const certo = r.confianca >= .85 && it.cid && ((r.intencao === 'prometeu' && futuro) || (r.intencao === 'parcial' && futuro && r.valor > 0 && x.d && r.valor < x.d.total) || (r.intencao === 'pagou' && x.d));
   if(certo){ const desf = iaAplica(it, r); iaLog(it, 'sozinho');
     toast('IA: ' + x.quem + ' · ' + iaRot(r) + (r.intencao !== 'prometeu' ? ' (o sino pergunta o pagamento)' : ''), () => { desf(); iaLicao(`Cliente disse "${it.frase.slice(0, 120)}": NÃO é ${iaRot(r)}`); salvar(); tudo(); }); return; }
   cf.iaFila = {...(cf.iaFila || {}), [id]:it};
+}
+// ===== RESPOSTAS AO CLIENTE (fase 2B, decisão dele 29/11): conversa de gente, sem risco de banimento =====
+// A IA escreve a resposta no tom dele (exemplos reais das mensagens dele vão no pedido). MODO APRENDIZADO: toda resposta vai pro SINO (ENVIAR / EDITAR / NÃO);
+// depois de N aprovações seguidas SEM edição (padrão 5) aquele TIPO sai sozinho. Qualquer edição/NÃO/cancelar zera o tipo e vira lição em D.cfg.licoes.
+// Cuidados: só quem escreveu nas últimas 24 h · atraso aleatório 20–90 s · nunca 2 respostas ao mesmo cliente em 6 h · máx. 8/hora e 40/dia (a extensão ainda segura 20/h e 80/dia) · nunca 2 seguidas em <25 s
+// · texto nunca repete · número/data só os que o cliente ou o app já têm · nada de Pix/link/promessa · se perguntarem "é robô?" NÃO responde (vai pro Evandro). Desligar tudo: D.cfg.iaRespOn = false.
+const IAR = {env:false, ult:0};
+const IAR_ROT = {pagou:'"recebi, vou conferir"', prometeu:'"combinado, aguardo a data"', parcial:'"combinado, aguardo o resto"', nada:'conversa curta (bom dia, obrigado)'};
+const ROBO_RE = /\b(robo|bot|inteligencia artificial|atendente|automatic[oa]|maquina|ia)\b|\b(e|eh) (o )?evandro mesmo|voce (e|eh) (uma? )?(pessoa|gente|humano)|com quem (eu )?(to|estou) falando/;
+const iaAprN = () => +D.cfg.iaAprN > 0 ? +D.cfg.iaAprN : 5;
+const iaAtraso = () => TESTE ? 2500 + Math.random() * 2500 : (20 + Math.random() * 70) * 1000;
+const iaSim = (a, b) => { const A = new Set(semAc(a).split(/\W+/).filter(Boolean)), B = new Set(semAc(b).split(/\W+/).filter(Boolean)); let i = 0; A.forEach(w => { if(B.has(w)) i++; }); return i / Math.max(1, A.size + B.size - i); };
+function iaEstilo(){   // até 10 mensagens curtas que ELE escreveu (não as do app) pra a IA copiar o jeito; sem número, Pix, valor ou link
+  if(iaEstilo.c && Date.now() - iaEstilo.t < 600000) return iaEstilo.c;
+  const todas = Object.values(MSG.m).filter(m => m.lado === 'enviada'), doApp = new Set(todas.filter(m => /^fila/.test(m.id)).map(m => semAc(m.texto || '')));
+  const ex = todas.filter(m => m.tipo === 'text' && !/^fila/.test(m.id) && m.texto && m.texto.length >= 8 && m.texto.length <= 160 && !doApp.has(semAc(m.texto)) && !/pix|r\$|chave|http|\d{3,}|obrigado pela compra/i.test(m.texto)).sort((a, b) => a.data < b.data ? 1 : -1);
+  const vistos = new Set(), out = []; for(const m of ex){ const k = semAc(m.texto); if(vistos.has(k)) continue; vistos.add(k); out.push(m.texto.replace(/\s+/g, ' ')); if(out.length >= 10) break; }
+  iaEstilo.t = Date.now(); return iaEstilo.c = out;
+}
+function iaRespBarra(x, r, txt){   // motivo de NÃO responder ('' = pode)
+  const ur = x.ur, h = D.cfg.iaRespHist || [];
+  if(Date.now() - Date.parse(ur.data) > 864e5) return 'passou de 24 h';
+  if(x.c.msgs.some(m => m.lado === 'enviada' && m.data > ur.data)) return 'você já respondeu';
+  if(ehLoja(x.tel)) return 'número marcado como errado';
+  if(txt.length < 2 || txt.length > 240) return 'tamanho';
+  if(/https?:|www\.|\bpix\b|chave|r\$|boleto|copia e cola|\bqr\b/i.test(txt)) return 'fala de pagamento/link';
+  if(/prometo|garanto|desconto|gratis|de graca|perdoo|juros|multa|sem custo/.test(semAc(txt))) return 'promessa';
+  const ok = new Set(), add = v => { v = Number(v); if(isFinite(v)) ok.add(Math.round(v * 100) / 100); };
+  (String(x.txt).match(/\d+(?:[.,]\d+)?/g) || []).forEach(t => add(num(t)));
+  [r.valor, r.agendar && r.agendar.valor, x.d && x.d.total].forEach(v => v != null && add(v));
+  [r.data, r.agendar && r.agendar.data, diaChave(new Date())].forEach(dt => { if(dt && /^\d{4}-\d\d-\d\d$/.test(dt)){ add(+dt.slice(8)); add(+dt.slice(5, 7)); } });
+  for(const t of (txt.match(/\d+(?:[.,]\d+)?/g) || [])) if(!ok.has(Math.round(num(t) * 100) / 100)) return 'número que não bate (' + t + ')';
+  if(h.some(t => iaSim(t, txt) >= 0.8)) return 'texto repetido';
+  return '';
+}
+function iaRespPropoe(x, r){
+  const cf = D.cfg, id = 'r:' + x.ur.id, base = {k:x.k, quem:x.quem, frase:String(x.txt).slice(0, 80), r};
+  if(cf.iaRespOn === false || (cf.iaResp || {})[id] || r.intencao === 'numero_errado') return;
+  if(r.robo || ROBO_RE.test(semAc(x.txt))){   // NUNCA mentir sobre ser robô: quem responde é ele
+    if(r.intencao !== 'duvida') cf.iaFila = {...(cf.iaFila || {}), ['ia:' + x.ur.id + 'r']:{id:'ia:' + x.ur.id + 'r', k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.txt).slice(0, 160), desde:null, valor:x.d ? Math.round(x.d.total * 100) / 100 : 0, em:hoje(), r:{intencao:'duvida', valor:null, data:null, agendar:null, pergunta:'Ele perguntou se é robô/atendente automático. A IA NÃO responde isso: responda você mesmo.', opcoes:['Já respondi', 'Não é isso', 'Depois eu vejo'], confianca:0, motivo:'pergunta se é robô'}}};
+    iaLog(base, 'perguntou se é robô: sem resposta da IA'); return; }
+  if(!r.resposta || r.responder === false || r.intencao === 'duvida') return;
+  const txt = String(r.resposta).replace(/\s+/g, ' ').trim(), bar = iaRespBarra(x, r, txt);
+  if(bar){ iaLog(base, 'resposta barrada: ' + bar); return; }
+  const tipo = r.intencao, auto = !!((cf.iaApr || {})[tipo] || {}).auto;
+  cf.iaResp = {...(cf.iaResp || {}), [id]:{id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, quando:x.ur.data, frase:String(x.txt).slice(0, 160), tipo, texto:txt, orig:txt, estado:auto ? 'agenda' : 'sino', sai:auto ? Date.now() + iaAtraso() : 0, em:hoje(), r}};
+}
+function iaAprende(tipo, ok){
+  const a = {...((D.cfg.iaApr || {})[tipo] || {n:0, auto:false})};
+  if(ok){ a.n++; if(!a.auto && a.n >= iaAprN()){ a.auto = true; toast('Aprendi: respostas ' + (IAR_ROT[tipo] || tipo) + ' agora saem sozinhas'); } } else { a.n = 0; a.auto = false; }
+  D.cfg.iaApr = {...(D.cfg.iaApr || {}), [tipo]:a};
+}
+const iaRespTira = id => { const f = {...(D.cfg.iaResp || {})}; delete f[id]; D.cfg.iaResp = f; };
+async function iaRespEnvia(){
+  if(IAR.env || !usuario || !sb || !(EXT || TESTE) || D.cfg.iaRespOn === false) return;
+  const ag = Date.now(), it = Object.values(D.cfg.iaResp || {}).filter(i => i.estado === 'agenda' && i.sai <= ag).sort((a, b) => a.sai - b.sai)[0]; if(!it) return;
+  const lg = D.cfg.iaRespLog = (D.cfg.iaRespLog || []).filter(l => ag - l.t < 864e5), base = {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), r:it.r || {intencao:'nada'}};
+  const cancela = why => { iaRespTira(it.id); iaLog(base, 'resposta cancelada: ' + why); salvar(); tudo(); };
+  const c = conversas().find(c => (c.cli || 't' + chaveTel(c.tel)) === it.k);
+  if(ag - Date.parse(it.quando) > 864e5) return cancela('passou de 24 h');
+  if(!c || c.msgs.some(m => m.lado === 'enviada' && m.data > it.quando)) return cancela('você já respondeu');
+  if(ehLoja(it.tel)) return cancela('número marcado como errado');
+  if(lg.some(l => l.k === it.k && ag - l.t < 6 * 36e5)) return cancela('já respondi esse cliente nas últimas 6 h');
+  if(ag - IAR.ult < 25000) return;
+  if(lg.filter(l => ag - l.t < 36e5).length >= 8 || lg.length >= 40){ D.cfg.iaResp = {...D.cfg.iaResp, [it.id]:{...it, sai:ag + 10 * 60e3}}; salvar(); return; }
+  IAR.env = true;
+  try{
+    await filaTexto(it.tel, it.cid, it.texto);
+    IAR.ult = Date.now(); lg.push({k:it.k, t:IAR.ult}); D.cfg.iaRespHist = [...(D.cfg.iaRespHist || []), it.texto].slice(-30);
+    iaRespTira(it.id); iaLog(base, 'respondeu: ' + it.texto.slice(0, 60)); salvar(); tudo();
+  }catch(e){ console.warn('IA resposta não saiu:', e.message); D.cfg.iaResp = {...D.cfg.iaResp, [it.id]:{...it, sai:Date.now() + 5 * 60e3}}; }
+  finally{ IAR.env = false; }
+}
+setInterval(iaRespEnvia, TESTE ? 1000 : 5000);
+function iaRespBilhetes(){
+  let h = '';
+  Object.values(D.cfg.iaResp || {}).forEach(it => { const ap = (D.cfg.iaApr || {})[it.tipo] || {n:0}, nome = it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem);
+    if(it.estado === 'sino') h += `<div class="bilhete"><b>IA quer responder</b> ${nome}: <i>"${esc(it.frase.slice(0, 90))}"</i><br>→ <b>${esc(it.texto)}</b><br><small>${esc(IAR_ROT[it.tipo] || it.tipo)} · aprovadas seguidas: ${ap.n || 0}/${iaAprN()}</small><br><a href="#" data-irok="${esc(it.id)}">ENVIAR</a> · <a href="#" data-ired="${esc(it.id)}">EDITAR</a> · <a href="#" data-irno="${esc(it.id)}">NÃO</a></div>`;
+    else h += `<div class="bilhete"><b>IA vai responder</b> ${nome} em instantes: <i>"${esc(it.texto)}"</i> · <a href="#" data-irno="${esc(it.id)}">CANCELAR</a></div>`; });
+  if(TR.st) h += `<div class="bilhete">Ouvido dos áudios: ${esc(TR.st)} (só na 1ª vez; depois fica guardado)</div>`;
+  Object.keys(TR.falhas).filter(i => TR.falhas[i] >= 3 && MSG.m[i]).forEach(i => { const m = MSG.m[i], cid = cliDaMsg(m); h += `<div class="bilhete">Não consegui ouvir o áudio de ${cid ? lkCli(cid, esc(cliPor(cid).nome)) : esc(telBonito(m.tel))}: ouça você. <small>(${esc(TR.erro)})</small></div>`; });
+  return h;
+}
+function iaRespLiga(){
+  const it0 = id => (D.cfg.iaResp || {})[id];
+  $$('#avisos [data-irok]').forEach(a => a.onclick = e => { e.preventDefault(); const it = it0(a.dataset.irok); if(!it) return;
+    D.cfg.iaResp = {...D.cfg.iaResp, [it.id]:{...it, estado:'agenda', sai:Date.now() + iaAtraso()}}; iaAprende(it.tipo, true); salvar(); pintaAvisos(); toast('vai sair em alguns segundos'); });
+  $$('#avisos [data-ired]').forEach(a => a.onclick = e => { e.preventDefault(); const it = it0(a.dataset.ired); if(!it) return;
+    const t = prompt('Corrija a resposta (vai sair assim):', it.texto); if(t == null) return; const nt = t.replace(/\s+/g, ' ').trim(); if(!nt) return;
+    if(/https?:|\bpix\b|chave|r\$/i.test(nt)) return toast('sem Pix, valor ou link na resposta');
+    iaLicao(`Resposta ao cliente (${IAR_ROT[it.tipo] || it.tipo}): quando ele disse "${it.frase.slice(0, 100)}" a IA escreveu "${it.orig.slice(0, 120)}" e o Evandro corrigiu para "${nt.slice(0, 120)}". Escreva no jeito dele.`);
+    iaAprende(it.tipo, false); D.cfg.iaResp = {...D.cfg.iaResp, [it.id]:{...it, texto:nt, estado:'agenda', sai:Date.now() + iaAtraso()}}; salvar(); pintaAvisos(); toast('corrigido e aprendido'); });
+  $$('#avisos [data-irno]').forEach(a => a.onclick = e => { e.preventDefault(); const it = it0(a.dataset.irno); if(!it) return;
+    iaLicao(`Cliente disse "${it.frase.slice(0, 100)}": NÃO responda assim ("${it.texto.slice(0, 100)}"). Evandro não quis essa resposta.`);
+    iaAprende(it.tipo, false); iaRespTira(it.id); salvar(); pintaAvisos(); toast('ok, não envio e aprendi'); });
+}
+function iaRespResumo(){   // tela de custo: ouvido (áudio no PC = R$ 0) + onde cada tipo de resposta está no aprendizado
+  const tr = Object.values(D.cfg.transc || {}), loc = tr.filter(t => t.via === 'local'), gem = tr.filter(t => t.via === 'gemini'), med = loc.length ? Math.round(loc.reduce((s, t) => s + (t.ms || 0), 0) / loc.length / 100) / 10 : 0, seg = loc.length ? Math.round(loc.reduce((s, t) => s + (t.seg || 0), 0) / loc.length) : 0;
+  const tipos = Object.keys(IAR_ROT).map(t => { const a = (D.cfg.iaApr || {})[t] || {n:0, auto:false}; return `<div class="lel"><label style="flex:1">${esc(IAR_ROT[t])}</label><b>${a.auto ? 'sai sozinha ✓' : 'aprendendo ' + (a.n || 0) + '/' + iaAprN()}</b></div>`; }).join('');
+  return `<p class="peq"><b>Ouvido (áudio de cliente):</b> ${loc.length} no PC (R$ 0,00)${loc.length ? ' · ' + med + ' s em média pra ' + seg + ' s de áudio' : ''}${gem.length ? ' · ' + gem.length + ' pelo Gemini (reserva)' : ''}${TR.erro ? ' · <span style="color:#a8261b">último erro: ' + esc(TR.erro) + '</span>' : ''}${TR.st ? ' · ' + esc(TR.st) : ''}</p>
+    <div class="lelista">${tipos}</div><p class="peq">Respostas ao cliente: ${D.cfg.iaRespOn === false ? '<b>desligadas</b>' : 'ligadas'} · depois de ${iaAprN()} aprovações seguidas sem editar, o tipo sai sozinho.</p>
+    <div class="linha"><button class="bt" id="iaRO">${D.cfg.iaRespOn === false ? 'LIGAR RESPOSTAS' : 'DESLIGAR RESPOSTAS'}</button><button class="bt" id="iaAR">VOLTAR TUDO PRA APROVAÇÃO</button></div>`;
 }
 function iaLog(it, como){ D.cfg.iaLog = [...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-39), {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), leu:iaRot(it.r), como, em:hoje()}]; }
 function iaAplica(it, r){   // faz o que a IA entendeu; devolve a função que desfaz
@@ -2994,7 +3179,7 @@ function iaBilhetes(){
     h += `<div class="bilhete"><b>IA</b> · <b>${it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem)}</b> disse <i>"${esc(it.frase.slice(0, 90))}"</i><br>Entendi: <b>${esc(iaRot(r))}</b> (${Math.round(r.confianca * 100)}%)${r.motivo ? ' · ' + esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}<br>
       <a href="#" data-iaok="${esc(it.id)}">${dv ? 'OK, VI' : 'CONFIRMAR'}</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a>${dv ? '' : ` · <a href="#" data-ian="${esc(it.id)}">NÃO</a>`}</div>`; });
   Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h += `<div class="bilhete">Número errado de <b>${esc(a.quem)}</b> anotado. <b>Apagar a conversa</b> no WhatsApp? (não volta) <a href="#" data-iapg="${esc(k)}">APAGAR</a> · <a href="#" data-iapn="${esc(k)}">DEIXAR</a></div>`);
-  return h;
+  return h + iaRespBilhetes();
 }
 const IA_RASC = {};   // o que ele já digitou na pergunta (o sino se redesenha sozinho)
 function iaResponde(id, txt){
@@ -3003,6 +3188,7 @@ function iaResponde(id, txt){
   const f = {...D.cfg.iaFila}; delete f[id]; D.cfg.iaFila = f; delete IA_RASC[id]; iaLog(it, 'respondeu'); salvar(); tudo(); toast('anotado, a IA aprendeu');   // só vira lição: dinheiro ele mexe no app
 }
 function iaLigaSino(){
+  iaRespLiga();
   $$('#avisos [data-iatx]').forEach(i => i.oninput = () => IA_RASC[i.dataset.iatx] = i.value);
   $$('#avisos [data-iar]').forEach(a => a.onclick = e => { e.preventDefault(); iaResponde(a.dataset.iar, a.dataset.iat); });
   $$('#avisos [data-iare]').forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); iaResponde(a.dataset.iare, (($('#avisos [data-iatx="' + a.dataset.iare + '"]') || {}).value || '')); });
@@ -3052,10 +3238,13 @@ function iaTelaCusto(){
     <div class="lelista">${dias7.map(k => { const a = iaDia(k); return `<div class="lel"><label style="flex:1">${dataBR(iaIso(k))}${k === dias7[0] ? ' (hoje)' : ''}</label><b>${iaTxt(a)}</b> <small>${a.n} leitura${a.n === 1 ? '' : 's'}${a.sk ? ' · ' + a.sk + ' pulada' + (a.sk === 1 ? '' : 's') : ''}</small></div>`; }).join('')}</div>
     ${iaEconomiaHtml(ms)}
     <p class="peq">Mês: <b>${iaTxt(ms)}</b> em ${ms.n} leituras · dólar usado: R$ ${v2(iaDolar())} · preço por token é estimativa (confira em console.anthropic.com).</p>
+    ${iaRespResumo()}
     <div class="linha"><button class="bt" id="iaDol">MUDAR O DÓLAR</button><button class="bt" id="iaTt">MUDAR O TETO</button><button class="bt" id="iaOn">${D.cfg.iaOn === false ? 'LIGAR A IA' : 'DESLIGAR A IA'}</button></div><div class="linha"><button class="bt cheio" id="iaOk">FECHAR</button></div>`;
   $('#iaOk').onclick = () => dlg.close();
   $('#iaDol').onclick = () => { const v = num(prompt('Cotação do dólar (R$):', v2(iaDolar())) || ''); if(v > 0){ D.cfg.iaDolar = v; salvar(); pintaMes(); iaTelaCusto(); } };
   $('#iaTt').onclick = () => { const v = num(prompt('Teto de gasto da IA por dia (R$):', v2(iaTetoVal())) || ''); if(v > 0){ D.cfg.iaTeto = v; salvar(); iaTelaCusto(); } };
+  $('#iaRO').onclick = () => { D.cfg.iaRespOn = D.cfg.iaRespOn === false; salvar(); iaTelaCusto(); };
+  $('#iaAR').onclick = () => { D.cfg.iaApr = {}; salvar(); iaTelaCusto(); toast('todas as respostas voltam a pedir aprovação'); };
   $('#iaOn').onclick = () => { D.cfg.iaOn = D.cfg.iaOn === false; salvar(); pintaMes(); iaTelaCusto(); };
   if(!dlg.open) dlg.showModal();
 }
@@ -4023,7 +4212,7 @@ function pendentes(s = lerSinc()){
   return p;
 }
 // nuvem + campos que mudaram aqui; listas de datas (cobrados, etapas, áudios) juntam cliente a cliente
-const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaTeto', 'iaLido', 'iaFila', 'numErrado', 'iaApagar'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
+const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaTeto', 'iaLido', 'iaFila', 'numErrado', 'iaApagar', 'transc', 'iaResp', 'iaApr', 'iaRespLog', 'iaRespHist'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
 function juntaCfg(nuvem, aqui, campos){
   const r = Object.assign({}, nuvem);
   (campos || []).forEach(k => { r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; });
