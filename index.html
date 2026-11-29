@@ -1511,7 +1511,8 @@ const letras = s => /[a-zà-ÿ]/i.test(s || '');
 const nomeMsg = c => { const n = (c.nome || '').trim(); return letras(n) ? n.split(' ')[0] : ''; };
 function preencher(txt, c, extra){
   const n = nomeMsg(c); txt = n ? txt.replace(/\{nome\}/g, n) : txt.replace(/[ \t]*,?[ \t]*\{nome\}/g, '');
-  return txt.replace(/\{valor\}/g, extra.valor||'').replace(/\{qtd\}/g, extra.qtd||'')
+  txt = txt.replace(/(?:pão de mel\s*)?\{qtd\}\s*[-–]\s*\{valor\}/gi, '{linha}');   // 29/11: quantidade e preço = "5x pães de mel = R$62,50"
+  return txt.replace(/\{linha\}/g, extra.linha||'').replace(/\{valor\}/g, extra.valor||'').replace(/\{qtd\}/g, extra.qtd||'')
     .replace(/\{pix\}/g, D.cfg.chavePix + (D.cfg.recebedor?` (${D.cfg.recebedor})`:'')).replace(/\{produto\}/g, D.cfg.produtoNovo||'');
 }
 // PC: abre o app do WhatsApp instalado (whatsapp://) ou, se escolhido no ⚙, o WhatsApp Web (sempre na MESMA aba). Celular: wa.me.
@@ -1541,18 +1542,32 @@ async function pixDaDivida(cid, valor){   // devolve o "copia e cola" ('' = desl
     return d.copia_cola;
   }catch(e){ toast('Pix automático não saiu (' + e.message + '): vai a chave fixa'); return ''; }
 }
-async function filaTexto(tel, cid, texto){   // 1 mensagem de texto na fila do PC (sem mexer na tela)
-  const {data, error} = TESTE ? {data:{ok:true, id:'fila_t' + Date.now() + Math.random().toString(36).slice(2, 5), data:new Date().toISOString()}, error:null} : await sb.functions.invoke('zap-extensao', {body:{fila:{tel, cli:cid, texto}}});
+async function filaTexto(tel, cid, texto, tipo){   // 1 mensagem de texto na fila do PC (sem mexer na tela)
+  const {data, error} = TESTE ? {data:{ok:true, id:'fila_t' + Date.now() + Math.random().toString(36).slice(2, 5), data:new Date().toISOString()}, error:null} : await sb.functions.invoke('zap-extensao', {body:{fila:{tel, cli:cid, texto, tipo:tipo === 'pix' ? 'pix' : 'text'}}});
   if(error || !data || !data.ok) throw new Error(error ? error.message : 'sem resposta');
-  MSG.m[data.id] = {id:data.id, tel:String(tel).replace(/\D/g,''), nome:'', cli:cid, lado:'enviada', tipo:'text', texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
+  MSG.m[data.id] = {id:data.id, tel:String(tel).replace(/\D/g,''), nome:'', cli:cid, lado:'enviada', tipo:tipo === 'pix' ? 'pix' : 'text', texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
   guardaMsg(); if(!TESTE && EXT) despachaZap();
+}
+// LINHA DA DÍVIDA (pedido dele 29/11): "5x pães de mel = R$62,50" no fim da mensagem de cobrança (1 linha por produto, só o que está em aberto)
+const pluralProd = n => { const p = String(n || 'pão de mel').trim().toLowerCase().split(' '), w = p[0]; p[0] = w === 'pão' ? 'pães' : /ão$/.test(w) ? w.slice(0, -2) + 'ões' : /s$/.test(w) ? w : w + 's'; return p.join(' '); };
+function linhaDivida(d){
+  const ab = (fiados()[d.cid] || []).filter(f => f.falta > 0.004), g = {};
+  ab.forEach(f => { const pk = (D.cfg.prodVenda || {})[f.v.id] || 'pao', o = g[pk] ||= {n:(prodPor(pk) || {}).n || 'pão de mel', q:0, v:0}; o.q += f.v.preco > 0 ? Math.round(f.falta / f.v.preco) : f.v.qtd; o.v += f.falta; });
+  return Object.values(g).map(o => o.q + 'x ' + pluralProd(o.n) + ' = R$' + v2(o.v)).join('\n');
+}
+// PIX DEPOIS DA COBRANÇA (pedido dele 29/11, igual ao fiado): mensagem 1 e logo depois SÓ o Pix pra copiar e colar:
+// Pix automático ligado = o código "copia e cola" com o valor; senão o cartão "copiar chave Pix" do WhatsApp; sem nome do recebedor = a chave sozinha. Nunca a chave dentro do texto da cobrança.
+async function enviaPixDepois(tel, cid, cod){
+  if(cod) return filaTexto(tel, cid, cod);
+  if(pixPronto()) return filaTexto(tel, cid, 'Chave Pix', 'pix');
+  if(D.cfg.chavePix) return filaTexto(tel, cid, D.cfg.chavePix);
 }
 // Venda FIADO: abre o WhatsApp do cliente com "anotei R$ X, paga quando puder" + Pix. Sem telefone: não abre nada.
 function textoFiado(c, qtd, valor, semFixo){
   if(!c) return '';
   let modelo = D.cfg.msgFiado || PADRAO.cfg.msgFiado;
   if(!D.cfg.chavePix || semFixo) modelo = msgSemPix(modelo);   // sem chave: tira o trecho do Pix
-  return preencher(modelo, c, {valor:v2(valor), qtd}).trim();
+  return preencher(modelo, c, {valor:v2(valor), qtd, linha:qtd + 'x ' + pluralProd((produtos()[0] || {}).n) + ' = R$' + v2(valor)}).trim();
 }
 function avisaFiado(c, qtd, valor){
   if(!c || !c.tel || ehLoja(c.tel)) return;
@@ -1673,8 +1688,8 @@ function barraCobra(c){   // barra em cima do campo de mensagem: em que cobranç
     if(el._arm !== k){ el._arm = k; clearTimeout(el._t); el._t = setTimeout(()=>{ el._arm = 0; barraCobra(c); }, 4000); return barraCobra(c); }   // 2 toques: nada sai sem querer
     el._arm = 0; clearTimeout(el._t);
     if(k === 9) return enviaPixCobranca(c, d);
-    if(k === 1) (async () => { const cod = await pixDaDivida(d.cid, d.total), md = cod ? msgSemPix(D.cfg.msgCobrar) : D.cfg.msgCobrar;
-      await responderZap(c, preencher(md, d.cli, {valor:v2(d.total), qtd:d.qtd}), ()=>marcaEtapa(d.cid, 1)); if(cod){ await responderZap(c, PIX_AVISO); await responderZap(c, cod); } })();
+    if(k === 1) (async () => { const cod = await pixDaDivida(d.cid, d.total), md = msgSemPix(D.cfg.msgCobrar);
+      await responderZap(c, preencher(md, d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)}), ()=>marcaEtapa(d.cid, 1)); if(cod) await responderZap(c, cod); else if(pixPronto()) await responderZap(c, 'Chave Pix', null, 'pix'); else if(D.cfg.chavePix) await responderZap(c, D.cfg.chavePix); })();
     else enviarAudioZap(c, k, ()=>marcaEtapa(d.cid, k));
   };
 }
@@ -1758,7 +1773,7 @@ async function vaiTodos(){
   it.st = 'indo'; pintaTodos(); const autoCT = !!CT.auto;
   const tel = String(d.cli.tel).replace(/\D/g,'');
   const cod = k === 1 ? await pixDaDivida(d.cid, d.total) : '';
-  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(cod ? msgSemPix(D.cfg.msgCobrar) : D.cfg.msgCobrar, d.cli, {valor:v2(d.total), qtd:d.qtd})) : '[áudio]';
+  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(msgSemPix(D.cfg.msgCobrar), d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)})) : '[áudio]';
   const midia = k === 1 ? null : {path:au.path, mime:'audio/ogg', seg:au.seg || 0};
   try{
     const fila = k === 1 ? {tel, cli:d.cid, texto} : {tel, cli:d.cid, texto, tipo:'audio', midia};
@@ -1766,7 +1781,7 @@ async function vaiTodos(){
     if(error || !data || !data.ok){ let msg = error ? error.message : 'sem resposta'; try{ const j = await error.context.json(); msg = j.erro || msg; }catch(e){} throw new Error(msg); }
     MSG.m[data.id] = {id:data.id, tel, nome:'', cli:d.cid, lado:'enviada', tipo:k === 1 ? 'text' : 'audio', midia, texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
     it.fila = data.id; guardaMsg();
-    if(cod){ try{ await filaTexto(tel, d.cid, cod); }catch(e){ console.warn('pix copia e cola:', e.message); } }
+    if(k === 1){ try{ await enviaPixDepois(tel, d.cid, cod); }catch(e){ console.warn('pix copia e cola:', e.message); } }
     if(TESTE){ const n = CT.i; setTimeout(() => { const m = MSG.m[data.id]; if(m) m.entrega = n === 2 ? 'failed:trava: essa pessoa nunca te mandou mensagem' : 'feita'; if(m && QS('falha') === '1') m.entrega = 'failed:teste'; pintaTodos(); }, 1500); }   // teste: o 3º "não vai", pra ver como aparece
     else despachaZap();
     marcaEtapa(d.cid, k);
@@ -1948,8 +1963,8 @@ const V_PED = ['Esse foi o seu pedido {n} de {meta}, {nome}! Faltam {faltam} pra
   'Olha só, {nome}: {n} de {meta} pedidos! Mais {faltam} e você ganha {premio} 🎉', 'Você já fez {n} de {meta} pedidos, {nome}. Faltam {faltam} pra ganhar {premio} 🎁'];
 const V_GAN = ['Parabéns, {nome}! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.', 'Oi {nome}! Fechou {meta} pedidos 🎉 O brinde é seu: {premio}. Me chama pra combinar a entrega!'];
 function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o código Pix copia e cola: então não escreve a chave)
-  const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd} : {};
-  const comPix = banco => { const t = pick(banco); if(t.includes('{pix}')) return cod ? msgSemPix(t) : t; return cod ? t : t + pick(V_PIX); };
+  const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)} : {};
+  const comPix = banco => { const t = pick(banco); return t.includes('{pix}') ? msgSemPix(t) : t; };   // o Pix vai em mensagem separada (enviaPixDepois), nunca dentro do texto
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
     return pick(ganhou ? [...V_GAN, f.msgGanhou] : [...V_PED, f.msgPed]).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
@@ -1957,7 +1972,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   else if(tipo === 'agd') t = comPix(V_AGD);
   else if(tipo === 'ped') t = ped();
   else t = pick(f.msgAg !== FID0.msgAg ? [...V_AGR, f.msgAg] : V_AGR) + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
-  return preencher(t, c, ex).trim();
+  return preencher(t, c, ex).trim() + (tipo === 'agd' && d && !/\dx .* = R\$/.test(t) ? '\n' + linhaDivida(d) : '');
 }
 function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
   const q = [], vistos = new Set(), f = fid(), ag = D.cfg.agrad || {};
@@ -2009,7 +2024,7 @@ async function autoTick(){
     const cod = it.tipo === 'agd' ? await pixDaDivida(it.cid, d.total) : '', tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto(it.tipo, c, d, cod);
     await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
     const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
-    if(cod){ await filaTexto(tel, c.id, cod); }
+    await enviaPixDepois(tel, c.id, cod);
     if(TESTE && id) setTimeout(() => { if(MSG.m[id]) MSG.m[id].entrega = QS('falha') === '1' ? 'failed:teste' : 'feita'; }, 900);
     if(it.tipo === 'agr' || it.tipo === 'ped') (D.cfg.agrad ||= {})[it.cid + '|' + q.dia] = hoje();
     autoReg({cid:it.cid, nome:c.nome, tipo:it.tipo, txt:txt.slice(0, 160), id, ok:!!id});
@@ -2505,7 +2520,7 @@ function recuperaArquivos(){
   const tent = D.cfg.recTent ||= {}, falt = [], dv = devedores();
   dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && (!tent[x.id] || Date.now() - Date.parse(tent[x.id]) > 6 * 36e5) && d.cli.tel) falt.push({d, x}); }));
   if(!falt.length) return;
-  if(EXTV < 12){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
+  if(EXTV < 13){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
   REC.rodando = true; REC.pedido = 'rec' + Date.now(); setTimeout(() => { REC.rodando = false; }, 6 * 60000);
   falt.forEach(f => { tent[f.x.id] = hoje(); }); salvar();
   const desde = Math.floor(Math.min(...falt.map(f => Date.parse(f.x.data))) / 1000) - 3600;
