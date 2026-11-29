@@ -582,6 +582,7 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .ehero .esub{font-family:var(--mono);font-size:11px;opacity:.85}
 .espab button[data-fx]:not([data-fx=todos])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
 .espab button[data-fx=semana]::before{background:var(--verde)}.espab button[data-fx=mes]::before{background:var(--mel)}.espab button[data-fx=antigo]::before{background:var(--verm)}
+#espeto .eit .el{touch-action:pan-y;transition:transform .15s,background .15s}
 .ptrg{position:fixed;left:50%;top:78px;transform:translate(-50%,-40px);opacity:0;background:var(--tinta);color:var(--papel);font:600 11px Archivo,sans-serif;padding:7px 14px;border-radius:99px;z-index:40;pointer-events:none;transition:opacity .15s}
 .cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:10px;padding:9px 6px;font-weight:500}
 .bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
@@ -1050,6 +1051,14 @@ function pintaAgend(){   // aba AGENDADO (pedido dele 26/11): quem prometeu paga
     toast('agendamento cancelado: volta pro COBRAR TODOS', () => { D.cfg.promessas = {...D.cfg.promessas, [cid]:ant}; salvar(); tudo(); }); });
 }
 const ABERTAS_ESP = new Set();   // linhas abertas continuam abertas quando o app se atualiza sozinho (10 s)
+// STATUS DA COBRANÇA (ideia 2, 29/11): última mensagem nossa ao cliente: na fila / enviada / entregue / lida / respondeu / não saiu
+function statusCob(d){
+  if(!(D.cfg.cobrados || {})[d.cid]) return '';
+  const ms = Object.values(MSG.m).filter(m => cliDaMsg(m) === d.cid).sort((a, b) => a.data < b.data ? -1 : 1), env = ms.filter(m => m.lado === 'enviada' && ['text', 'pix', 'audio'].includes(m.tipo)).pop(); if(!env) return '';
+  const resp = ms.filter(m => m.lado === 'recebida' && m.data > env.data && !ehArquivoMsg(m)).pop(), h = Math.max(0, (Date.now() - Date.parse(env.data)) / 36e5), q = h < 24 ? Math.round(h) + 'h' : Math.round(h / 24) + 'd', e = String(env.entrega || '');
+  const st = resp ? 'respondeu' : (e === 'read' || e === 'lida') ? 'lida ✓✓' : e === 'delivered' ? 'entregue ✓✓' : e.startsWith('failed') ? 'não saiu' : e === 'fila' ? 'na fila' : 'enviada ✓';
+  return '<span class="sgn' + (e.startsWith('failed') ? ' av' : resp ? ' ok' : '') + '">cobrança ' + st + ' · ' + q + '</span>';
+}
 function pintaEspeto(){
   const todos = devedores(), total = todos.reduce((s,d)=>s+d.total,0), dn = D.cfg.diasNovo||7, dr = D.cfg.diasRisco||30;
   const cont = {todos:todos.length, semana:0, mes:0, antigo:0}; todos.forEach(d=>cont[periodoD(d)]++);
@@ -1063,12 +1072,12 @@ function pintaEspeto(){
       && (!filtro || d.cli.nome.toLowerCase().includes(filtro) || (dig.length>=3 && String(d.cli.tel||'').includes(dig))))
     .sort((a,b)=> velhos ? (a.maisAntiga<b.maisAntiga?-1:1) : (a.maisAntiga<b.maisAntiga?1:-1))
     .sort((a,b)=> ({semana:0, mes:1, antigo:2})[periodoD(a)] - ({semana:0, mes:1, antigo:2})[periodoD(b)]);   // semana primeiro, depois o mês, depois os mais antigos
-  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'}${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
+  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'} · deslize a linha: ← cobrar · → recebi${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
    + (() => { const ft = filaTodos(); return CT ? `<button class="bt cheio cttopo" id="cobTodos">${esc(resumoTodos().txt)} ›</button>` : ft.length ? `<button class="bt cheio cttopo" id="cobTodos">COBRAR TODOS · ${ft.length} · ${R(ft.reduce((s,d)=>s+d.total,0))}</button>` : ''; })()
    + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb"><div class="elin ecol"><span>NOME</span><span>TELEFONE</span><span>DIAS</span><span>VALOR</span></div>` : '';
       const n=dias(d.maisAntiga), et=etapaDe(d.cid, d), lig = et && et.n>=3, pm = prometeu(d.cid, d), pa = (D.cfg.pixAbertos || {})[d.cid];
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
-      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
+      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${statusCob(d)}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
       <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button><button data-edita="${d.cid}">EDITAR</button><button data-apaga="${d.cid}">APAGAR</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div></div></div>`
    : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Espeto vazio.<br>Ninguém devendo.'}</div>`)
    + pintaPend();
@@ -1086,6 +1095,15 @@ function pintaEspeto(){
   $$('#espeto [data-conv]').forEach(b=>b.onclick=()=>{ const cid = b.dataset.conv; if(ponteZap() && sb && usuario) COBRA = {cid, fila:false}; abreCobranca(cid); });
 }
 $('#espbusca').oninput = pintaEspeto;
+// DESLIZAR A LINHA (ideia 1, 29/11): ← cobrar · → recebi (abre a mesma tela do botão; nada é enviado sem você confirmar)
+(() => { const el = $('#espeto'); if(!el) return; let x0 = 0, y0 = 0, row = null, dx = 0, trav = false;
+  const solta = r => { r.style.transform = ''; r.style.background = ''; };
+  el.addEventListener('touchstart', e => { const r = e.target.closest('.eit .el'); row = r && !e.target.closest('button,a') ? r : null; if(!row) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; trav = false; }, {passive:true});
+  el.addEventListener('touchmove', e => { if(!row) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if(!trav && Math.abs(my) > Math.abs(mx) + 6){ solta(row); row = null; return; } if(Math.abs(mx) > 12) trav = true; if(!trav) return;
+    dx = mx; row.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)'; row.style.background = dx < 0 ? '#efcdc7' : '#cfe3d2'; }, {passive:true});
+  el.addEventListener('touchend', () => { if(!row) return; const r = row, it = r.closest('.eit'), cid = it && it.dataset.nota; row = null; solta(r); if(trav && Math.abs(dx) > 90 && cid){ if(dx < 0) cobrar(cid); else receber(cid); } dx = 0; });
+  el.addEventListener('touchcancel', () => { if(row){ solta(row); row = null; } });
+})();
 // toque no nome/número (lista "pendente sem valor" e CONFERIR) = abre a conversa da pessoa, pra ver o caso dela
 const lkCli = (cid, txt) => `<a href="#" class="vc" data-vcc="${esc(cid)}">${txt}</a>`;   // PADRÃO (pedido dele 26/11): todo nome/número de lista é link pra conversa da pessoa
 const lkTel = (tel, txt) => `<a href="#" class="vc" data-vct="${esc(tel)}">${txt}</a>`;
@@ -1272,6 +1290,13 @@ function lucroDias(m){
 const temaEscuro = () => { try{ return localStorage.getItem('paodemel_tema') === 'escuro'; }catch(e){ return false; } };
 function aplicaTema(){ document.documentElement.classList.remove('escuro'); }   // o tema escuro vale só pro cartão da aba MÊS (pedido dele 28/11)
 aplicaTema();
+// SEQUÊNCIA NA META (ideia 5, 29/11): dias de trabalho seguidos (sem contar domingo) com lucro >= meta; hoje só conta se já bateu
+function seqMeta(){
+  const meta = metaDia(), hj = new Date(), L2 = {...lucroDias(mesLocal(new Date(hj.getFullYear(), hj.getMonth() - 1, 15))), ...lucroDias(mesLocal(hj))}; let n = 0;
+  for(let i = 0; i < 70; i++){ const d = new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - i); if(d.getDay() === 0) continue; const l = L2[diaChave(d)];
+    if(l !== undefined && l >= meta){ n++; continue; } if(i === 0) continue; break; }
+  return n;
+}
 const MV = {off:0, sel:null};
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function pintaMes(){
@@ -1293,7 +1318,7 @@ function pintaMes(){
   const h = resumoHoje();
   $('#mes').innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}">
     <div class="mc-nav"><button id="mcP" aria-label="mês anterior">‹</button><b>${MESES[mo]} ${y}</b><button id="mcN" aria-label="próximo mês" ${atual ? 'disabled style="opacity:.25"' : ''}>›</button></div>
-    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div></div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
+    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div>${seqMeta() >= 1 ? `<div class="mc-lb">🔥 ${seqMeta()} ${seqMeta() === 1 ? 'dia' : 'dias'} seguidos na meta</div>` : ''}</div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
     <div class="mc-g">${['seg','ter','qua','qui','sex','sáb','dom'].map(d => `<span>${d}</span>`).join('')}${cel}</div>
     ${det}
     <div class="mc-lg"><span><s style="background:${CORM.v[2]}"></s>meta batida</span><span><s style="background:${CORM.a[2]}"></s>80% ou mais</span><span><s style="background:${CORM.n[2]}"></s>60 a 80%</span><span><s style="background:${CORM.r[2]}"></s>abaixo de 60%</span></div>
@@ -1586,7 +1611,7 @@ function avisaFiado(c, qtd, valor){
 // 1 mensagem só (agradece + contador) em vez de 2: o WhatsApp do PC tem limite por hora e 2 por venda enche o cliente.
 const FID0 = {on:true, contador:false, meta:10, premio:'1 pão de mel de brinde',
   msgAg:'*SHALOM, SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nagradecemos a sua confiança, {nome}! 🙏\nQueremos seu feedback mais tarde!',
-  msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁',
+  msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁\n{carimbos}',
   msgGanhou:'Parabéns! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.'};
 function fid(){ return {...FID0, ...(D.cfg.fidel || {})}; }
 function pedidosDe(cid){   // 1 pedido = 1 cupom (vendas do mesmo cliente na mesma hora); fiado só conta depois de pago
@@ -1902,7 +1927,7 @@ function resumoDia(k){
 }
 function textoResumo(r){
   const dif = r.mLucro != null && r.mLucro > 0 ? ' (' + (r.lucro >= r.mLucro ? '+' : '') + Math.round((r.lucro / r.mLucro - 1) * 100) + '% vs média)' : '';
-  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
+  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${(() => { const p = r.porHora.reduce((b, v, i) => v > b[1] ? [i, v] : b, [0, 0]); return p[1] > 0 ? ' · pico às ' + p[0] + 'h' : ''; })()}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
 }
 async function notificaFecha(r, extra){
   const corpo = textoResumo(r) + (extra ? ' · ' + extra : '');
@@ -1972,7 +1997,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d), data:dataBR(hoje())} : {};
   const comPix = banco => { const t = pick(banco); return t.includes('{pix}') ? msgSemPix(t) : t; };   // o Pix vai em mensagem separada (enviaPixDepois), nunca dentro do texto
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
-    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
+    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{carimbos\}/g, '🍯'.repeat(nc) + '▫️'.repeat(Math.max(0, meta - nc))).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
   if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
   else if(tipo === 'agd'){ t = AGD_TXT; ex.linha = linhaMel(ex.linha); }
