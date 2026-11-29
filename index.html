@@ -2403,7 +2403,7 @@ function okConfirma(cid){
   if(D.pagamentos.some(p => p.cli === cid && String(p.id).startsWith('ok-' + cid + '-') && Date.now() - Date.parse(p.data) < 15 * 60000)){ okFim(cid, 'pago'); salvar(); return tudo(); }   // acabou de dar baixa: não repete
   const pid = 'ok-' + cid + '-' + Date.parse(o.p.desde); if(D.pagamentos.some(p => p.id === pid)){ okFim(cid, 'pago'); salvar(); return tudo(); }   // trava: o mesmo "ok" não paga 2 vezes (id fixo, vale na nuvem também)
   const vp = o.p.dito > 0.004 ? Math.min(o.p.dito, o.v) : o.v;   // leu o valor no comprovante: baixa o que ele pagou (pagou menos = continua devendo o resto)
-  const pg = {id:pid, data:hoje(), cli:cid, valor:vp, forma:'pix'};
+  const pg = {id:pid, data:(o.p.desde && Date.parse(o.p.desde) <= Date.now()) ? new Date(o.p.desde).toISOString() : hoje(), cli:cid, valor:vp, forma:'pix'};   // baixa no DIA QUE PAGOU (quando o comprovante/ok chegou), não hoje (pedido dele 29/11)
   D.pagamentos.push(pg); okFim(cid, 'pago'); agradece(cid, vp, pid); salvar(); tudo();
   toast('recebido ' + R(vp) + ' no Pix (' + cliPor(cid).nome + ')' + (vp < o.v - 0.004 ? ' · ainda deve ' + R(o.v - vp) : ''), () => {
     D.pagamentos = D.pagamentos.filter(p => p.id !== pg.id); okFim(cid, null); salvar(); tudo(); });
