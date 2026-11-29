@@ -1665,7 +1665,7 @@ async function vaiTodos(){
     if(error || !data || !data.ok){ let msg = error ? error.message : 'sem resposta'; try{ const j = await error.context.json(); msg = j.erro || msg; }catch(e){} throw new Error(msg); }
     MSG.m[data.id] = {id:data.id, tel, nome:'', cli:d.cid, lado:'enviada', tipo:k === 1 ? 'text' : 'audio', midia, texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
     it.fila = data.id; guardaMsg();
-    if(cod){ try{ await filaTexto(tel, d.cid, PIX_AVISO); await filaTexto(tel, d.cid, cod); }catch(e){ console.warn('pix copia e cola:', e.message); } }
+    if(cod){ try{ await filaTexto(tel, d.cid, cod); }catch(e){ console.warn('pix copia e cola:', e.message); } }
     if(TESTE){ const n = CT.i; setTimeout(() => { const m = MSG.m[data.id]; if(m) m.entrega = n === 2 ? 'failed:trava: essa pessoa nunca te mandou mensagem' : 'feita'; if(m && QS('falha') === '1') m.entrega = 'failed:teste'; pintaTodos(); }, 1500); }   // teste: o 3º "não vai", pra ver como aparece
     else despachaZap();
     marcaEtapa(d.cid, k);
@@ -1908,7 +1908,7 @@ async function autoTick(){
     const cod = it.tipo === 'agd' ? await pixDaDivida(it.cid, d.total) : '', tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto(it.tipo, c, d, cod);
     await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
     const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
-    if(cod){ await filaTexto(tel, c.id, PIX_AVISO); await filaTexto(tel, c.id, cod); }
+    if(cod){ await filaTexto(tel, c.id, cod); }
     if(TESTE && id) setTimeout(() => { if(MSG.m[id]) MSG.m[id].entrega = QS('falha') === '1' ? 'failed:teste' : 'feita'; }, 900);
     if(it.tipo === 'agr' || it.tipo === 'ped') (D.cfg.agrad ||= {})[it.cid + '|' + q.dia] = hoje();
     autoReg({cid:it.cid, nome:c.nome, tipo:it.tipo, txt:txt.slice(0, 160), id, ok:!!id});
