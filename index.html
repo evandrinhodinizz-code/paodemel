@@ -1604,8 +1604,11 @@ function cobrarTodos(){
 }
 async function vaiTodos(){
   if(!CT) return;
-  if(CT.auto && !fecJanela()){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('22h: parei a cobrança automática (' + n + ' ficam pra amanhã)'); }
+  if(CT.auto && (!autoOn() || !autoJanelaOk())){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('parei a cobrança automática (' + n + ' ficam pra amanhã)'); }
+  if(CT.auto && autoLimite()){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('limite de ' + autoCfg().lim + ' mensagens/dia: parei (' + n + ' ficam pra amanhã)'); }
+  if(CT.auto && autoFalhas()){ return autoParaTudo('Cobrança automática PAROU e desligou: 3 envios seguidos não saíram (veja se o WhatsApp Web está aberto e logado)', true); }
   const it = CT.itens[CT.i]; if(!it) return fimTodos();
+  if(CT.auto && autoJa(it.cid)){ it.st = 'pulado'; return proxTodos(0); }   // 1 mensagem por cliente por noite
   const d = devedores().find(x => x.cid === it.cid);
   if(!d || !d.cli.tel || ehLoja(d.cli.tel)){ it.st = 'pulado'; return proxTodos(0); }   // pagou no meio do caminho / sem número
   const cb = D.cfg.cobrados[d.cid]; if(cb && Date.now() - new Date(cb) < 6 * 36e5){ it.st = 'pulado'; return proxTodos(0); }   // cobrado há pouco (outra aba, celular, F5): não manda 2x
@@ -1614,10 +1617,10 @@ async function vaiTodos(){
   if(k > 3){ it.st = 'ligar'; return proxTodos(0); }
   const au = (D.cfg.audios || {})[k];
   if(k > 1 && !(au && au.path)){ it.st = 'semaudio'; return proxTodos(0); }
-  it.st = 'indo'; pintaTodos();
+  it.st = 'indo'; pintaTodos(); const autoCT = !!CT.auto;
   const tel = String(d.cli.tel).replace(/\D/g,'');
   const cod = k === 1 ? await pixDaDivida(d.cid, d.total) : '';
-  const texto = k === 1 ? preencher(cod ? msgSemPix(D.cfg.msgCobrar) : D.cfg.msgCobrar, d.cli, {valor:v2(d.total), qtd:d.qtd}) : '[áudio]';
+  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(cod ? msgSemPix(D.cfg.msgCobrar) : D.cfg.msgCobrar, d.cli, {valor:v2(d.total), qtd:d.qtd})) : '[áudio]';
   const midia = k === 1 ? null : {path:au.path, mime:'audio/ogg', seg:au.seg || 0};
   try{
     const fila = k === 1 ? {tel, cli:d.cid, texto} : {tel, cli:d.cid, texto, tipo:'audio', midia};
@@ -1626,11 +1629,12 @@ async function vaiTodos(){
     MSG.m[data.id] = {id:data.id, tel, nome:'', cli:d.cid, lado:'enviada', tipo:k === 1 ? 'text' : 'audio', midia, texto, data:data.data, sugestao:null, status:'lida', entrega:'fila', atualizado:''};
     it.fila = data.id; guardaMsg();
     if(cod){ try{ await filaTexto(tel, d.cid, PIX_AVISO); await filaTexto(tel, d.cid, cod); }catch(e){ console.warn('pix copia e cola:', e.message); } }
-    if(TESTE){ const n = CT.i; setTimeout(() => { const m = MSG.m[data.id]; if(m) m.entrega = n === 2 ? 'failed:trava: essa pessoa nunca te mandou mensagem' : 'feita'; pintaTodos(); }, 1500); }   // teste: o 3º "não vai", pra ver como aparece
+    if(TESTE){ const n = CT.i; setTimeout(() => { const m = MSG.m[data.id]; if(m) m.entrega = n === 2 ? 'failed:trava: essa pessoa nunca te mandou mensagem' : 'feita'; if(m && QS('falha') === '1') m.entrega = 'failed:teste'; pintaTodos(); }, 1500); }   // teste: o 3º "não vai", pra ver como aparece
     else despachaZap();
     marcaEtapa(d.cid, k);
-  }catch(err){ it.st = 'erro:' + err.message; }
-  proxTodos(CT.passo);
+    if(autoCT) autoReg({cid:d.cid, nome:d.cli.nome, tipo:'cob' + k, txt:texto.slice(0, 160), id:data.id});
+  }catch(err){ it.st = 'erro:' + err.message; if(autoCT) autoReg({cid:d.cid, nome:d.cli.nome, tipo:'cob' + k, txt:'erro: ' + err.message, ok:false}); }
+  proxTodos(autoCT ? autoPasso() : CT && CT.passo);
 }
 function proxTodos(ms){
   if(!CT) return; CT.i++;
@@ -1638,7 +1642,7 @@ function proxTodos(ms){
   CT.prox = Date.now() + ms; clearTimeout(CT.timer); CT.timer = setTimeout(vaiTodos, ms); pintaTodos();
 }
 function fimTodos(){ if(!CT) return; CT.fim = true; clearTimeout(CT.timer); pintaTodos(); pintaEspeto(); }
-function pararTodos(){ if(!CT) return; clearTimeout(CT.timer); const n = CT.itens.filter(x => x.st === 'falta').length; CT = null; pintaTodos(); pintaEspeto(); if($('#dlg').open && $('#ctp')) $('#dlg').close(); toast('parei' + (n ? ': ' + n + ' ficaram sem cobrança' : '')); }
+function pararTodos(){ if(!CT) return; clearTimeout(CT.timer); if(CT.auto){ const q = autoQ(); if(q){ q.parado = true; autoQ(q); } } const n = CT.itens.filter(x => x.st === 'falta').length; CT = null; pintaTodos(); pintaEspeto(); if($('#dlg').open && $('#ctp')) $('#dlg').close(); toast('parei' + (n ? ': ' + n + ' ficaram sem cobrança' : '')); }
 function stTodos(it){   // situação de cada um: falta / na fila / enviada ✓ / não foi (motivo)
   if(it.st === 'pulado') return ['pul', 'pulado'];
   if(it.st === 'ligar') return ['pul', 'já fez as 3: LIGAR'];
@@ -1720,7 +1724,7 @@ const SECOES = {dados:'Dados pessoais', cobranca:'Mensagens de cobrança', ofert
 // ===== FECHAMENTO DO DIA (pedido dele 28/11): na hora marcada (ou ao abrir o app no dia seguinte) o app sozinho: calcula o dia, avisa (notificação),
 // agradece quem pagou e ainda não foi agradecido, e cobra a fila de fiado (COBRAR TODOS). Só roda com o app aberto (celular ou PC). =====
 const fecOn = () => !(D.cfg.fecha && D.cfg.fecha.on === false), fecHora = () => D.cfg.fecha && D.cfg.fecha.hora != null ? D.cfg.fecha.hora : 20;
-const fecJanela = () => { const h = new Date().getHours(); return TESTE || (h >= fecHora() && h < 22); };   // só manda mensagem entre a hora do fechamento e 22h (nunca de madrugada)
+const fecJanela = () => { const h = TESTE && new URLSearchParams(location.search).get('hora') != null ? +new URLSearchParams(location.search).get('hora') : new Date().getHours(); return (TESTE && new URLSearchParams(location.search).get('hora') == null) || (h >= fecHora() && h < 22); };   // teste: ?hora=15 simula 15h   // só manda mensagem entre a hora do fechamento e 22h (nunca de madrugada)
 const K_FEC = 'paodemel_fechafila', K_FECC = 'paodemel_fechacobra', FEC = {ult:0, rodando:false};
 const fecFila = nova => { if(nova){ try{ localStorage.setItem(K_FEC, JSON.stringify(nova)); }catch(e){} return nova; } try{ return JSON.parse(localStorage.getItem(K_FEC)) || []; }catch(e){ return []; } };
 function resumoDia(k){
@@ -1754,24 +1758,102 @@ async function notificaFecha(r){
 function fechaDia(k, forca){
   const fz = (D.cfg.fechados ||= {}); if(fz[k] && !forca) return; fz[k] = hoje(); salvar();
   const r = resumoDia(k); notificaFecha(r);
-  const ag = (D.cfg.agrad ||= {}), vistos = new Set(), q = fecFila();
-  r.vs.forEach(v => { if(v.forma === 'fiado' || !v.cli || vistos.has(v.cli)) return; vistos.add(v.cli); if(!ag[v.cli + '|' + k] && !q.some(x => x.cid === v.cli)) q.push({cid:v.cli, k}); });
-  fecFila(q); localStorage.setItem(K_FECC, '1'); fecGota();
+  fecGota();   // as mensagens do fim do dia agora são da COBRANÇA AUTOMÁTICA (desligada até ele ligar)
 }
-async function fecGota(){   // 1 agradecimento a cada 3 min (limite do WhatsApp do PC); acabando, começa a cobrança da fila
-  if(FEC.rodando || !usuario || !sb || !ponteZap() || !fecJanela()) return;
-  const q = fecFila();
-  if(!q.length){ if(localStorage.getItem(K_FECC) === '1' && !CT){ localStorage.removeItem(K_FECC); const fila = filaTodos();
-      if(D.cfg.chavePix && fila.length && (EXT || TESTE)){ CT = {itens:fila.map(d => ({cid:d.cid, nome:d.cli.nome, total:d.total, fila:'', st:'falta', k:proxEtapa(d)})), i:0, prox:0, timer:null, passo:passoTodos(fila.length), auto:true}; vaiTodos(); toast('cobrando ' + fila.length + ' pendente' + (fila.length === 1 ? '' : 's')); } }
+// ===== COBRANÇA AUTOMÁTICA DIÁRIA (pedido dele 28/11): às 20h, todo dia menos domingo, o app manda sozinho (1) cobrança 1ª, depois 2ª e 3ª, (2) agradecimento + contador de pedidos,
+// (3) aviso a quem combinou pagar hoje. DESLIGADA até ele ligar. Travas: 1 mensagem por vez em intervalo aleatório, limite por dia, 1 mensagem por cliente por noite,
+// para sozinha se 3 envios seguidos falharem, só da hora do fechamento até 22h, só com PC + WhatsApp Web (a extensão ainda recusa quem nunca te escreveu e segura 20/h e 80/dia). =====
+const QS = k => new URLSearchParams(location.search).get(k);
+const diaSem = () => TESTE && QS('dow') != null ? +QS('dow') : new Date().getDay();   // teste: ?dow=0 simula domingo
+const AUTO0 = {on:false, min:60, max:150, lim:40};
+const autoCfg = () => ({...AUTO0, ...(D.cfg.auto || {})}), autoOn = () => !!autoCfg().on;
+const AUTO = {rodando:false, ult:0, esp:0, msg:''}, K_AUTOQ = 'paodemel_autofila';
+const autoQ = nova => { if(nova !== undefined){ try{ localStorage.setItem(K_AUTOQ, JSON.stringify(nova)); }catch(e){} return nova; } try{ return JSON.parse(localStorage.getItem(K_AUTOQ)); }catch(e){ return null; } };
+const autoLog = () => (D.cfg.autoLog ||= []);
+const autoHoje = () => autoLog().filter(x => diaChave(x.t) === diaChave(new Date()));
+const autoJa = cid => autoHoje().some(x => x.cid === cid && x.ok !== false);
+function autoReg(o){ const l = autoLog(); l.push({t:hoje(), ok:true, ...o}); if(l.length > 300) l.splice(0, l.length - 300); salvar(); }
+const autoPasso = () => { const c = autoCfg(), a = Math.max(5, +c.min || 60), b = Math.max(a, +c.max || 150); return TESTE ? 1200 + Math.random() * 1200 : (a + Math.random() * (b - a)) * 1000; };
+const autoLimite = () => autoHoje().filter(x => x.ok !== false).length >= (+autoCfg().lim || 40);
+function autoFalhas(){   // 3 envios seguidos que não foram = para sozinho
+  const u = autoHoje().slice(-3); if(u.length < 3) return false;
+  return u.every(x => x.ok === false || ((MSG.m[x.id] || {}).entrega || '').startsWith('failed:'));
+}
+function autoParaTudo(motivo, desliga){
+  if(CT && CT.auto){ clearTimeout(CT.timer); CT = null; pintaTodos(); }
+  const q = autoQ(); if(q){ q.parado = true; autoQ(q); }
+  if(desliga){ D.cfg.auto = {...autoCfg(), on:false}; salvar(); }
+  AUTO.msg = motivo; toast(motivo);
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+// bancos de texto: escolhe 1 ao acaso; {nome} some sozinho se o cliente não tem nome; o texto que ele mesmo editou entra no sorteio
+const V_COB = ['Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que ficou pendente: R$ {valor}.', 'Oi {nome}, tudo certo? Só lembrando dos R$ {valor} do pão de mel que ficaram em aberto.',
+  'Olá {nome}! Tudo bem por aí? Ficou R$ {valor} pendente do pão de mel, consegue acertar?', 'E aí {nome}, beleza? Passando só pra lembrar dos R$ {valor} do pão de mel. Quando puder me avisa!',
+  'Oi {nome}! Lembrete rápido: tem R$ {valor} do pão de mel em aberto. Qualquer coisa me chama!', 'Oi {nome}, tudo bem? Tô organizando as contas e vi R$ {valor} pendente do pão de mel. Consegue ver pra mim?'];
+const V_AGD = ['Oi {nome}! Hoje é o dia que combinamos do pagamento (R$ {valor}), tudo certo?', 'Olá {nome}, tudo bem? Passando pra lembrar que hoje é o dia combinado do acerto do pão de mel: R$ {valor}.',
+  'Oi {nome}! Chegou o dia combinado 😊 Fica R$ {valor} do pão de mel, consegue me passar hoje?', 'Oi {nome}, tudo bem? Hoje é o dia do pagamento que a gente combinou: R$ {valor}. Qualquer coisa me avisa!'];
+const V_PIX = [' Pode pagar no Pix: {pix}. Obrigado!', ' O Pix é {pix}. Obrigado! 🙏', ' Se for pagar, a chave Pix é {pix}. Valeu!', ' Chave Pix: {pix}. Obrigado!'];
+const V_AGR = ['Obrigado pela compra de hoje, {nome}! 🙏 Foi um prazer.', 'Oi {nome}, valeu pela confiança! 🍯 Qualquer coisa é só chamar.', 'Muito obrigado, {nome}! Espero que goste dos pães de mel 😊',
+  'Oi {nome}! Obrigado por comprar com a gente hoje 🙏 Depois me conta o que achou!', 'Agradecemos a sua confiança, {nome}! 🙏 Queremos seu feedback mais tarde!'];
+const V_PED = ['Esse foi o seu pedido {n} de {meta}, {nome}! Faltam {faltam} pra você ganhar {premio} 🎁', 'Contando aqui: {n} de {meta} pedidos, {nome}! Faltam só {faltam} pro seu brinde ({premio}) 😉',
+  'Olha só, {nome}: {n} de {meta} pedidos! Mais {faltam} e você ganha {premio} 🎉', 'Você já fez {n} de {meta} pedidos, {nome}. Faltam {faltam} pra ganhar {premio} 🎁'];
+const V_GAN = ['Parabéns, {nome}! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.', 'Oi {nome}! Fechou {meta} pedidos 🎉 O brinde é seu: {premio}. Me chama pra combinar a entrega!'];
+function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o código Pix copia e cola: então não escreve a chave)
+  const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd} : {};
+  const comPix = banco => { const t = pick(banco); if(t.includes('{pix}')) return cod ? msgSemPix(t) : t; return cod ? t : t + pick(V_PIX); };
+  const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
+    return pick(ganhou ? [...V_GAN, f.msgGanhou] : [...V_PED, f.msgPed]).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
+  let t;
+  if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [...V_COB, D.cfg.msgCobrar] : V_COB);
+  else if(tipo === 'agd') t = comPix(V_AGD);
+  else if(tipo === 'ped') t = ped();
+  else t = pick(f.msgAg !== FID0.msgAg ? [...V_AGR, f.msgAg] : V_AGR) + '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '');   // agr = agradece + contador na MESMA mensagem
+  return preencher(t, c, ex).trim();
+}
+function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
+  const q = [], vistos = new Set(), f = fid(), ag = D.cfg.agrad || {};
+  Object.entries(D.cfg.promessas || {}).forEach(([cid, p]) => { const d = devedores().find(x => x.cid === cid), c = cliPor(cid);
+    if(d && c && c.tel && !ehLoja(c.tel) && diaChave(p.ate) === k && prometeu(cid, d) && !esperaOk(cid)){ q.push({cid, tipo:'agd'}); vistos.add(cid); } });
+  if(f.on) D.vendas.forEach(v => { if(diaChave(v.data) !== k || v.forma === 'fiado' || !v.cli || vistos.has(v.cli)) return; const c = cliPor(v.cli);
+    if(!c || !c.tel || ehLoja(c.tel) || devedores().some(x => x.cid === v.cli)) return; vistos.add(v.cli); q.push({cid:v.cli, tipo:ag[v.cli + '|' + k] ? 'ped' : 'agr'}); });
+  return q;
+}
+const autoCobFila = () => filaTodos().filter(d => !autoJa(d.cid) && proxEtapa(d) <= 3).sort((a, b) => proxEtapa(a) - proxEtapa(b));   // 1ªs primeiro, depois 2ªs e 3ªs
+function autoPrevia(){
+  const k = diaChave(new Date()), cob = autoCobFila(), q = autoMonta(k), n = t => q.filter(x => x.tipo === t).length;
+  const ex = [...cob.slice(0, 1).map(d => ({c:d.cli, tipo:'cob', d})), ...q.filter(x => x.tipo === 'agd').slice(0, 1).map(x => ({c:cliPor(x.cid), tipo:'agd', d:devedores().find(z => z.cid === x.cid)})),
+    ...q.filter(x => x.tipo !== 'agd').slice(0, 1).map(x => ({c:cliPor(x.cid), tipo:x.tipo}))].slice(0, 3);
+  return {cob:cob.length, agd:n('agd'), agr:n('agr'), ped:n('ped'), ex:ex.map(e => ({nome:e.c.nome, tipo:e.tipo, txt:autoTexto(e.tipo, e.c, e.d, false) + (e.tipo === 'cob' && proxEtapa(e.d) > 1 ? ' [aqui vai o seu áudio da ' + proxEtapa(e.d) + 'ª cobrança]' : '')}))};
+}
+const autoJanelaOk = () => diaSem() !== 0 && fecJanela();
+async function autoTick(){
+  if(AUTO.rodando || !autoOn() || !usuario || !sb || !ponteZap() || !(EXT || TESTE) || !autoJanelaOk() || (CT && !CT.auto)) return;
+  const k = diaChave(new Date()); let q = autoQ(); if(!q || q.dia !== k){ q = {dia:k, cob:false, parado:false, lim:0, fila:autoMonta(k)}; autoQ(q); }
+  if(q.parado) return;
+  if(autoLimite()){ if(!q.lim){ q.lim = 1; autoQ(q); if(CT && CT.auto){ clearTimeout(CT.timer); CT = null; pintaTodos(); } toast('cobrança automática: limite de ' + autoCfg().lim + ' mensagens de hoje atingido'); } return; }
+  if(autoFalhas()) return autoParaTudo('Cobrança automática PAROU e desligou: 3 envios seguidos não saíram (veja se o WhatsApp Web está aberto e logado)', true);
+  if(!q.cob){   // 1ª fase: cobranças (1ª, depois 2ª e 3ª) pelo mesmo motor do COBRAR TODOS, com intervalo aleatório
+    q.cob = true; autoQ(q); const fila = D.cfg.chavePix ? autoCobFila() : [];
+    if(fila.length){ CT = {itens:fila.map(d => ({cid:d.cid, nome:d.cli.nome, total:d.total, fila:'', st:'falta', k:proxEtapa(d)})), i:0, prox:0, timer:null, passo:0, auto:true}; vaiTodos(); toast('cobrança automática: ' + fila.length + ' pendente' + (fila.length === 1 ? '' : 's')); }
     return; }
-  if(Date.now() - FEC.ult < (TESTE ? 400 : 180000)) return;
-  if(!TESTE && Object.values(MSG.m).filter(m => m.entrega === 'fila').length >= 3) return;
-  FEC.rodando = true; FEC.ult = Date.now(); const it = q[0]; fecFila(q.slice(1));
-  try{ const c = cliPor(it.cid); if(c && c.tel && !ehLoja(c.tel) && !(D.cfg.agrad || {})[it.cid + '|' + it.k]){
-      await responderZap({k:c.id, cli:c.id, tel:c.tel}, textoAgradece(c, pedidosDe(it.cid)), null, 'text', true); (D.cfg.agrad ||= {})[it.cid + '|' + it.k] = hoje(); salvar(); }
-  }catch(e){ console.warn('fechamento (agradecer):', e.message); }
-  FEC.rodando = false;
+  if(CT && !CT.fim) return;   // ainda cobrando
+  if(CT && CT.fim){ CT = null; pintaTodos(); }
+  if(!q.fila.length || Date.now() - AUTO.ult < AUTO.esp) return;
+  AUTO.rodando = true; const it = q.fila.shift(); autoQ(q);
+  try{ const c = cliPor(it.cid), d = devedores().find(x => x.cid === it.cid);
+    if(!c || !c.tel || ehLoja(c.tel) || autoJa(it.cid) || (it.tipo === 'agd' ? !(d && prometeu(it.cid, d)) : !!d)) { AUTO.rodando = false; return; }   // pulou: não gasta o intervalo
+    AUTO.ult = Date.now(); AUTO.esp = autoPasso();
+    const cod = it.tipo === 'agd' ? await pixDaDivida(it.cid, d.total) : '', tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto(it.tipo, c, d, cod);
+    await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
+    const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
+    if(cod){ await filaTexto(tel, c.id, PIX_AVISO); await filaTexto(tel, c.id, cod); }
+    if(TESTE && id) setTimeout(() => { if(MSG.m[id]) MSG.m[id].entrega = QS('falha') === '1' ? 'failed:teste' : 'feita'; }, 900);
+    if(it.tipo === 'agr' || it.tipo === 'ped') (D.cfg.agrad ||= {})[it.cid + '|' + q.dia] = hoje();
+    autoReg({cid:it.cid, nome:c.nome, tipo:it.tipo, txt:txt.slice(0, 160), id, ok:!!id});
+  }catch(e){ console.warn('auto:', e.message); AUTO.ult = Date.now(); autoReg({cid:it.cid, nome:(cliPor(it.cid) || {}).nome || '?', tipo:it.tipo, txt:'erro: ' + e.message, ok:false}); }
+  AUTO.rodando = false;
 }
+const fecGota = autoTick;
 function checaFecha(){
   if(!fecOn() || !D.vendas.length) return;
   const agora = new Date(), hk = diaChave(agora), ontem = diaChave(new Date(agora.getTime() - 864e5)), fz = D.cfg.fechados || {};
@@ -1815,7 +1897,24 @@ function telaFecha(){
     <label><input type="checkbox" id="avv" ${D.cfg.avisoVenda !== false ? 'checked' : ''}> Avisar cada venda e pagamento no celular (app ntfy, mesmo com o app fechado): "Venda de R$ 25,00 · Pix · João · hoje R$ 150,00"</label>
     <div class="linha" style="margin-top:6px"><div><label>HORA DO FECHAMENTO</label><input id="fh" inputmode="numeric" value="${fecHora()}"></div><div><label>AVISOS NO CELULAR</label><button class="bt" id="fnot" ${perm === 'granted' ? 'disabled' : ''}>${perm === 'granted' ? 'LIGADOS ✓' : perm === 'denied' ? 'BLOQUEADOS (liberar no navegador)' : 'LIGAR AVISOS'}</button></div></div>
     <div class="peq">Começa na hora marcada e <b>só manda mensagem até as 22h</b> (o que sobrar vai pro dia seguinte). Precisa do app aberto. Agradece 1 a cada 3 min e depois cobra a fila (1 por minuto), pelo WhatsApp do PC ligado. Nada sai pra quem já foi cobrado há menos de ${D.cfg.intervalo || 3} dias ou prometeu pagar.</div>
+    <div class="peq" style="margin-top:12px"><b>COBRANÇA AUTOMÁTICA (20h, todo dia menos domingo)</b></div>
+    <div class="peq" id="autoSt">${autoOn() ? `<b style="color:#2a7a3b">LIGADA</b> · hoje ${autoHoje().filter(x => x.ok !== false).length} de ${autoCfg().lim} mensagens${(autoQ() || {}).parado && (autoQ() || {}).dia === diaChave(new Date()) ? ' · <b>PARADA hoje</b>' : ''}` : '<b>DESLIGADA</b>'}</div>
+    <div class="linha"><div><label>ENTRE UMA E OUTRA (SEGUNDOS)</label><div class="linha"><input id="amin" inputmode="numeric" value="${autoCfg().min}"><input id="amax" inputmode="numeric" value="${autoCfg().max}"></div></div><div><label>MÁXIMO POR DIA</label><input id="alim" inputmode="numeric" value="${autoCfg().lim}"></div></div>
+    <div class="linha"><button class="bt${autoOn() ? '' : ' cheio'}" id="aon">${autoOn() ? 'DESLIGAR' : 'VER O QUE VAI SER ENVIADO E LIGAR'}</button><button class="bt" id="apara" ${autoOn() ? '' : 'disabled'}>PARAR HOJE</button></div>
+    <div class="peq">Manda sozinha: cobrança (1ª, depois 2ª e 3ª), agradecimento com o contador de pedidos e aviso a quem combinou pagar hoje. Textos variados, 1 mensagem por vez, 1 por cliente por noite, só pra quem já te escreveu, só até 22h. Para sozinha se 3 envios falharem. <b>Só funciona com o PC ligado, WhatsApp Web aberto e este app aberto no Chrome do PC.</b></div>
+    <div class="ctlista" id="alog" style="max-height:140px">${autoLog().slice(-12).reverse().map(x => `<div class="ctit"><span>${new Date(x.t).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} ${new Date(x.t).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})} · ${esc(x.nome || '?')} · ${esc(x.tipo)}</span><span>${x.ok === false ? 'não foi' : '✓'}</span></div>`).join('') || '<div class="peq">nada enviado ainda</div>'}</div>
     <div class="linha tres"><button class="bt" id="fx2">VOLTAR</button><button class="bt" id="fag">FECHAR HOJE AGORA</button><button class="bt cheio" id="fs">SALVAR</button></div>`;
+  const salvaAuto = on => { const n = (id, p) => Math.max(1, parseInt($(id).value) || p); const mn = n('#amin', 60), mx = Math.max(mn, n('#amax', 150));
+    D.cfg.auto = {on, min:mn, max:mx, lim:Math.min(80, n('#alim', 40))}; salvar(); };
+  $('#aon').onclick = () => { if(autoOn()){ salvaAuto(false); toast('cobrança automática desligada'); return telaFecha(); }
+    salvaAuto(false); const p = autoPrevia();
+    dlg.innerHTML = `<h3>O que vai ser enviado</h3><div class="peq">Hoje seriam: <b>${p.cob}</b> cobrança${p.cob === 1 ? '' : 's'} · <b>${p.agr + p.ped}</b> agradecimento${p.agr + p.ped === 1 ? '' : 's'} com contador · <b>${p.agd}</b> aviso${p.agd === 1 ? '' : 's'} de dia combinado. Começa às ${fecHora()}h, para às 22h, nunca no domingo. Cada mensagem sai com texto diferente. Exemplos (cada vez sai um texto):</div>
+      ${p.ex.map(e => `<div class="ficha"><div class="peq"><b>${esc(e.nome)}</b> · ${e.tipo === 'cob' ? 'cobrança' : e.tipo === 'agd' ? 'dia combinado' : 'agradecimento'}</div><div class="ctmsg">${esc(e.txt)}</div></div>`).join('') || '<div class="peq">Hoje não tem nada na fila; vale pros próximos dias.</div>'}
+      <div class="peq">Só funciona com o PC ligado, WhatsApp Web aberto e este app aberto no Chrome do PC.</div>
+      <div class="linha"><button class="bt" id="ano">CANCELAR</button><button class="bt cheio" id="asim">LIGAR</button></div>`;
+    $('#ano').onclick = () => telaFecha(); $('#asim').onclick = () => { salvaAuto(true); toast('cobrança automática LIGADA'); telaFecha(); setTimeout(autoTick, 500); }; };
+  $('#apara').onclick = () => { autoParaTudo('parei a cobrança automática de hoje (amanhã volta sozinha)', false); telaFecha(); };
+  $('#amin').onchange = $('#amax').onchange = $('#alim').onchange = () => { salvaAuto(autoOn()); toast('salvo'); };
   $('#fx2').onclick = () => dlg.close();
   $('#fnot').onclick = async () => { try{ await Notification.requestPermission(); }catch(e){} telaFecha(); };
   $('#fs').onclick = () => { D.cfg.avisoVenda = $('#avv').checked; D.cfg.fecha = {on:$('#fon').checked, hora:Math.min(23, Math.max(0, parseInt($('#fh').value) || 20))}; salvar(); dlg.close(); toast('salvo'); };
