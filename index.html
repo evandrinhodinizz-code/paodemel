@@ -1578,7 +1578,7 @@ function avisaFiado(c, qtd, valor){
   if(ponteZap() && sb && usuario){ setTimeout(async()=>{ const z = {k:c.id, cli:c.id, tel:c.tel};
     const cod = await pixDaDivida(c.id, valor);
     if(cod){ await responderZap(z, textoFiado(c, qtd, valor, true), null, 'text', true); await responderZap(z, PIX_AVISO, null, 'text', true); await responderZap(z, cod, null, 'text', true); return; }
-    await responderZap(z, texto, null, 'text', true); if(pixPronto()) await responderZap(z, texto, null, 'pix', true); }, 1000); return; }   // depois do carimbo; quieto = não abre a conversa nem sai da tela de vender
+    await responderZap(z, pixPronto() ? texto + '\n\n' + PIXLINHA : texto, null, 'text', true); if(pixPronto()) await responderZap(z, texto, null, 'pix', true); }, 1000); return; }   // depois do carimbo; quieto = não abre a conversa nem sai da tela de vender
   toast('fiado salvo, mas a mensagem não saiu: entre na conta (☰ > Ajustes) pra enviar sozinho');   // nunca abre o WhatsApp no meio da venda (pedido dele 28/11)
 }
 // ===== AGRADECIMENTO + FIDELIDADE (pedido dele 28/11): quem paga na hora recebe 1 mensagem: agradecimento + "pedido X de 10, faltam Y pro brinde". Cada 10 pedidos (editável) = 1 brinde. =====
@@ -1690,7 +1690,7 @@ function barraCobra(c){   // barra em cima do campo de mensagem: em que cobranç
     el._arm = 0; clearTimeout(el._t);
     if(k === 9) return enviaPixCobranca(c, d);
     if(k === 1) (async () => { const cod = await pixDaDivida(d.cid, d.total), md = msgSemPix(D.cfg.msgCobrar);
-      await responderZap(c, preencher(md, d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)}), ()=>marcaEtapa(d.cid, 1)); if(cod) await responderZap(c, cod); else if(pixPronto()) await responderZap(c, 'Chave Pix', null, 'pix'); else if(D.cfg.chavePix) await responderZap(c, D.cfg.chavePix); })();
+      await responderZap(c, preencher(md, d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)}) + (pixVai(cod) ? '\n\n' + PIXLINHA : ''), ()=>marcaEtapa(d.cid, 1)); if(cod) await responderZap(c, cod); else if(pixPronto()) await responderZap(c, 'Chave Pix', null, 'pix'); else if(D.cfg.chavePix) await responderZap(c, D.cfg.chavePix); })();
     else enviarAudioZap(c, k, ()=>marcaEtapa(d.cid, k));
   };
 }
@@ -1774,7 +1774,7 @@ async function vaiTodos(){
   it.st = 'indo'; pintaTodos(); const autoCT = !!CT.auto;
   const tel = String(d.cli.tel).replace(/\D/g,'');
   const cod = k === 1 ? await pixDaDivida(d.cid, d.total) : '';
-  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(msgSemPix(D.cfg.msgCobrar), d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)})) : '[áudio]';
+  const texto = k === 1 ? (CT.auto ? autoTexto('cob', d.cli, d, cod) : preencher(msgSemPix(D.cfg.msgCobrar), d.cli, {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d)}) + (pixVai(cod) ? '\n\n' + PIXLINHA : '')) : '[áudio]';
   const midia = k === 1 ? null : {path:au.path, mime:'audio/ogg', seg:au.seg || 0};
   try{
     const fila = k === 1 ? {tel, cli:d.cid, texto} : {tel, cli:d.cid, texto, tipo:'audio', midia};
@@ -1955,7 +1955,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const V_COB = ['Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que ficou pendente: R$ {valor}.', 'Oi {nome}, tudo certo? Só lembrando dos R$ {valor} do pão de mel que ficaram em aberto.',
   'Olá {nome}! Tudo bem por aí? Ficou R$ {valor} pendente do pão de mel, consegue acertar?', 'E aí {nome}, beleza? Passando só pra lembrar dos R$ {valor} do pão de mel. Quando puder me avisa!',
   'Oi {nome}! Lembrete rápido: tem R$ {valor} do pão de mel em aberto. Qualquer coisa me chama!', 'Oi {nome}, tudo bem? Tô organizando as contas e vi R$ {valor} pendente do pão de mel. Consegue ver pra mim?'];
-const AGD_TXT = '*SHALOM SHALOM DELÍCIAS CASEIRAS* deseja um excelente dia para você!\n\nOi {nome}! Tudo bem com você?\nHoje é dia {data}, que combinamos de você me enviar o pix. fico no aguardo do seu comprovante.\n{linha}';   // texto dele (29/11); o Pix vai em mensagem separada
+const PIXLINHA = '*A CHAVE PIX ABAIXO 👇🏻👇🏻👇🏻*';   // vai no fim da mensagem que é seguida do cartão Pix (pedido dele 29/11); não vai no agradecimento
+const pixVai = cod => !!(cod || pixPronto() || D.cfg.chavePix);
+const AGD_TXT = '*SHALOM SHALOM DELÍCIAS CASEIRAS* 🕊️ deseja um excelente dia para você! ☀️\n\nOi {nome}! 😊 Tudo bem com você?\nHoje é dia {data} 📅, que combinamos de você me enviar o pix 💸. fico no aguardo do seu comprovante 🧾.\n{linha}';   // texto dele (29/11); o Pix vai em mensagem separada
 const V_AGD = ['Oi {nome}! Hoje é o dia que combinamos do pagamento (R$ {valor}), tudo certo?', 'Olá {nome}, tudo bem? Passando pra lembrar que hoje é o dia combinado do acerto do pão de mel: R$ {valor}.',
   'Oi {nome}! Chegou o dia combinado 😊 Fica R$ {valor} do pão de mel, consegue me passar hoje?', 'Oi {nome}, tudo bem? Hoje é o dia do pagamento que a gente combinou: R$ {valor}. Qualquer coisa me avisa!'];
 const V_PIX = [' Pode pagar no Pix: {pix}. Obrigado!', ' O Pix é {pix}. Obrigado! 🙏', ' Se for pagar, a chave Pix é {pix}. Valeu!', ' Chave Pix: {pix}. Obrigado!'];
@@ -1974,7 +1976,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   else if(tipo === 'agd') t = AGD_TXT;
   else if(tipo === 'ped') t = ped();
   else t = f.msgAg + (f.contador ? '\n\n' + ped().replace(/[ \t]*,?[ \t]*\{nome\}/g, '') : '');   // agr = agradece + contador na MESMA mensagem
-  return preencher(t, c, ex).trim();
+  return preencher(t, c, ex).trim() + ((tipo === 'cob' || tipo === 'agd') && pixVai(cod) ? '\n\n' + PIXLINHA : '');
 }
 function autoMonta(k){   // lista do dia (sem enviar): agendados de hoje e agradecer/contador; a cobrança vem da filaTodos na hora
   const q = [], vistos = new Set(), f = fid(), ag = D.cfg.agrad || {};
