@@ -1807,7 +1807,9 @@ async function vaiTodos(){
   const d = devedores().find(x => x.cid === it.cid);
   if(!d || !d.cli.tel || ehLoja(d.cli.tel)){ it.st = 'pulado'; return proxTodos(0); }   // pagou no meio do caminho / sem número
   const cb = D.cfg.cobrados[d.cid]; if(cb && Date.now() - new Date(cb) < 6 * 36e5){ it.st = 'pulado'; return proxTodos(0); }   // cobrado há pouco (outra aba, celular, F5): não manda 2x
-  const pg = mandouPagamento(d); if(pg){ it.st = 'pulado'; it.erro = 'mandou comprovante/disse que pagou em ' + dataBR(pg.data) + ': confira antes'; return proxTodos(0); }   // 29/11: cobrou quem já tinha pago (Denilson, Kelly)
+  const pg = mandouPagamento(d); if(pg){ it.st = 'pulado'; it.erro = 'mandou comprovante/disse que pagou em ' + dataBR(pg.data) + ': confira antes'; if(CT.auto) autoPulo(d, it.erro); return proxTodos(0); }   // 29/11: cobrou quem já tinha pago (Denilson, Kelly)
+  if(CT.auto){ const sn = autoSentinela(); if(sn) return autoParaTudo('Cobrança automática PAUSADA: ' + sn.nome + ' respondeu "' + sn.frase + '". Veja a conversa antes de continuar', false);
+    const gm = autoGuarda(d); if(gm){ it.st = 'pulado'; it.erro = gm; autoPulo(d, gm); return proxTodos(0); } }   // travas extras só da automática
   // ETAPA de cada um (pedido dele 26/11): nenhuma ainda = 1ª (texto) · fez a 1ª = 2ª (áudio) · fez a 2ª = 3ª (áudio) · fez a 3ª = LIGAR (não manda)
   const e = etapaDe(d.cid, d), k = (e ? e.n : 0) + 1; it.k = k;
   if(k > 3){ it.st = 'ligar'; return proxTodos(0); }
@@ -1958,7 +1960,7 @@ function relTick(){   // manda o relatório pendente quando acabou a fila autom�
   const q = autoQ(), fim = !autoOn() || diaSem() === 0 || k !== diaChave(new Date()) || (!TESTE && new Date().getHours() >= 22) || (q && q.dia === k && (q.parado || q.lim))
     || (q && q.dia === k && q.cob && (!CT || CT.fim) && !q.fila.length && !AUTO.rodando);
   if(!fim) return; try{ localStorage.removeItem(K_RELPEND); }catch(e){}
-  const n = autoHoje().filter(x => x.ok !== false).length, r = resumoDia(k); notificaFecha(r, n ? 'mensagens automáticas hoje: ' + n : '');
+  const n = autoHoje().filter(x => x.ok !== false).length, r = resumoDia(k), rel = autoGravaRel(k); notificaFecha(r, n || rel.pul ? rel.txt : '');   // rel.txt também sobe pra nuvem (D.cfg.cobRel) e vai pro celular às 22h05
 }
 function fechaDia(k, forca){
   const fz = (D.cfg.fechados ||= {}); if(fz[k] && !forca) return; fz[k] = hoje(); salvar();
@@ -1992,6 +1994,40 @@ function autoParaTudo(motivo, desliga){
   if(desliga){ D.cfg.auto = {...autoCfg(), on:false}; salvar(); }
   AUTO.msg = motivo; toast(motivo);
 }
+// TRAVAS DA COBRANÇA AUTOMÁTICA (29/11): antes de CADA envio confere se não é caso pra ele ver; durante, vigia respostas ruins e pausa; no fim, monta o relatório do dia (celular via resumo-ntfy).
+const RE_PARE = /\b(pare|parar|para de|chega|n[aã]o sou|n[aã]o [eé] (o|a|eu)|engano|n[uú]mero errado|errou|quem [eé] (voc[eê]|vc)|me deixa|n[aã]o mand[ea]|bloque|denunci|spam|golpe|procon|processo)\b/i;
+const msgsDe = tel => { const t = chaveTel(tel); return Object.values(MSG.m).filter(m => chaveTel(m.tel) === t).sort((a, b) => a.data < b.data ? -1 : 1); };
+const autoPulos = () => (D.cfg.autoPulos ||= []);
+function autoPulo(d, motivo){ const l = autoPulos(), k = diaChave(new Date()); if(l.some(x => x.dia === k && x.cid === d.cid)) return; l.push({dia:k, cid:d.cid, nome:d.cli.nome, total:d.total, motivo}); if(l.length > 100) l.splice(0, l.length - 100); salvar(); }
+function autoGuarda(d){   // devolve o motivo de NÃO cobrar agora (ele vê e decide), ou null
+  if(!d || !d.cli || !d.cli.tel) return 'sem número';
+  if(!(d.total > 0) || !isFinite(d.total) || d.total > 500) return 'valor estranho (' + R(d.total) + ')';
+  const pg = mandouPagamento(d); if(pg) return 'mandou comprovante/disse que pagou em ' + dataBR(pg.data) + ': confira';
+  if(temComprovante(d)) return 'mandou arquivo (comprovante?) depois da dívida: confira';
+  if(D.pagamentos.some(p => p.cli === d.cid && diaChave(p.data) === diaChave(new Date()))) return 'pagou uma parte hoje';
+  const u = msgsDe(d.cli.tel).pop(); if(u && u.lado === 'recebida' && Date.now() - Date.parse(u.data) < 3 * 864e5) return 'respondeu e ninguém tratou ainda: veja a conversa';
+  return null;
+}
+function autoSentinela(){   // alguém que recebeu cobrança HOJE respondeu algo de parar/engano/bronca → pausa tudo
+  for(const x of autoHoje().filter(x => x.ok !== false && x.cid)){ const c = cliPor(x.cid); if(!c || !c.tel) continue;
+    const r = msgsDe(c.tel).find(m => m.lado === 'recebida' && Date.parse(m.data) > Date.parse(x.t) && RE_PARE.test(m.texto || '')); if(r) return {nome:c.nome, frase:String(r.texto).replace(/\s+/g, ' ').slice(0, 60)}; }
+  return null;
+}
+function autoRelatorio(k){   // texto curto pro celular: quem foi cobrado, quem pulou/falhou, quem respondeu, quem pagou depois
+  const ls = autoLog().filter(x => diaChave(x.t) === k), cob = ls.filter(x => x.ok !== false && /^cob/.test(x.tipo)), fal = ls.filter(x => x.ok === false), pul = autoPulos().filter(x => x.dia === k);
+  const pn = s => /^\(/.test(s || '') ? String(s) : String(s || '?').split(' ')[0], lista = (a, f) => a.slice(0, 6).map(f).join(', ') + (a.length > 6 ? ' +' + (a.length - 6) : '');
+  const resp = cob.filter(x => { const c = cliPor(x.cid); return c && c.tel && msgsDe(c.tel).some(m => m.lado === 'recebida' && Date.parse(m.data) > Date.parse(x.t)); });
+  const pagou = [...new Map(autoLog().filter(x => x.ok !== false && /^cob/.test(x.tipo) && Date.now() - Date.parse(x.t) < 4 * 864e5).map(x => [x.cid, x])).values()]
+    .map(x => ({x, v:D.pagamentos.filter(p => p.cli === x.cid && String(p.data) > String(x.t)).reduce((s, p) => s + Number(p.valor), 0)})).filter(o => o.v > 0);
+  const p = [`Cobrança automática: ${cob.length} cobrado${cob.length === 1 ? '' : 's'}${cob.length ? ' (' + lista(cob, x => pn(x.nome)) + ')' : ''}`];
+  if(pul.length) p.push(`${pul.length} não cobrado${pul.length === 1 ? '' : 's'} pra você ver: ` + lista(pul, x => pn(x.nome) + ' (' + x.motivo.split(':')[0] + ')'));
+  if(fal.length) p.push(`${fal.length} falhou`);
+  if(resp.length) p.push('responderam: ' + lista(resp, x => pn(x.nome)));
+  if(pagou.length) p.push('pagaram depois da cobrança: ' + lista(pagou, o => pn(o.x.nome) + ' ' + R(o.v)));
+  const q = autoQ(); if(q && q.dia === k && q.parado && AUTO.msg) p.push('PAUSADA: ' + AUTO.msg.replace(/^Cobrança automática (PAUSADA|PAROU[^:]*): ?/, ''));
+  return {dia:k, txt:p.join(' · '), cob:cob.length, pul:pul.length, fal:fal.length, resp:resp.length, pagou:pagou.length};
+}
+function autoGravaRel(k){ const r = autoRelatorio(k); D.cfg.cobRel = {dia:k, txt:r.txt, em:hoje()}; salvar(); return r; }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 // bancos de texto: escolhe 1 ao acaso; {nome} some sozinho se o cliente não tem nome; o texto que ele mesmo editou entra no sorteio
 const V_COB = ['Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que ficou pendente: R$ {valor}.', 'Oi {nome}, tudo certo? Só lembrando dos R$ {valor} do pão de mel que ficaram em aberto.',
@@ -2015,7 +2051,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
     return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{carimbos\}/g, '🍯'.repeat(nc) + '▫️'.repeat(Math.max(0, meta - nc))).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
-  if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
+  if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix([D.cfg.msgCobrar]);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
   else if(tipo === 'agd'){ t = AGD_TXT; ex.linha = linhaMel(ex.linha); }
   else if(tipo === 'ped') t = ped();
   else t = f.msgAg;   // agradecimento; a mensagem do brinde ('ped') vai logo depois, separada (autoTick)
@@ -2057,6 +2093,7 @@ async function autoTick(){
   if(q.parado) return;
   if(autoLimite()){ if(!q.lim){ q.lim = 1; autoQ(q); if(CT && CT.auto){ clearTimeout(CT.timer); CT = null; pintaTodos(); } toast('cobrança automática: limite de ' + autoCfg().lim + ' mensagens de hoje atingido'); } return; }
   if(autoFalhas()) return autoParaTudo('Cobrança automática PAROU e desligou: 3 envios seguidos não saíram (veja se o WhatsApp Web está aberto e logado)', true);
+  { const sn = autoSentinela(); if(sn) return autoParaTudo('Cobrança automática PAUSADA: ' + sn.nome + ' respondeu "' + sn.frase + '". Veja a conversa antes de continuar', false); }
   if(!q.cob){   // 1ª fase: cobranças (1ª, depois 2ª e 3ª) pelo mesmo motor do COBRAR TODOS, com intervalo aleatório
     q.cob = true; autoQ(q); const fila = D.cfg.chavePix ? autoCobFila() : [];
     if(fila.length){ CT = {itens:fila.map(d => ({cid:d.cid, nome:d.cli.nome, total:d.total, fila:'', st:'falta', k:proxEtapa(d)})), i:0, prox:0, timer:null, passo:0, auto:true}; vaiTodos(); toast('cobrança automática: ' + fila.length + ' pendente' + (fila.length === 1 ? '' : 's')); }
@@ -2087,6 +2124,7 @@ const agdManhaOn = () => D.cfg.agdManha !== false;
 async function agdManhaTick(){
   if(AGDM.rodando || !agdManhaOn() || !usuario || !sb || !ponteZap() || !(EXT || TESTE) || (CT && !CT.auto)) return;
   const h = horaAgora(); if(h < 8 || h >= 12) return;
+  if(autoSentinela()) return;   // alguém respondeu "pare/engano": não manda aviso nenhum até ele ver
   const k = diaChave(new Date()); let q; try{ q = JSON.parse(localStorage.getItem(K_AGDQ)); }catch(e){ q = null; }
   if(!q || q.dia !== k){ q = {dia:k, fila:autoMonta(k).filter(x => x.tipo === 'agd').map(x => x.cid)}; try{ localStorage.setItem(K_AGDQ, JSON.stringify(q)); }catch(e){} }
   if(!q.fila.length || Date.now() - AGDM.ult < AGDM.esp || autoLimite() || autoFalhas()) return;
