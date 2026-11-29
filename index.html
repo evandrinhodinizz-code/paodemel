@@ -248,6 +248,17 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .mes .janela{margin-top:0}
 .barcode{display:flex;align-items:flex-end;gap:2px;height:72px;margin:8px 0 2px}
 .barcode i{flex:1;background:#2b2b2b;min-height:2px}.barcode i.h{background:var(--verm)}
+.mc{background:var(--papel);border-radius:16px;margin:0 14px 12px;padding:16px 14px 18px;box-shadow:var(--sombra);color:var(--tinta);font-family:Archivo,system-ui,sans-serif}
+.mc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mc-nav b{font-weight:600;font-size:15px}.mc-nav button{font-size:20px;padding:4px 8px;color:#6b5a4a}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+.mc-lb{font-size:12px;color:#7a6a5a}.mc-pill{font-size:11px;padding:5px 10px;border-radius:99px;background:#ece3d3;color:#6b5a4a;white-space:nowrap}
+.mc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.mc-g>span{font-size:11px;color:#9a8a7a;text-align:center}.mc-g>i{display:block}
+.mc-d{position:relative;aspect-ratio:1/1;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:transparent}
+.mc-d.off{color:#b8a88f;cursor:default}.mc-d.sel{border-color:var(--tinta)}.mc-d.hj:not(.sel){border-color:#b8a88f}.mc-d em{position:absolute;top:2px;right:3px;font-size:10px;opacity:.8}
+.mc-det{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:12px;background:#f3ebdc}.mc-det>i{width:5px;align-self:stretch;border-radius:3px}.mc-v{font-size:20px;font-weight:700}.mc-v small{font-size:12px;font-weight:400;color:#7a6a5a}
+.mc-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#7a6a5a;margin-top:12px}.mc-lg s{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.mc-cards{display:flex;gap:8px;margin-top:14px}.mc-cards>div{flex:1;background:#f3ebdc;border-radius:12px;padding:10px 11px}.mc-cards b{display:block;font-weight:600;font-size:15px;margin-top:2px}
+.mc-sem{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.mc-sem span{width:44px;color:#7a6a5a}.mc-sem div{flex:1;height:8px;border-radius:4px;background:#ece3d3}.mc-sem u{display:block;height:8px;border-radius:4px}.mc-sem b{font-weight:600;min-width:62px;text-align:right}
 .assin{margin-top:12px;text-align:center;font-size:10px;color:#8a8a8a}
 .ok{display:inline-block;font-family:"Special Elite";color:var(--verde);border:1.5px solid var(--verde);padding:0 6px;transform:rotate(-4deg)}
 .ok.ruim{color:var(--verm);border-color:var(--verm)}
@@ -1124,55 +1135,62 @@ function resumoHoje(){
   const deFiado = pg.reduce((t, p) => t + p.valor, 0), paes = vs.reduce((t, v) => t + v.qtd, 0), custo = vs.reduce((s, v) => s + custoDe(v), 0);
   return {paes, naHora, deFiado, fiadoHoje, custo, lucro:naHora + deFiado - custo};
 }
+// ===== CALENDÁRIO DO MÊS (pedido dele 28/11): cada dia pintado pelo lucro do dia contra a meta (D.cfg.metaDia, padrão R$ 400) + semanas + dias de chuva (Open-Meteo, grátis, sem chave) =====
+const metaDia = () => +D.cfg.metaDia > 0 ? +D.cfg.metaDia : 400;
+const K_CHUVA = 'paodemel_chuva', ARAUCARIA = 'latitude=-25.59&longitude=-49.41';
+let CHUVA = (() => { try{ return JSON.parse(localStorage.getItem(K_CHUVA)) || {}; }catch(e){ return {}; } })();   // {t, dias:{AAAA-MM-DD: mm}}
+async function chuvaCarrega(){
+  if(TESTE){ if(!CHUVA.fake){ CHUVA = {fake:1, t:Date.now(), dias:{}}; const h = new Date(); for(let i = 1; i <= 31; i++) if(i % 5 === 2 || i === 11) CHUVA.dias[mesLocal(h) + '-' + String(i).padStart(2, '0')] = 3 + i % 4; pintaMes(); } return; }
+  if(CHUVA.t && Date.now() - CHUVA.t < 3 * 36e5) return; CHUVA.t = Date.now();   // no máx. 1 consulta a cada 3 h
+  try{ const j = await (await fetch('https://api.open-meteo.com/v1/forecast?' + ARAUCARIA + '&daily=precipitation_sum&past_days=40&forecast_days=2&timezone=America%2FSao_Paulo')).json();
+    const dias = {}; (j.daily.time || []).forEach((d, i) => dias[d] = j.daily.precipitation_sum[i] || 0); CHUVA = {t:Date.now(), dias}; localStorage.setItem(K_CHUVA, JSON.stringify(CHUVA)); pintaMes();
+  }catch(e){ console.warn('chuva:', e.message); }
+}
+const choveu = k => (CHUVA.dias || {})[k] >= 1;   // 1 mm no dia ou mais
+const CORM = {v:['#cfe3d2', '#1f7a3a', '#1f7a3a'], a:['#f3dca6', '#6e4a0a', '#d89a2b'], n:['#ece3d3', '#241710', '#b8a88f'], r:['#efcdc7', '#a8261b', '#a8261b']};   // [fundo, texto, barra] na paleta do app
+function corMeta(l){ const p = l / metaDia(); return p >= 1 ? CORM.v : p >= .8 ? CORM.a : p >= .6 ? CORM.n : CORM.r; }   // verde ≥100% · amarelo ≥80% · neutro 60–80% · vermelho <60%
+function lucroDias(m){
+  const L = {}, add = (k, x) => L[k] = (L[k] || 0) + x;
+  D.vendas.forEach(v => { if(mesDe(v.data) === m) add(diaChave(v.data), (v.forma === 'fiado' ? 0 : v.qtd * v.preco) - custoDe(v)); });
+  D.pagamentos.forEach(p => { if(mesDe(p.data) === m) add(diaChave(p.data), p.valor); });
+  Object.entries(D.cfg.gastos || {}).forEach(([k, g]) => { if(k.slice(0, 7) === m) add(k, -g.reduce((s, x) => s + x.valor, 0)); });
+  return L;   // mesma conta do resumoDia(k).lucro
+}
+const MV = {off:0, sel:null};
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function pintaMes(){
-  const agora = new Date(), m = mesLocal(agora), ant = mesLocal(new Date(agora.getFullYear(), agora.getMonth()-1, 15));
-  const a = resumoMes(m), b = resumoMes(ant);
-  const dia = agora.getDate(), diasMes = new Date(agora.getFullYear(), agora.getMonth()+1, 0).getDate();
-  const proj = a.vendido/dia*diasMes, projP = a.paes/dia*diasMes, projLucro = proj*(1-a.pctFuro/100) - projP*D.cfg.custo;
-  const nomeM = s => new Date(s+'-15T12:00').toLocaleDateString('pt-BR',{month:'long'});
-  const abrev = s => nomeM(s).slice(0,3).toUpperCase();
-  const vs = b.lucro ? (a.lucro-b.lucro)/Math.abs(b.lucro)*100 : null;
-  const porDia = Array(dia).fill(0); a.vs.forEach(v=>{ porDia[new Date(v.data).getDate()-1]+=v.qtd*v.preco; });
-  const max = Math.max(...porDia, 1);
-  $('#mes').innerHTML = `
-    <div class="maco"><i></i><i></i><i></i><div class="cinta">SOBROU<b>${Rmil(a.lucro)}</b>${vs===null?'ESTIMADO':`${vs>=0?'+':''}${vs.toFixed(0)}% VS ${abrev(ant)}`}</div></div>
-    <div class="janela"><div class="cupom">
-      <button class="bt cheio" id="btNeg" style="width:100%;margin-bottom:10px">ANÁLISE DO NEGÓCIO (horários, médias, o que melhorar) ›</button>
-      ${(() => { const h = resumoHoje(); return `<h4>HOJE</h4>
-      <div class="l"><span>PÃES VENDIDOS</span><span>${h.paes} un</span></div>
-      <div class="l"><span>RECEBIDO NA HORA</span><span>${v2(h.naHora)}</span></div>
-      <div class="l"><span>RECEBIDO DE FIADO</span><span>${v2(h.deFiado)}</span></div>
-      ${h.fiadoHoje ? `<div class="l" style="color:#8a8a8a"><span>· VENDIDO FIADO HOJE (RECENTES)</span><span>${v2(h.fiadoHoje)}</span></div>` : ''}
-      <div class="l"><span>(−) CUSTO EST.</span><span>${v2(h.custo)}</span></div>
-      <div class="l tot"><span>LUCRO DO DIA</span><span>${v2(h.lucro)}</span></div>
-      <hr>`; })()}
-      <h4>FECHAMENTO</h4>
-      <div class="c">${nomeM(m).toUpperCase()}/${agora.getFullYear()} · ATÉ DIA ${dia}</div>
-      <hr>
-      <div class="l"><span>PÃES VENDIDOS</span><span>${a.paes} un</span></div>
-      <div class="l"><span>FATURADO</span><b>${v2(a.vendido)}</b></div>
-      ${['pix','dinheiro','cartao','fiado'].filter(f=>a.porForma[f]).map(f=>`<div class="l" style="color:#8a8a8a"><span>· ${NOME_F[f]}</span><span>${v2(a.porForma[f])}</span></div>`).join('')}
-      <div class="l"><span>(−) FIADO NÃO PAGO</span><span>${v2(a.furoAberto)}</span></div>
-      <div class="l"><span>(−) CUSTO EST.</span><span>${v2(a.custo)}</span></div>
-      <hr>
-      <div class="l tot"><span>LUCRO</span><span>${v2(a.lucro)}</span></div>
-      ${vs!==null?`<div class="l"><span>VS ${nomeM(ant).toUpperCase()}</span><span class="ok${vs<0?' ruim':''}">${vs>=0?'+':''}${vs.toFixed(1).replace('.',',')}%</span></div>`:''}
-      <div class="l" style="color:var(--verm)"><span>FURO DO MÊS</span><b>${a.pctFuro.toFixed(1).replace('.',',')}%</b></div>
-      <div class="l"><span>RECEBIDO DE FIADO</span><span>${v2(a.recebFiado)}</span></div>
-      <hr>
-      <div class="l"><span>SE SEGUIR ASSIM</span><b>${v2(proj)}</b></div>
-      <div class="l"><span>LUCRO PROJETADO</span><b>${v2(projLucro)}</b></div>
-      ${dia<5?'<div class="miuda">Começo do mês: projeção ainda fraca.</div>':''}
-      <hr>
-      <div class="c">VENDAS POR DIA</div>
-      <div class="barcode">${porDia.map((v,i)=>`<i class="${i===dia-1?'h':''}" style="height:${(v/max*100).toFixed(0)}%" title="dia ${i+1}: ${R(v)}"></i>`).join('')}</div>
-      <div class="c">01 ················· ${String(dia).padStart(2,'0')}</div>
-      ${b.vendido?`<hr><div class="c">${nomeM(ant).toUpperCase()} INTEIRO</div>
-      <div class="l"><span>FATURADO</span><span>${v2(b.vendido)}</span></div>
-      <div class="l"><span>LUCRO</span><span>${v2(b.lucro)}</span></div>`:''}
-      <div class="miuda">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão (ingredientes, embalagem, avó, gás/luz). O exato vem com o extrato do banco.</div>
-    </div></div>`;
-  $('#btNeg').onclick = telaNegocio;
+  const agora = new Date(), ref = new Date(agora.getFullYear(), agora.getMonth() + MV.off, 1), y = ref.getFullYear(), mo = ref.getMonth(), m = mesLocal(ref), atual = MV.off === 0;
+  const a = resumoMes(m), L = lucroDias(m), n = new Date(y, mo + 1, 0).getDate(), hk = diaChave(agora), off = (ref.getDay() + 6) % 7, kd = i => m + '-' + String(i).padStart(2, '0');
+  const dias = Object.keys(L).filter(k => new Date(k + 'T12:00').getDay() !== 0 && k <= hk);
+  if(!MV.sel || MV.sel.slice(0, 7) !== m) MV.sel = atual ? hk : (dias.slice(-1)[0] || kd(1));
+  const dia = atual ? agora.getDate() : n, proj = a.vendido / Math.max(1, dia) * n, projP = a.paes / Math.max(1, dia) * n, projLucro = proj * (1 - a.pctFuro / 100) - projP * D.cfg.custo;
+  let cel = '<i></i>'.repeat(off);
+  for(let i = 1; i <= n; i++){ const k = kd(i), dom = new Date(y, mo, i).getDay() === 0, l = L[k], fut = k > hk, tem = !dom && !fut && l !== undefined, c = tem ? corMeta(l) : null;
+    cel += `<button class="mc-d${dom || fut ? ' off' : ''}${k === MV.sel ? ' sel' : ''}${k === hk ? ' hj' : ''}" data-k="${k}" ${c ? `style="background:${c[0]};color:${c[1]}"` : ''}>${i}${choveu(k) ? '<em>🌧</em>' : ''}</button>`; }
+  const sk = MV.sel, sr = resumoDia(sk), sl = sr.lucro, sdow = new Date(sk + 'T12:00'), sc = corMeta(sl), sdom = sdow.getDay() === 0;
+  const det = `<div class="mc-det"><i style="background:${sdom ? '#b8a88f' : sc[2]}"></i><div style="flex:1"><div class="mc-lb">${DSEM[sdow.getDay()]}, ${sdow.getDate()} de ${MESES[sdow.getMonth()].toLowerCase()}${choveu(sk) ? ' · 🌧 choveu' : ''}</div>
+    <div class="mc-v">${R(sl)} <small>de lucro</small></div></div><div style="text-align:right"><b>${sdom ? '' : Math.round(sl / metaDia() * 100) + '%'}</b><div class="mc-lb">${sr.paes} pães · ${sr.cupons} pedido${sr.cupons === 1 ? '' : 's'}</div>${sr.vs.length ? `<a href="#" id="mcVer" class="mc-lb" style="text-decoration:underline">ver o dia ›</a>` : ''}</div></div>`;
+  const semanas = []; for(let i = 1; i <= n; i++){ const w = Math.floor((i - 1 + off) / 7), s = (semanas[w] ||= {l:0, a:i, b:i}); s.l += L[kd(i)] || 0; s.b = i; }
+  const sem = semanas.map((s, i) => { const p = Math.min(1, Math.max(0, s.l) / (metaDia() * 6)), c = p >= 1 ? CORM.v : p >= .8 ? CORM.a : CORM.n; return `<div class="mc-sem"><span>Sem ${i + 1}</span><div><u style="width:${Math.round(p * 100)}%;background:${c[2]}"></u></div><b>${Rmil(s.l)}</b></div>`; }).join('');
+  const md = ks => ks.length ? Rmil(ks.reduce((s, k) => s + L[k], 0) / ks.length) : '–', cs = dias.filter(choveu), ss = dias.filter(k => !choveu(k));
+  const h = resumoHoje();
+  $('#mes').innerHTML = `<div class="mc">
+    <div class="mc-nav"><button id="mcP" aria-label="mês anterior">‹</button><b>${MESES[mo]} ${y}</b><button id="mcN" aria-label="próximo mês" ${atual ? 'disabled style="opacity:.25"' : ''}>›</button></div>
+    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div></div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
+    <div class="mc-g">${['seg','ter','qua','qui','sex','sáb','dom'].map(d => `<span>${d}</span>`).join('')}${cel}</div>
+    ${det}
+    <div class="mc-lg"><span><s style="background:${CORM.v[2]}"></s>meta batida</span><span><s style="background:${CORM.a[2]}"></s>80% ou mais</span><span><s style="background:${CORM.n[2]}"></s>60 a 80%</span><span><s style="background:${CORM.r[2]}"></s>abaixo de 60%</span></div>
+    <div class="mc-cards"><div><span class="mc-lb">Faturado</span><b>${Rmil(a.vendido)}</b></div><div><span class="mc-lb">Fiado a receber</span><b>${Rmil(a.furoAberto)}</b></div><div><span class="mc-lb">${atual ? 'Projeção' : 'Fiado pago'}</span><b>${Rmil(atual ? projLucro : a.recebFiado)}</b></div></div>
+    <div class="mc-lb" style="margin:18px 0 4px">Por semana</div>${sem}
+    ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
+    ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
+    <button class="bt cheio" id="btNeg" style="width:100%;margin-top:16px">Análise do negócio ›</button>
+    <div class="mc-lb" style="margin-top:10px">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão. O exato vem com o extrato do banco.</div></div>`;
+  $('#btNeg').onclick = telaNegocio; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
+  $('#mes').querySelectorAll('.mc-d:not(.off)').forEach(b => b.onclick = () => { MV.sel = b.dataset.k; pintaMes(); });
+  if($('#mcVer')) $('#mcVer').onclick = e => { e.preventDefault(); telaResumoDia(MV.sel); };
+  $('#btMeta').onclick = () => { const v = prompt('Meta de lucro por dia (R$):', metaDia()); if(v === null) return; const n = num(v); if(!(n > 0)) return toast('valor inválido'); D.cfg.metaDia = n; salvar(); pintaMes(); };
+  chuvaCarrega();
   pintaReceb();
 }
 
@@ -1749,15 +1767,25 @@ function textoResumo(r){
   const dif = r.mLucro != null && r.mLucro > 0 ? ' (' + (r.lucro >= r.mLucro ? '+' : '') + Math.round((r.lucro / r.mLucro - 1) * 100) + '% vs média)' : '';
   return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
 }
-async function notificaFecha(r){
-  const corpo = textoResumo(r);
+async function notificaFecha(r, extra){
+  const corpo = textoResumo(r) + (extra ? ' · ' + extra : '');
   toast('Fechamento do dia pronto (☰ > Resumo do dia)');
   try{ if('Notification' in window && Notification.permission === 'granted'){ const reg = await navigator.serviceWorker.getRegistration(), o = {body:corpo, icon:'icone.svg', tag:'fech-' + r.k, data:{resumo:1}};
     reg ? reg.showNotification('Shalom · fechamento do dia', o) : new Notification('Shalom · fechamento do dia', o); } }catch(e){ console.warn('notificação:', e.message); }
 }
+const K_RELPEND = 'paodemel_relpend';
+const relEspera = k => autoOn() && diaSem() !== 0 && k === diaChave(new Date()) && !!usuario && !!sb && ponteZap() && (EXT || TESTE) && autoJanelaOk();   // só espera se a cobrança automática VAI rodar hoje
+function relTick(){   // manda o relatório pendente quando acabou a fila automática (ou se parou/limite/desligou/passou das 22h)
+  let k = null; try{ k = localStorage.getItem(K_RELPEND); }catch(e){} if(!k) return;
+  const q = autoQ(), fim = !autoOn() || diaSem() === 0 || k !== diaChave(new Date()) || (!TESTE && new Date().getHours() >= 22) || (q && q.dia === k && (q.parado || q.lim))
+    || (q && q.dia === k && q.cob && (!CT || CT.fim) && !q.fila.length && !AUTO.rodando);
+  if(!fim) return; try{ localStorage.removeItem(K_RELPEND); }catch(e){}
+  const n = autoHoje().filter(x => x.ok !== false).length, r = resumoDia(k); notificaFecha(r, n ? 'mensagens automáticas hoje: ' + n : '');
+}
 function fechaDia(k, forca){
   const fz = (D.cfg.fechados ||= {}); if(fz[k] && !forca) return; fz[k] = hoje(); salvar();
-  const r = resumoDia(k); notificaFecha(r);
+  if(relEspera(k)){ try{ localStorage.setItem(K_RELPEND, k); }catch(e){} }   // cobrança automática ligada: o relatório sai só no FIM das mensagens (relTick)
+  else notificaFecha(resumoDia(k));
   fecGota();   // as mensagens do fim do dia agora são da COBRANÇA AUTOMÁTICA (desligada até ele ligar)
 }
 // ===== COBRANÇA AUTOMÁTICA DIÁRIA (pedido dele 28/11): às 20h, todo dia menos domingo, o app manda sozinho (1) cobrança 1ª, depois 2ª e 3ª, (2) agradecimento + contador de pedidos,
@@ -1827,6 +1855,7 @@ function autoPrevia(){
 }
 const autoJanelaOk = () => diaSem() !== 0 && fecJanela();
 async function autoTick(){
+  relTick();
   if(AUTO.rodando || !autoOn() || !usuario || !sb || !ponteZap() || !(EXT || TESTE) || !autoJanelaOk() || (CT && !CT.auto)) return;
   const k = diaChave(new Date()); let q = autoQ(); if(!q || q.dia !== k){ q = {dia:k, cob:false, parado:false, lim:0, fila:autoMonta(k)}; autoQ(q); }
   if(q.parado) return;
