@@ -1304,7 +1304,7 @@ function pintaMes(){
     ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
     ${(() => { const hj = iaDia(diaChave(agora)), ms = iaMesSoma(m), ne = Object.values(D.cfg.numErrado || {}).filter(x => String(x.em).slice(0, 7) === m).length;
-      return `<div class="mc-cards" id="iaCard" style="margin-top:14px;cursor:pointer"><div><span class="mc-lb">🤖 IA hoje${IA.erro ? ' ⚠' : D.cfg.iaOn === false ? ' (off)' : ''}</span><b>${R4(hj.r)}</b><span class="mc-lb">${hj.n} leitura${hj.n === 1 ? '' : 's'}</span></div><div><span class="mc-lb">IA no mês</span><b>${R4(ms.r)}</b><span class="mc-lb">${ms.n} leituras</span></div><div><span class="mc-lb">Nº errado (mês)</span><b>${ne}</b></div></div>`; })()}
+      return `<div class="mc-cards" id="iaCard" style="margin-top:14px;cursor:pointer"><div><span class="mc-lb">🤖 IA hoje${IA.erro ? ' ⚠' : D.cfg.iaOn === false ? ' (off)' : ''}</span><b>${iaTxt(hj)}</b><span class="mc-lb">${hj.n} leitura${hj.n === 1 ? '' : 's'}</span></div><div><span class="mc-lb">IA no mês</span><b>${iaTxt(ms)}</b><span class="mc-lb">${ms.n} leituras</span></div><div><span class="mc-lb">Nº errado (mês)</span><b>${ne}</b></div></div>`; })()}
     <button class="bt cheio" id="btAgora" style="width:100%;margin-top:16px">Cobrar agora · ${autoCobFila().length} pendentes · ${autoMonta(diaChave(new Date())).filter(x => x.tipo === 'agd').length} agendados</button>
     <button class="bt" id="btAgdM" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Aviso dos agendados às 8h</span><b style="color:${agdManhaOn() ? '#1f7a3a' : '#a8261b'}">${agdManhaOn() ? 'LIGADO' : 'DESLIGADO'}</b></button>
     <button class="bt" id="btAuto" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
@@ -2778,12 +2778,13 @@ const IA = {rodando:false, erro:'', ate:0};
 const iaIso = s => { const [y, m, d] = String(s).split('-').map(Number); return leDia(y, m - 1, d); };
 const iaRot = r => ({pagou:'já pagou', prometeu:'vai pagar', parcial:'pagamento parcial', numero_errado:'número errado', duvida:'dúvida', nada:'nada a fazer'}[r.intencao] || r.intencao)
   + (r.valor ? ' ' + R(r.valor) : '') + (r.agendar && r.agendar.data ? ' · agenda ' + dataBR(iaIso(r.agendar.data)) + (r.agendar.valor ? ' ' + R(r.agendar.valor) : '') : r.data ? ' · dia ' + dataBR(iaIso(r.data)) : '');
-function iaGasta(u, modelo){   // soma 1 leitura no dia (em dólar; o real sai da cotação em ☰ / aba Mês)
-  const p = IA_PRECOS[modelo] || IA_PRECO_PAD, usd = ((u.entrada || 0) * p.in + (u.saida || 0) * p.out) / 1e6, k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0};
-  D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{n:a.n + 1, tin:a.tin + (u.entrada || 0), tout:a.tout + (u.saida || 0), usd:a.usd + usd}};
+function iaGasta(u, modelo, gratis){   // soma 1 leitura no dia (em dólar; o real sai da cotação em ☰ / aba Mês)
+  const p = IA_PRECOS[modelo] || IA_PRECO_PAD, usd = gratis ? 0 : ((u.entrada || 0) * p.in + (u.saida || 0) * p.out) / 1e6, k = diaChave(new Date()), a = (D.cfg.iaUso || {})[k] || {n:0, tin:0, tout:0, usd:0, g:0};
+  D.cfg.iaUso = {...(D.cfg.iaUso || {}), [k]:{n:a.n + 1, tin:a.tin + (u.entrada || 0), tout:a.tout + (u.saida || 0), usd:a.usd + usd, g:(a.g || 0) + (gratis ? 1 : 0)}};   // g = leituras no plano grátis (Gemini): custo R$ 0,00
 }
-const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0}; return {n:a.n, r:a.usd * iaDolar()}; };
-const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar()}), {n:0, r:0});
+const iaDia = k => { const a = (D.cfg.iaUso || {})[k] || {n:0, usd:0, g:0}; return {n:a.n, r:a.usd * iaDolar(), g:a.g || 0}; };
+const iaMesSoma = m => Object.entries(D.cfg.iaUso || {}).filter(([k]) => k.slice(0, 7) === m).reduce((s, [, a]) => ({n:s.n + a.n, r:s.r + a.usd * iaDolar(), g:s.g + (a.g || 0)}), {n:0, r:0, g:0});
+const iaTxt = a => a.r < 1e-9 && a.g > 0 ? 'grátis' : R4(a.r) + (a.g ? ' + ' + a.g + ' grátis' : '');
 const R4 = v => 'R$ ' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace('.', ',');   // centavos aparecem (a IA custa frações)
 function iaLicoesPara(txt){   // as últimas + as que repetem palavras da mensagem nova (exemplo no prompt, não é treino)
   const l = D.cfg.licoes || [], w = new Set(semAc(txt).split(/\W+/).filter(x => x.length > 3));
@@ -2816,11 +2817,11 @@ function iaContexto(x){
 function iaFalso(txt, d){   // MODO TESTE (?teste=1): cérebro de mentira pra testar a tela sem gastar
   const t = semAc(txt), amanha = diaChave(new Date(Date.now() + 864e5)), dv = d ? Math.round(d.total * 100) / 100 : 0, u = {entrada:900, saida:80};
   let m;
-  if(/nao (sou|tenho)|engano|numero errado/.test(t)) return {intencao:'numero_errado', valor:null, data:null, agendar:null, nome:'Cristian', resposta_sugerida:'Desculpa o engano e obrigado por avisar! 🙏', confianca:.92, motivo:'diz que não é a pessoa', usage:u, modelo:'teste'};
+  if(/nao (sou|tenho)|engano|numero errado/.test(t)) return {intencao:'numero_errado', valor:null, data:null, agendar:null, nome:'Cristian', resposta_sugerida:'Desculpa o engano e obrigado por avisar! 🙏', confianca:.92, motivo:'diz que não é a pessoa', usage:u, modelo:'teste', gratis:true};
   if((m = t.match(/(\d+)\s+hoje.*?(\d+)\s+dia\s+(\d+)/))){ const a = +m[1], dd = new Date(); dd.setDate(+m[3]); if(dd < new Date()) dd.setMonth(dd.getMonth() + 1);
-    return {intencao:'parcial', valor:a, data:null, agendar:{data:diaChave(dd), valor:Math.round((dv - a) * 100) / 100}, nome:null, resposta_sugerida:null, confianca:.93, motivo:'50 hoje e resto no dia', usage:u, modelo:'teste'}; }
-  if(/amanha|sexta|dia \d+/.test(t)) return {intencao:'prometeu', valor:null, data:amanha, agendar:{data:amanha, valor:dv}, nome:null, resposta_sugerida:null, confianca:.9, motivo:'promete data', usage:u, modelo:'teste'};
-  return {intencao:'duvida', valor:null, data:null, agendar:null, nome:null, resposta_sugerida:null, confianca:.5, motivo:'não ficou claro', usage:u, modelo:'teste'};
+    return {intencao:'parcial', valor:a, data:null, agendar:{data:diaChave(dd), valor:Math.round((dv - a) * 100) / 100}, nome:null, resposta_sugerida:null, confianca:.93, motivo:'50 hoje e resto no dia', usage:u, modelo:'teste', gratis:true}; }
+  if(/amanha|sexta|dia \d+/.test(t)) return {intencao:'prometeu', valor:null, data:amanha, agendar:{data:amanha, valor:dv}, nome:null, resposta_sugerida:null, confianca:.9, motivo:'promete data', usage:u, modelo:'teste', gratis:true};
+  return {intencao:'duvida', valor:null, data:null, agendar:null, nome:null, resposta_sugerida:null, confianca:.5, motivo:'não ficou claro', usage:u, modelo:'teste', gratis:true};
 }
 async function iaLe(x){
   let r;
@@ -2828,7 +2829,7 @@ async function iaLe(x){
   else { const {data, error} = await sb.functions.invoke('ia-conversas', {body:{contexto:iaContexto(x), tela:'conversa'}});
     if(error || !data || data.erro){ let m = error ? error.message : (data && data.erro) || 'sem resposta'; try{ const j = await error.context.json(); m = j.erro || m; }catch(e){} throw new Error(m); }
     r = data; }
-  IA.erro = ''; iaGasta(r.usage || {}, r.modelo);
+  IA.erro = ''; iaGasta(r.usage || {}, r.modelo, !!r.gratis);
   D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; iaTrata(x, r); salvar(); tudo();
 }
 async function iaRoda(){
@@ -2918,8 +2919,8 @@ function iaTelaCusto(){
   const dlg = $('#dlg'), dias7 = [...Array(7)].map((_, i) => diaChave(new Date(Date.now() - i * 864e5))), m = diaChave(new Date()).slice(0, 7), ms = iaMesSoma(m);
   dlg.innerHTML = `<h3>IA das conversas · custo</h3>
     ${IA.erro ? `<div class="peq" style="color:#a8261b"><b>Parada:</b> ${esc(IA.erro)} (tento de novo em alguns minutos)</div>` : ''}
-    <div class="lelista">${dias7.map(k => { const a = iaDia(k); return `<div class="lel"><label style="flex:1">${dataBR(iaIso(k))}${k === dias7[0] ? ' (hoje)' : ''}</label><b>${R4(a.r)}</b> <small>${a.n} leitura${a.n === 1 ? '' : 's'}</small></div>`; }).join('')}</div>
-    <p class="peq">Mês: <b>${R4(ms.r)}</b> em ${ms.n} leituras · dólar usado: R$ ${v2(iaDolar())} · preço por token é estimativa (confira em console.anthropic.com).</p>
+    <div class="lelista">${dias7.map(k => { const a = iaDia(k); return `<div class="lel"><label style="flex:1">${dataBR(iaIso(k))}${k === dias7[0] ? ' (hoje)' : ''}</label><b>${iaTxt(a)}</b> <small>${a.n} leitura${a.n === 1 ? '' : 's'}</small></div>`; }).join('')}</div>
+    <p class="peq">Mês: <b>${iaTxt(ms)}</b> em ${ms.n} leituras · dólar usado: R$ ${v2(iaDolar())} · preço por token é estimativa (confira em console.anthropic.com).</p>
     <div class="linha"><button class="bt" id="iaDol">MUDAR O DÓLAR</button><button class="bt" id="iaOn">${D.cfg.iaOn === false ? 'LIGAR A IA' : 'DESLIGAR A IA'}</button></div><div class="linha"><button class="bt cheio" id="iaOk">FECHAR</button></div>`;
   $('#iaOk').onclick = () => dlg.close();
   $('#iaDol').onclick = () => { const v = num(prompt('Cotação do dólar (R$):', v2(iaDolar())) || ''); if(v > 0){ D.cfg.iaDolar = v; salvar(); pintaMes(); iaTelaCusto(); } };
