@@ -1957,7 +1957,7 @@ const V_COB = ['Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que fic
   'Oi {nome}! Lembrete rápido: tem R$ {valor} do pão de mel em aberto. Qualquer coisa me chama!', 'Oi {nome}, tudo bem? Tô organizando as contas e vi R$ {valor} pendente do pão de mel. Consegue ver pra mim?'];
 const PIXLINHA = '*A CHAVE PIX ABAIXO 👇🏻👇🏻👇🏻*';   // vai no fim da mensagem que é seguida do cartão Pix (pedido dele 29/11); não vai no agradecimento
 const pixVai = cod => !!(cod || pixPronto() || D.cfg.chavePix);
-const AGD_TXT = '*SHALOM SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nOi {nome}! Tudo bem com você?\nHoje é dia {data}, que combinamos de você me enviar o pix, aguardo seu comprovante e desejo um excelente dia para você!\n{linha}';   // texto dele (29/11); o Pix vai em mensagem separada
+const AGD_TXT = '*SHALOM SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nOi {nome}! Tudo bem com você?\nHoje é dia {data}, que combinamos de você me enviar o pix, aguardo seu comprovante e desejo um excelente dia para você!\n\n{linha}';   // texto dele (29/11); o Pix vai em mensagem separada
 const V_AGD = ['Oi {nome}! Hoje é o dia que combinamos do pagamento (R$ {valor}), tudo certo?', 'Olá {nome}, tudo bem? Passando pra lembrar que hoje é o dia combinado do acerto do pão de mel: R$ {valor}.',
   'Oi {nome}! Chegou o dia combinado 😊 Fica R$ {valor} do pão de mel, consegue me passar hoje?', 'Oi {nome}, tudo bem? Hoje é o dia do pagamento que a gente combinou: R$ {valor}. Qualquer coisa me avisa!'];
 const V_PIX = [' Pode pagar no Pix: {pix}. Obrigado!', ' O Pix é {pix}. Obrigado! 🙏', ' Se for pagar, a chave Pix é {pix}. Valeu!', ' Chave Pix: {pix}. Obrigado!'];
