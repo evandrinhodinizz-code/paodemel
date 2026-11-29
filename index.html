@@ -796,11 +796,14 @@ botoes.forEach((b,i)=>b.onclick=()=>{ pags.scrollTo({left:i*pags.clientWidth,beh
 const irPara = i => { if(innerWidth<1000) pags.scrollTo({left:i*pags.clientWidth,behavior:'smooth'}); };
 
 // ===== SINAIS por cliente (28/11): "sem resposta há X" (última mensagem é dele pra mim e eu não respondi) + comprovante recebido ou não. Só leitura: não mexe no WhatsApp, sem etiqueta nova. =====
+// arquivo/foto que o cliente mandou (comprovante). PDF chega do espelho como texto "[arquivo] nome.pdf": também conta (29/11: Kelly mandou o PDF do comprovante e o app cobrou mesmo assim)
+const ehArquivoMsg = x => x.lado === 'recebida' && (x.tipo === 'image' || x.tipo === 'document' || /^\[(arquivo|imagem|foto|documento|figurinha)/i.test(x.texto || ''));
+const temComprovante = d => Object.values(MSG.m).some(x => ehArquivoMsg(x) && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid);
 function sinais(){
   const r = {}, agora = Date.now(), ocr = D.cfg.ocr || {};
   if(usuario) conversas().forEach(c => { if(!c.cli || c.arq || !c.ult || c.ult.lado !== 'recebida' || !c.ult.data) return;
     const h = (agora - Date.parse(c.ult.data)) / 36e5; if(h >= 1 && h < 72) (r[c.cli] ||= {}).semResp = h; });
-  devedores().forEach(d => { const ms = Object.values(MSG.m).filter(x => (x.tipo === 'image' || x.tipo === 'document') && x.lado === 'recebida' && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid);
+  devedores().forEach(d => { const ms = Object.values(MSG.m).filter(x => ehArquivoMsg(x) && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid);
     (r[d.cid] ||= {}).comp = !ms.length ? 'nao' : ms.some(x => ocr[x.id] && ocr[x.id].ok) ? 'lido' : 'rec'; });
   return r;
 }
@@ -1708,7 +1711,7 @@ function cobrarFila(){
 let CT = null;   // {itens:[{cid, nome, total, fila, st}], i, prox, timer, passo}
 // TODOS que devem no Espeto (pedido dele 26/11: não só os de 7+ dias), com WhatsApp, menos quem foi cobrado nos últimos "intervalo" dias
 const proxEtapa = d => { const e = etapaDe(d.cid, d); return (e ? e.n : 0) + 1; };   // 1 = 1ª msg, 2/3 = áudio, 4 = já fez as 3 (LIGAR)
-const filaTodos = () => devedores().filter(d => d.cli.tel && !ehLoja(d.cli.tel) && !prometeu(d.cid, d) && !esperaOk(d.cid) && !(D.cfg.cobrados[d.cid] && dias(D.cfg.cobrados[d.cid]) < D.cfg.intervalo));
+const filaTodos = () => devedores().filter(d => d.cli.tel && !ehLoja(d.cli.tel) && !prometeu(d.cid, d) && !esperaOk(d.cid) && !temComprovante(d) && !(D.cfg.cobrados[d.cid] && dias(D.cfg.cobrados[d.cid]) < D.cfg.intervalo));
 const passoTodos = n => TESTE ? 4000 : (n > 20 ? 180000 : 60000);
 const minTxt = ms => { const m = Math.ceil(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? m % 60 + ' min' : ''); };
 function cobrarTodos(){
