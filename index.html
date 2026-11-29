@@ -712,7 +712,7 @@ const PADRAO = {
   cfg: {
     preco: 12.5, precos: [12.5, 15, 20], custo: 3.34, chavePix: '', recebedor: '', ultimoBackup: null,
     msgCobrar: 'Oi {nome}! Tudo bem? Passando pra lembrar do pão de mel que ficou pendente: R$ {valor}. Pode pagar no Pix: {pix}. Obrigado!',
-    msgFiado: 'Oi {nome}! Anotei R$ {valor} do pão de mel ({qtd} un). Paga quando puder, no Pix: {pix}. Obrigado!',
+    msgFiado: '*SHALOM SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nOi {nome}, Evandro Diniz do sinaleiro que vendeu pra você!\n\n{linha}',
     msgCobrar2: 'Oi {nome}! Tudo certo? Só lembrando do pão de mel: ficou R$ {valor}. O Pix é {pix}. Obrigado!',
     msgCobrar3: 'Oi {nome}, passando de novo sobre o pão de mel: R$ {valor} em aberto. Consegue acertar essa semana? Pix: {pix}.',
     zapLoja: '',
@@ -1568,7 +1568,7 @@ function textoFiado(c, qtd, valor, semFixo){
   if(!c) return '';
   let modelo = D.cfg.msgFiado || PADRAO.cfg.msgFiado;
   if(!D.cfg.chavePix || semFixo) modelo = msgSemPix(modelo);   // sem chave: tira o trecho do Pix
-  return preencher(modelo, c, {valor:v2(valor), qtd, linha:'*' + qtd + 'x ' + pluralProd((produtos()[0] || {}).n) + ' = R$' + v2(valor) + '*'}).trim();
+  return preencher(modelo, c, {valor:v2(valor), qtd, linha:linhaMel('*' + qtd + 'x ' + pluralProd((produtos()[0] || {}).n) + ' = R$' + v2(valor) + '*')}).trim();
 }
 function avisaFiado(c, qtd, valor){
   if(!c || !c.tel || ehLoja(c.tel)) return;
