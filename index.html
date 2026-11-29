@@ -582,6 +582,7 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .ehero .esub{font-family:var(--mono);font-size:11px;opacity:.85}
 .espab button[data-fx]:not([data-fx=todos])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
 .espab button[data-fx=semana]::before{background:var(--verde)}.espab button[data-fx=mes]::before{background:var(--mel)}.espab button[data-fx=antigo]::before{background:var(--verm)}
+#espeto .eit .el{touch-action:pan-y;transition:transform .15s,background .15s}
 .ptrg{position:fixed;left:50%;top:78px;transform:translate(-50%,-40px);opacity:0;background:var(--tinta);color:var(--papel);font:600 11px Archivo,sans-serif;padding:7px 14px;border-radius:99px;z-index:40;pointer-events:none;transition:opacity .15s}
 .cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:10px;padding:9px 6px;font-weight:500}
 .bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
@@ -913,6 +914,7 @@ function pintaAvisos(){
     h += `<div class="bilhete"><b>O app leu as conversas:</b> ${pt.join(', ')}. <a href="#" data-le>VER E APROVAR</a></div>`; }
   okAbertos().forEach(o => h += `<div class="bilhete"><b>${esc(cliPor(o.cid).nome)}</b> ${o.p.ia ? 'disse na conversa que pagou' : 'ganhou <b>ok</b> no WhatsApp: pagou'} <b>${o.p.dito > 0.004 && o.p.dito < o.v - 0.004 ? R(o.p.dito) + '</b> (deve ' + R(o.v) + ')' : R(o.v) + '</b>'} no Pix? <a href="#" data-oks="${o.cid}">CONFIRMAR</a> · <a href="#" data-okv="${o.cid}">OUTRO VALOR</a> · <a href="#" data-okn="${o.cid}">NÃO</a></div>`);
   try{ h += iaBilhetes(); }catch(e){ console.warn('IA sino:', e.message); }
+  try{ h += confBilhete(); }catch(e){}   // exceções novas da conferência
   const semTel = devedores().filter(d => !d.cli.tel && D.clientes.some(c=>c.id===d.cid) && dias(d.maisAntiga) >= D.cfg.diasCobrar);
   if(semTel.length) h += `<div class="bilhete">Devendo e <b>sem WhatsApp</b> (fora do COBRAR HOJE): ${semTel.map(d=>esc(d.cli.nome)).join(', ')}. <a href="#" data-cli>Pôr o número</a></div>`;
   const n = (h.match(/class="bilhete"/g) || []).length;
@@ -926,6 +928,7 @@ function pintaAvisos(){
   $$('#avisos [data-okv]').forEach(a=>a.onclick=e=>{e.preventDefault(); okFim(a.dataset.okv, 'outro'); salvar(); pintaAvisos(); receber(a.dataset.okv);});
   $$('#avisos [data-okn]').forEach(a=>a.onclick=e=>{e.preventDefault(); const c=a.dataset.okn; okFim(c, 'nao'); salvar(); pintaAvisos(); toast('ok, não anotei', ()=>{ okFim(c, null); salvar(); pintaAvisos(); });});
   $$('#avisos [data-le]').forEach(a=>a.onclick=e=>{e.preventDefault(); leTela();});
+  $$('#avisos [data-conf]').forEach(a=>a.onclick=e=>{e.preventDefault(); telaConferencia();});
   $$('#avisos [data-fila]').forEach(a=>a.onclick=e=>{e.preventDefault(); cobrarFila();});
   iaLigaSino();
 }
@@ -1053,6 +1056,14 @@ function pintaAgend(){   // aba AGENDADO (pedido dele 26/11): quem prometeu paga
     toast('agendamento cancelado: volta pro COBRAR TODOS', () => { D.cfg.promessas = {...D.cfg.promessas, [cid]:ant}; salvar(); tudo(); }); });
 }
 const ABERTAS_ESP = new Set();   // linhas abertas continuam abertas quando o app se atualiza sozinho (10 s)
+// STATUS DA COBRANÇA (ideia 2, 29/11): última mensagem nossa ao cliente: na fila / enviada / entregue / lida / respondeu / não saiu
+function statusCob(d){
+  if(!(D.cfg.cobrados || {})[d.cid]) return '';
+  const ms = Object.values(MSG.m).filter(m => cliDaMsg(m) === d.cid).sort((a, b) => a.data < b.data ? -1 : 1), env = ms.filter(m => m.lado === 'enviada' && ['text', 'pix', 'audio'].includes(m.tipo)).pop(); if(!env) return '';
+  const resp = ms.filter(m => m.lado === 'recebida' && m.data > env.data && !ehArquivoMsg(m)).pop(), h = Math.max(0, (Date.now() - Date.parse(env.data)) / 36e5), q = h < 24 ? Math.round(h) + 'h' : Math.round(h / 24) + 'd', e = String(env.entrega || '');
+  const st = resp ? 'respondeu' : (e === 'read' || e === 'lida') ? 'lida ✓✓' : e === 'delivered' ? 'entregue ✓✓' : e.startsWith('failed') ? 'não saiu' : e === 'fila' ? 'na fila' : 'enviada ✓';
+  return '<span class="sgn' + (e.startsWith('failed') ? ' av' : resp ? ' ok' : '') + '">cobrança ' + st + ' · ' + q + '</span>';
+}
 function pintaEspeto(){
   const todos = devedores(), total = todos.reduce((s,d)=>s+d.total,0), dn = D.cfg.diasNovo||7, dr = D.cfg.diasRisco||30;
   const cont = {todos:todos.length, semana:0, mes:0, antigo:0}; todos.forEach(d=>cont[periodoD(d)]++);
@@ -1066,12 +1077,12 @@ function pintaEspeto(){
       && (!filtro || d.cli.nome.toLowerCase().includes(filtro) || (dig.length>=3 && String(d.cli.tel||'').includes(dig))))
     .sort((a,b)=> velhos ? (a.maisAntiga<b.maisAntiga?-1:1) : (a.maisAntiga<b.maisAntiga?1:-1))
     .sort((a,b)=> ({semana:0, mes:1, antigo:2})[periodoD(a)] - ({semana:0, mes:1, antigo:2})[periodoD(b)]);   // semana primeiro, depois o mês, depois os mais antigos
-  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'}${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
+  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'} · deslize a linha: ← cobrar · → recebi${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
    + (() => { const ft = filaTodos(); return CT ? `<button class="bt cheio cttopo" id="cobTodos">${esc(resumoTodos().txt)} ›</button>` : ft.length ? `<button class="bt cheio cttopo" id="cobTodos">COBRAR TODOS · ${ft.length} · ${R(ft.reduce((s,d)=>s+d.total,0))}</button>` : ''; })()
    + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb"><div class="elin ecol"><span>NOME</span><span>TELEFONE</span><span>DIAS</span><span>VALOR</span></div>` : '';
       const n=dias(d.maisAntiga), et=etapaDe(d.cid, d), lig = et && et.n>=3, pm = prometeu(d.cid, d), pa = (D.cfg.pixAbertos || {})[d.cid];
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
-      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
+      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${statusCob(d)}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
       <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button><button data-edita="${d.cid}">EDITAR</button><button data-apaga="${d.cid}">APAGAR</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div></div></div>`
    : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Espeto vazio.<br>Ninguém devendo.'}</div>`)
    + pintaPend();
@@ -1089,6 +1100,15 @@ function pintaEspeto(){
   $$('#espeto [data-conv]').forEach(b=>b.onclick=()=>{ const cid = b.dataset.conv; if(ponteZap() && sb && usuario) COBRA = {cid, fila:false}; abreCobranca(cid); });
 }
 $('#espbusca').oninput = pintaEspeto;
+// DESLIZAR A LINHA (ideia 1, 29/11): ← cobrar · → recebi (abre a mesma tela do botão; nada é enviado sem você confirmar)
+(() => { const el = $('#espeto'); if(!el) return; let x0 = 0, y0 = 0, row = null, dx = 0, trav = false;
+  const solta = r => { r.style.transform = ''; r.style.background = ''; };
+  el.addEventListener('touchstart', e => { const r = e.target.closest('.eit .el'); row = r && !e.target.closest('button,a') ? r : null; if(!row) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; trav = false; }, {passive:true});
+  el.addEventListener('touchmove', e => { if(!row) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if(!trav && Math.abs(my) > Math.abs(mx) + 6){ solta(row); row = null; return; } if(Math.abs(mx) > 12) trav = true; if(!trav) return;
+    dx = mx; row.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)'; row.style.background = dx < 0 ? '#efcdc7' : '#cfe3d2'; }, {passive:true});
+  el.addEventListener('touchend', () => { if(!row) return; const r = row, it = r.closest('.eit'), cid = it && it.dataset.nota; row = null; solta(r); if(trav && Math.abs(dx) > 90 && cid){ if(dx < 0) cobrar(cid); else receber(cid); } dx = 0; });
+  el.addEventListener('touchcancel', () => { if(row){ solta(row); row = null; } });
+})();
 // toque no nome/número (lista "pendente sem valor" e CONFERIR) = abre a conversa da pessoa, pra ver o caso dela
 const lkCli = (cid, txt) => `<a href="#" class="vc" data-vcc="${esc(cid)}">${txt}</a>`;   // PADRÃO (pedido dele 26/11): todo nome/número de lista é link pra conversa da pessoa
 const lkTel = (tel, txt) => `<a href="#" class="vc" data-vct="${esc(tel)}">${txt}</a>`;
@@ -1275,6 +1295,13 @@ function lucroDias(m){
 const temaEscuro = () => { try{ return localStorage.getItem('paodemel_tema') === 'escuro'; }catch(e){ return false; } };
 function aplicaTema(){ document.documentElement.classList.remove('escuro'); }   // o tema escuro vale só pro cartão da aba MÊS (pedido dele 28/11)
 aplicaTema();
+// SEQUÊNCIA NA META (ideia 5, 29/11): dias de trabalho seguidos (sem contar domingo) com lucro >= meta; hoje só conta se já bateu
+function seqMeta(){
+  const meta = metaDia(), hj = new Date(), L2 = {...lucroDias(mesLocal(new Date(hj.getFullYear(), hj.getMonth() - 1, 15))), ...lucroDias(mesLocal(hj))}; let n = 0;
+  for(let i = 0; i < 70; i++){ const d = new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - i); if(d.getDay() === 0) continue; const l = L2[diaChave(d)];
+    if(l !== undefined && l >= meta){ n++; continue; } if(i === 0) continue; break; }
+  return n;
+}
 const MV = {off:0, sel:null};
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'], DSEM = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function pintaMes(){
@@ -1296,7 +1323,7 @@ function pintaMes(){
   const h = resumoHoje();
   $('#mes').innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}">
     <div class="mc-nav"><button id="mcP" aria-label="mês anterior">‹</button><b>${MESES[mo]} ${y}</b><button id="mcN" aria-label="próximo mês" ${atual ? 'disabled style="opacity:.25"' : ''}>›</button></div>
-    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div></div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
+    <div class="mc-top"><div><div class="mc-lb">Sobrou no mês</div><div class="mc-big">${R(a.lucro)}</div>${seqMeta() >= 1 ? `<div class="mc-lb">🔥 ${seqMeta()} ${seqMeta() === 1 ? 'dia' : 'dias'} seguidos na meta</div>` : ''}</div><button class="mc-pill" id="btMeta">🎯 meta ${Rmil(metaDia())}/dia</button></div>
     <div class="mc-g">${['seg','ter','qua','qui','sex','sáb','dom'].map(d => `<span>${d}</span>`).join('')}${cel}</div>
     ${det}
     <div class="mc-lg"><span><s style="background:${CORM.v[2]}"></s>meta batida</span><span><s style="background:${CORM.a[2]}"></s>80% ou mais</span><span><s style="background:${CORM.n[2]}"></s>60 a 80%</span><span><s style="background:${CORM.r[2]}"></s>abaixo de 60%</span></div>
@@ -1306,13 +1333,14 @@ function pintaMes(){
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
     ${(() => { const hj = iaDia(diaChave(agora)), ms = iaMesSoma(m), ne = Object.values(D.cfg.numErrado || {}).filter(x => String(x.em).slice(0, 7) === m).length;
       return `<div class="mc-cards" id="iaCard" style="margin-top:14px;cursor:pointer"><div><span class="mc-lb">🤖 IA hoje${IA.erro ? ' ⚠' : D.cfg.iaOn === false ? ' (off)' : ''}</span><b>${iaTxt(hj)}</b><span class="mc-lb">${hj.n} leitura${hj.n === 1 ? '' : 's'}</span></div><div><span class="mc-lb">IA no mês</span><b>${iaTxt(ms)}</b><span class="mc-lb">${ms.n} leituras</span></div><div><span class="mc-lb">Nº errado (mês)</span><b>${ne}</b></div></div>`; })()}
+    <button class="bt" id="btConf" style="width:100%;margin-top:16px;display:flex;justify-content:space-between;padding:12px 14px"><span>Conferência (o app errou?)</span><b style="color:${CF && CF.r ? (CF.r.n ? '#a8261b' : '#1f7a3a') : 'inherit'}">${CF && CF.r ? (CF.r.n ? CF.r.n + ' pra ver' : 'tudo certo ✓') : 'conferir'} ›</b></button>
     <button class="bt cheio" id="btAgora" style="width:100%;margin-top:16px">Cobrar agora · ${autoCobFila().length} pendentes · ${autoMonta(diaChave(new Date())).filter(x => x.tipo === 'agd').length} agendados</button>
     <button class="bt" id="btAgdM" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Aviso dos agendados às 8h</span><b style="color:${agdManhaOn() ? '#1f7a3a' : '#a8261b'}">${agdManhaOn() ? 'LIGADO' : 'DESLIGADO'}</b></button>
     <button class="bt" id="btAuto" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
     <div class="mc-tema"><button id="tmC" class="${temaEscuro() ? '' : 'on'}">☀️ Tema claro</button><button id="tmE" class="${temaEscuro() ? 'on' : ''}">🌙 Tema escuro</button></div>
     <button class="bt cheio" id="btNeg" style="width:100%;margin-top:10px">Análise do negócio ›</button>
     <div class="mc-lb" style="margin-top:10px">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão. O exato vem com o extrato do banco.</div></div>`;
-  $('#iaCard').onclick = iaTelaCusto; $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgdM').onclick = () => { D.cfg.agdManha = !agdManhaOn(); salvar(); toast('aviso dos agendados às 8h ' + (agdManhaOn() ? 'LIGADO' : 'DESLIGADO')); pintaMes(); }; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
+  $('#iaCard').onclick = iaTelaCusto; $('#btConf').onclick = telaConferencia; $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgdM').onclick = () => { D.cfg.agdManha = !agdManhaOn(); salvar(); toast('aviso dos agendados às 8h ' + (agdManhaOn() ? 'LIGADO' : 'DESLIGADO')); pintaMes(); }; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
   $('#mes').querySelectorAll('.mc-d:not(.off)').forEach(b => b.onclick = () => { MV.sel = b.dataset.k; pintaMes(); });
   if($('#mcVer')) $('#mcVer').onclick = e => { e.preventDefault(); telaResumoDia(MV.sel); };
   $('#btMeta').onclick = () => { const v = prompt('Meta de lucro por dia (R$):', metaDia()); if(v === null) return; const n = num(v); if(!(n > 0)) return toast('valor inválido'); D.cfg.metaDia = n; salvar(); pintaMes(); };
@@ -1591,7 +1619,7 @@ function avisaFiado(c, qtd, valor){
 // 1 mensagem só (agradece + contador) em vez de 2: o WhatsApp do PC tem limite por hora e 2 por venda enche o cliente.
 const FID0 = {on:true, contador:false, meta:10, premio:'1 pão de mel de brinde',
   msgAg:'*SHALOM, SHALOM DELÍCIAS CASEIRAS 🕊️*\n\nagradecemos a sua confiança, {nome}! 🙏\nQueremos seu feedback mais tarde!',
-  msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁',
+  msgPed:'Esse foi o seu pedido {n} de {meta}. Faltam {faltam} pra você ganhar {premio}! 🎁\n{carimbos}',
   msgGanhou:'Parabéns! Você completou {meta} pedidos e ganhou {premio}! 🎉 Fala com a gente pra receber.'};
 function fid(){ return {...FID0, ...(D.cfg.fidel || {})}; }
 function pedidosDe(cid){   // 1 pedido = 1 cupom (vendas do mesmo cliente na mesma hora); fiado só conta depois de pago
@@ -1915,7 +1943,7 @@ function resumoDia(k){
 }
 function textoResumo(r){
   const dif = r.mLucro != null && r.mLucro > 0 ? ' (' + (r.lucro >= r.mLucro ? '+' : '') + Math.round((r.lucro / r.mLucro - 1) * 100) + '% vs média)' : '';
-  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
+  return `Lucro ${R(r.lucro)}${dif} · ${r.paes} pães em ${r.cupons} pedidos · recebido ${R(r.naHora + r.deFiado)} · fiado novo ${R(r.forma.fiado)} · a receber ${R(r.pendente)}${(() => { const p = r.porHora.reduce((b, v, i) => v > b[1] ? [i, v] : b, [0, 0]); return p[1] > 0 ? ' · pico às ' + p[0] + 'h' : ''; })()}${r.pph ? ' · ' + r.pph.toFixed(1).replace('.', ',') + ' pães/h' : ''}`;
 }
 async function notificaFecha(r, extra){
   const corpo = textoResumo(r) + (extra ? ' · ' + extra : '');
@@ -1985,7 +2013,7 @@ function autoTexto(tipo, c, d, cod){   // texto já preenchido (cod = vai o cód
   const f = fid(), meta = f.meta || 10, ex = d ? {valor:v2(d.total), qtd:d.qtd, linha:linhaDivida(d), data:dataBR(hoje())} : {};
   const comPix = banco => { const t = pick(banco); return t.includes('{pix}') ? msgSemPix(t) : t; };   // o Pix vai em mensagem separada (enviaPixDepois), nunca dentro do texto
   const ped = () => { const n = pedidosDe(c.id), ganhou = n > 0 && n % meta === 0, nc = ganhou ? meta : (n % meta) || meta;
-    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
+    return (ganhou ? f.msgGanhou : f.msgPed).replace(/\{carimbos\}/g, '🍯'.repeat(nc) + '▫️'.repeat(Math.max(0, meta - nc))).replace(/\{n\}/g, nc).replace(/\{meta\}/g, meta).replace(/\{faltam\}/g, meta - nc).replace(/\{premio\}/g, f.premio); };
   let t;
   if(tipo === 'cob'){ ex.linha = linhaMel(ex.linha); } if(tipo === 'cob') t = comPix(D.cfg.msgCobrar !== PADRAO.cfg.msgCobrar ? [D.cfg.msgCobrar] : V_COB);   // pedido dele 29/11: a 1ª cobrança é SÓ a mensagem dele (☰ > Mensagens de cobrança), sem variações; o Pix vai junto
   else if(tipo === 'agd'){ t = AGD_TXT; ex.linha = linhaMel(ex.linha); }
@@ -2947,6 +2975,129 @@ function iaTelaCusto(){
   $('#iaDol').onclick = () => { const v = num(prompt('Cotação do dólar (R$):', v2(iaDolar())) || ''); if(v > 0){ D.cfg.iaDolar = v; salvar(); pintaMes(); iaTelaCusto(); } };
   $('#iaOn').onclick = () => { D.cfg.iaOn = D.cfg.iaOn === false; salvar(); pintaMes(); iaTelaCusto(); };
   if(!dlg.open) dlg.showModal();
+}
+// ===== CONFERÊNCIA (camada 3 "auditor", pedido dele 29/11): tela que PROVA que o app não errou, com contador por tipo de erro e só as exceções na lista.
+// Roda ao abrir o app (PC com extensão) e a cada 30 min; o resultado resumido vai em D.cfg.conferencia (a função resumo-ntfy manda "tudo certo"/"N coisas" 1x/dia). Nunca manda mensagem a cliente; dinheiro só muda com confirmação dele.
+var CF = {r:null, fx:{}};   // var (e não const): pintaAvisos/pintaMes rodam antes deste trecho e usam CF
+const cfVisto = () => D.cfg.confVisto || {};
+const cfKey = (...a) => a.join('|');
+function cfTextos(cid){   // últimas mensagens recebidas do cliente, pra entender "50 hoje e 12 dia 2"
+  return Object.values(MSG.m).filter(m => m.lado === 'recebida' && cliDaMsg(m) === cid && m.texto && Date.now() - Date.parse(m.data) < 15 * 864e5).sort((a, b) => a.data < b.data ? 1 : -1).slice(0, 6).map(m => m.texto);
+}
+function conferencia(){
+  const agora = Date.now(), cf = D.cfg, vis = cfVisto(), itens = [], fx = {}, ocr = cf.ocr || {}, nome = cid => esc((cliPor(cid) || {}).nome || '?');
+  const MIN = 60000, DIA = 864e5, devs = devedores(), arqs = Object.values(MSG.m).filter(ehArquivoMsg);
+  const add = (id, rot, dica, lista, info) => { lista = lista.filter(x => !vis[x.key]); lista.forEach(x => { if(x.fix) fx[x.key] = x.fix; }); itens.push({id, rot, dica, lista, info:info || null, n:lista.length + (info ? info.filter(i => !i.ok).length : 0)}); };
+  const dt = iso => { const d = new Date(iso); return dataBR(iso) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  // (a) cobrado DEPOIS de mandar comprovante/arquivo (caso Kelly 29/11)
+  const A = [], vA = new Set();
+  autoLog().forEach(x => { if(!/^(cob\d|agd)$/.test(x.tipo || '') || x.ok === false || !x.cid) return; const t = Date.parse(x.t); if(agora - t > 7 * DIA || vA.has(x.cid)) return;
+    const m = arqs.filter(f => cliDaMsg(f) === x.cid && Date.parse(f.data) < t && Date.parse(f.data) > t - 3 * DIA).pop(); if(!m) return; vA.add(x.cid);
+    A.push({key:cfKey('a', x.cid, x.t), html:`${lkCli(x.cid, nome(x.cid))}: mandou arquivo ${dt(m.data)} e foi cobrado ${dt(x.t)}`}); });
+  add('a', 'Cobrados depois de mandar comprovante', 'cobrança que saiu depois de o cliente mandar foto/PDF (últimos 7 dias)', A);
+  // (b) pagamento sem etiqueta Pago / ainda com pendente (mesma regra de converge())
+  const pagoE = Object.values(ZC.etq).find(e => /^pago$/i.test((e.nome || '').trim())), B = [], vB = new Set();
+  if(Object.keys(ZC.conv).length) D.pagamentos.slice().sort((a, b) => a.data < b.data ? 1 : -1).forEach(p => { if(agora - Date.parse(p.data) > 7 * DIA || agora - Date.parse(p.data) < 15 * MIN || vB.has(p.cli)) return; vB.add(p.cli);
+    const cl = cliPor(p.cli); if(!cl || !cl.tel || ehLoja(cl.tel) || deve(p.cli) > 0.004) return;
+    const z = Object.values(ZC.conv).find(x => chaveTel(x.tel) === chaveTel(cl.tel)); if(!z) return;
+    const tem = (z.etiquetas || []).map(id => ZC.etq[id]).filter(Boolean), falta = !!pagoE && !tem.some(e => e.id === pagoE.id), sobra = tem.some(ehCobrar); if(!falta && !sobra) return;
+    B.push({key:cfKey('b', p.id), html:`${lkCli(p.cli, nome(p.cli))}: pagou ${R(p.valor)} em ${dataBR(p.data)} · ${falta ? 'sem a etiqueta Pago' : ''}${falta && sobra ? ' e ' : ''}${sobra ? 'ainda com pendente' : ''}`, fixRot:'CORRIGIR ETIQUETA',
+      fix:() => { const zap = {...(cf.leZap || {})}; zap[z.tel] = {...(zap[z.tel] || {}), ...(falta ? {pago:1} : {}), ...(sobra ? {tira:1} : {})}; cf.leZap = zap; salvar(); leZapRoda(); toast('pedido: o PC acerta a etiqueta no WhatsApp'); }}); });
+  add('b', 'Pagou sem a etiqueta Pago (ou ainda "pendente")', 'só etiqueta do WhatsApp; corrigir é seguro (o PC faz)', B);
+  // (c) pagamento sem agradecimento (espera 30 min; o app agradece 1 a cada 3 min)
+  const C = [];
+  if(cf.agradece !== false) semAgradecer().forEach(x => { if(x.p){ if(agora - Date.parse(x.p.data) < 30 * MIN) return; C.push({key:cfKey('c', x.p.id), html:`${lkCli(x.p.cli, nome(x.p.cli))}: pagou ${R(x.p.valor)} em ${dataBR(x.p.data)} e não recebeu o obrigado`}); }
+    else if(x.m && agora - Date.parse(x.m.data) > 30 * MIN) C.push({key:cfKey('c', 'ok', x.m.id), html:`${x.c.cli ? lkCli(x.c.cli, esc(x.c.titulo)) : lkTel(x.c.tel, esc(x.c.titulo))}: mandou comprovante ${dt(x.m.data)} e não recebeu o obrigado`}); });
+  add('c', 'Pagamentos sem agradecimento', 'o botão AGRADECER OS QUE FALTAM fica em Recebimentos (manda mensagem: só você aperta)', C);
+  // (d) baixa em dobro: mesmo cliente, mesmo valor, até 10 min de diferença
+  const Dd = [], porC = {}; D.pagamentos.forEach(p => (porC[p.cli] ||= []).push(p));
+  Object.entries(porC).forEach(([cid, ps]) => { ps.sort((a, b) => a.data < b.data ? -1 : 1); const usado = new Set();
+    for(let i = 0; i < ps.length; i++) for(let j = i + 1; j < ps.length; j++){ const a = ps[i], b = ps[j]; if(usado.has(b.id) || usado.has(a.id) || agora - Date.parse(b.data) > 30 * DIA) continue;
+      if(Math.abs(Date.parse(b.data) - Date.parse(a.data)) > 10 * MIN || Math.abs(a.valor - b.valor) > 0.005) continue; usado.add(b.id);
+      const rem = /^pix-/.test(a.id) && !/^pix-/.test(b.id) ? b : /^pix-/.test(b.id) && !/^pix-/.test(a.id) ? a : b;
+      Dd.push({key:cfKey('d', a.id, b.id), html:`${lkCli(cid, nome(cid))}: 2 pagamentos de ${R(a.valor)} em ${dt(a.data)} e ${dt(b.data)} (ids ${esc(String(a.id).slice(0, 14))} e ${esc(String(b.id).slice(0, 14))})`, fixRot:'APAGAR 1 (pede ok)',
+        fix:() => { if(!confirm(`${(cliPor(cid) || {}).nome}: apagar 1 dos 2 pagamentos de ${R(a.valor)}? O cliente passa a dever ${R(deve(cid) + rem.valor)} (dá pra desfazer logo depois).`)) return;
+          const ant = D.pagamentos.slice(), antOk = cf.okPend && cf.okPend[cid] ? {...cf.okPend[cid]} : null;
+          D.pagamentos = D.pagamentos.filter(p => p.id !== rem.id);
+          if(/^ok-/.test(rem.id) && cf.okPend && cf.okPend[cid]) cf.okPend = {...cf.okPend, [cid]:{...cf.okPend[cid], fim:'nao'}};   // senão curaPagamentos() recria a baixa
+          iaLicao('Baixa em dobro: 2 pagamentos iguais do mesmo cliente em minutos (ok- e pix-): vale 1 só, o pix- é o real.');
+          salvar(); tudo(); toast('baixa duplicada apagada', () => { D.pagamentos = ant; if(antOk) cf.okPend = {...cf.okPend, [cid]:antOk}; salvar(); tudo(); }); }}); } });
+  add('d', 'Baixas em dobro', 'mesmo cliente e mesmo valor em até 10 min (últimos 30 dias); apagar pede ok e dá pra desfazer', Dd);
+  // (e) agendado com valor diferente da dívida real (caso (41) 9798-9749: "50 hoje e 12 dia 2" agendado com R$ 62,50)
+  const E = [];
+  Object.entries(cf.promessas || {}).forEach(([cid, pr]) => { const d = devs.find(x => x.cid === cid); if(!d || !pr) return;
+    const ef = pr.valor > 0 ? pr.valor : d.total, textos = [pr.txt || '', ...cfTextos(cid)].map(semAc); let a = 0;
+    for(const tx of textos){ const m = tx.match(/(\d+(?:[.,]\d+)?)\s*(?:reais|r\$)?\s*(?:hoje|agora)\b(.*)/); if(m && /dia \d+|resto|outro|depois|amanha|semana|sexta|sabado|segunda|terca|quarta|quinta/.test(m[2])){ a = num(m[1]); break; } }
+    let certo = null; if(a > 0 && a < d.total - 0.004) certo = Math.round((d.total - a) * 100) / 100; if(ef > d.total + 0.01) certo = d.total;
+    if(certo == null || Math.abs(ef - certo) < 0.01) return;
+    E.push({key:cfKey('e', cid, pr.ate, ef), html:`${lkCli(cid, nome(cid))}: agendado ${dataBR(pr.ate)} por ${R(ef)}, mas a conta certa é ${R(certo)} (deve ${R(d.total)}${a > 0 ? '; falou "' + v2(a) + ' hoje" e o resto depois' : ''})`, fixRot:'AJUSTAR PRA ' + R(certo),
+      fix:() => { if(!confirm(`${(cliPor(cid) || {}).nome}: mudar o agendado de ${R(ef)} pra ${R(certo)}? (não mexe em pagamento)`)) return;
+        const ant = cf.promessas[cid]; cf.promessas = {...cf.promessas, [cid]:{...ant, valor:certo}};
+        iaLicao('"X hoje e Y depois" = pagamento parcial de X + agendado só do RESTO (dívida − X), nunca o valor cheio da dívida.');
+        salvar(); tudo(); toast('agendado ajustado pra ' + R(certo), () => { cf.promessas = {...cf.promessas, [cid]:ant}; salvar(); tudo(); }); }}); });
+  add('e', 'Agendados com valor diferente da dívida', 'compara o valor agendado com a dívida e com o que o cliente falou (ex.: "50 hoje e 12 dia 2")', E);
+  // (f) devedor mandou arquivo e não tem leitura nem pergunta no sino
+  const F = [];
+  devs.forEach(d => { const sem = arqs.filter(f => cliDaMsg(f) === d.cid && f.data >= d.maisAntiga && agora - Date.parse(f.data) < 14 * DIA && agora - Date.parse(f.data) > 10 * MIN && !ocr[f.id]); if(!sem.length) return;
+    if((cf.okPend && cf.okPend[d.cid] && !cf.okPend[d.cid].fim) || Object.values(cf.iaFila || {}).some(i => i.cid === d.cid)) return;
+    const u = sem[sem.length - 1];
+    F.push({key:cfKey('f', d.cid, u.id), html:`${lkCli(d.cid, nome(d.cid))} (deve ${R(d.total)}): mandou arquivo ${dt(u.data)} e ninguém leu nem perguntou`, fixRot:'PERGUNTAR NO SINO',
+      fix:() => { cf.okPend = {...(cf.okPend || {}), [d.cid]:{valor:d.total, dito:0, desde:hoje(), fim:null, ia:1}}; salvar(); tudo(); toast('o sino vai perguntar se pagou'); }}); });
+  add('f', 'Devedores com arquivo sem leitura nem pergunta', 'mandou foto/PDF e o app não leu o valor nem perguntou; perguntar no sino não mexe em dinheiro', F);
+  // (g) recebimentos: soma direta × bloco Recebimentos × aba Mês
+  const hj = new Date(new Date().setHours(0, 0, 0, 0)), seg = new Date(hj); seg.setDate(hj.getDate() - (hj.getDay() + 6) % 7);
+  const ini = new Date(hj.getFullYear(), hj.getMonth(), 1), mm = mesLocal(hj), soma = d0 => D.pagamentos.filter(p => new Date(p.data) >= d0).reduce((s, p) => s + p.valor, 0), rs = recebidoDesde(seg), rm = recebidoDesde(ini), a = resumoMes(mm);
+  const gastos = Object.entries(cf.gastos || {}).filter(([k]) => k.slice(0, 7) === mm).reduce((s, [, g]) => s + g.reduce((t, x) => t + x.valor, 0), 0), cal = Object.values(lucroDias(mm)).reduce((s, x) => s + x, 0), conta = rm.total - a.custo - gastos;
+  const lin = (rot, v1, v2_, n2) => ({ok:Math.abs(v1 - v2_) < 0.01, txt:`${rot}: ${R(v1)} × ${n2} ${R(v2_)} ` + (Math.abs(v1 - v2_) < 0.01 ? '· bate ✓' : '· DIFERENÇA ' + R(v1 - v2_))});
+  const G = [lin('Fiado recebido na semana', soma(seg), rs.fiado, 'Recebimentos'), lin('Fiado recebido no mês', soma(ini), rm.fiado, 'Recebimentos'), lin('Fiado recebido no mês', soma(ini), a.recebFiado, 'aba Mês'), lin('Lucro do mês (calendário)', cal, conta, 'recebido − custo − gastos ='),
+    {ok:true, txt:`"Sobrou no mês" da aba Mês: ${R(a.lucro)} (conta diferente do calendário: não tira os gastos, R$ ${v2(gastos)}, e só conta o fiado das vendas do mês que já foi pago)`}];
+  add('g', 'Recebimentos: semana, mês e lucro', 'soma dos pagamentos × bloco Recebimentos × aba Mês', [], G);
+  // (h) mensagens que falharam ou ficaram na fila há mais de 2 h
+  const H = Object.values(MSG.m).filter(m => m.lado === 'enviada' && agora - Date.parse(m.data) < 3 * DIA && !(cf.msgsOcultas || {})[m.id] && (String(m.entrega || '').startsWith('failed') || (m.entrega === 'fila' && agora - Date.parse(m.data) > 2 * 36e5)))
+    .filter(m => !Object.values(MSG.m).some(o => o.lado === 'enviada' && o.tel === m.tel && o.texto === m.texto && o.data > m.data && !String(o.entrega || '').startsWith('failed') && o.entrega !== 'fila'))
+    .map(m => ({key:cfKey('h', m.id), html:`${m.cli ? lkCli(m.cli, nome(m.cli)) : lkTel(m.tel, esc(telBonito(m.tel) || m.tel))} · ${dt(m.data)} · ${m.entrega === 'fila' ? 'parada na fila há mais de 2 h' : esc(String(m.entrega).replace(/^failed:?/, '') || 'falhou')} · "${esc(String(m.texto || '').slice(0, 40))}"`}));
+  add('h', 'Mensagens que falharam ou pararam na fila', 'últimos 3 dias; reenviar é com você (é mensagem pra cliente)', H);
+  // (i) número errado ainda tratado como devedor
+  const I = [];
+  Object.entries(cf.numErrado || {}).forEach(([k, x]) => { const cid = x.cid, mot = [];
+    if(cid && cf.promessas && cf.promessas[cid]) mot.push('ainda tem agendado');
+    const c = conversas().find(y => (cid && y.cli === cid) || chaveTel(y.tel) === chaveTel(x.tel)); if(c && c.etqs.some(ehCobrar)) mot.push('ainda com etiqueta pendente');
+    if(cid && autoLog().some(l => l.cid === cid && /^(cob|agd)/.test(l.tipo || '') && l.ok !== false && l.t > x.em)) mot.push('foi cobrado depois de avisar');
+    if(!mot.length) return;
+    I.push({key:cfKey('i', k, mot.join()), html:`${cid ? lkCli(cid, esc(x.quem)) : esc(x.quem)}: número errado anotado, mas ${mot.join(' e ')}`, fixRot:'TIRAR DA COBRANÇA',
+      fix:() => { if(cid && cf.promessas && cf.promessas[cid]){ const p = {...cf.promessas}; delete p[cid]; cf.promessas = p; } if(c && c.etqs.some(ehCobrar) && c.z){ cf.leZap = {...(cf.leZap || {}), [c.z.tel]:{...((cf.leZap || {})[c.z.tel] || {}), tira:1}}; leZapRoda(); }
+        salvar(); tudo(); toast('tirado da cobrança'); }}); });
+  add('i', 'Número errado ainda tratado como devedor', 'agendado, etiqueta pendente ou cobrança depois do aviso de número errado', I);
+  CF.fx = fx;
+  return {em:hoje(), n:itens.reduce((s, x) => s + x.n, 0), itens, keys:itens.flatMap(x => x.lista.map(l => l.key))};
+}
+function confRoda(){
+  if(!usuario) return;
+  try{ CF.r = conferencia(); }catch(e){ console.warn('conferência:', e.message); return; }
+  const r = CF.r, txt = r.n ? `Conferência: ${r.n} coisa${r.n === 1 ? '' : 's'} pra ver (${r.itens.filter(x => x.n).map(x => x.id + ':' + x.n).join(' ')})` : 'Conferência: tudo certo ✓', ant = D.cfg.conferencia;
+  if(EXT || TESTE){ if(!ant || ant.txt !== txt || Date.now() - Date.parse(ant.em) > 36e5){ D.cfg.conferencia = {em:r.em, n:r.n, txt}; salvar(); } }   // sobe pra nuvem: o aviso diário (ntfy) lê daqui
+  pintaAvisos();
+}
+setInterval(confRoda, TESTE ? 60000 : 30 * 60000); setTimeout(confRoda, TESTE ? 3500 : 45000);
+function confBilhete(){
+  if(!CF || !CF.r || !CF.r.n) return '';
+  const vis = D.cfg.confSino || {}, novas = CF.r.keys.filter(k => !vis[k]).length; if(!novas) return '';
+  return `<div class="bilhete"><b>Conferência:</b> ${novas} coisa${novas === 1 ? '' : 's'} nova${novas === 1 ? '' : 's'} pra ver. <a href="#" data-conf>ABRIR</a></div>`;
+}
+function telaConferencia(){
+  const dlg = $('#dlg'); CF.r = conferencia(); const r = CF.r;
+  D.cfg.confSino = Object.fromEntries(r.keys.map(k => [k, 1]));   // o sino só avisa de exceção nova
+  const cor = n => n ? '#a8261b' : '#1f7a3a', hh = new Date(r.em);
+  const pinta = x => `<div style="margin-top:14px;border-top:1px solid var(--c-line);padding-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:14px">${esc(x.rot)}</b><b style="font-size:20px;color:${cor(x.n)}">${x.n ? x.n : '✓ 0'}</b></div><div class="mc-lb">${esc(x.dica)}</div>
+    ${(x.info || []).map(l => `<div style="font-size:13px;margin-top:5px;color:${l.ok ? 'var(--c-fg)' : '#a8261b'}">${l.ok ? '' : '⚠ '}${esc(l.txt)}</div>`).join('')}
+    ${x.lista.slice(0, 8).map(l => `<div style="font-size:13px;margin-top:7px;padding:8px;background:var(--c-panel);border-radius:10px">${l.html}<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">${l.fix ? `<button class="bt cheio" data-cffix="${esc(l.key)}" style="padding:5px 10px;font-size:12px">${esc(l.fixRot || 'CORRIGIR')}</button>` : ''}<button class="bt" data-cfvi="${esc(l.key)}" style="padding:5px 10px;font-size:12px">JÁ VI</button></div></div>`).join('')}${x.lista.length > 8 ? `<div class="mc-lb" style="margin-top:6px">e mais ${x.lista.length - 8}</div>` : ''}</div>`;
+  dlg.innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}" style="margin:0;box-shadow:none;max-height:80vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Conferência</b><button class="bt" id="cfX" style="padding:5px 12px">FECHAR</button></div>
+    <div class="mc-big" style="font-size:28px;color:${cor(r.n)}">${r.n ? r.n + ' coisa' + (r.n === 1 ? '' : 's') + ' pra ver' : 'Tudo certo ✓'}</div><div class="mc-lb">conferido às ${String(hh.getHours()).padStart(2, '0')}:${String(hh.getMinutes()).padStart(2, '0')}${EXT || TESTE ? '' : ' · no celular vale só o que a nuvem tem; o PC confere tudo'} · <a href="#" id="cfDe">conferir de novo</a></div>
+    ${r.itens.map(pinta).join('')}</div>`;
+  $('#cfX').onclick = () => dlg.close(); $('#cfDe').onclick = e => { e.preventDefault(); telaConferencia(); };
+  dlg.querySelectorAll('[data-cffix]').forEach(b => b.onclick = () => { const f = CF.fx[b.dataset.cffix]; if(f){ f(); setTimeout(telaConferencia, 300); } });
+  dlg.querySelectorAll('[data-cfvi]').forEach(b => b.onclick = () => { D.cfg.confVisto = {...cfVisto(), [b.dataset.cfvi]:hoje()}; salvar(); telaConferencia(); });
+  salvar(); if(!dlg.open) dlg.showModal(); pintaAvisos(); pintaMes();
 }
 function conversas(){
   const g = {}, apg = D.cfg.zapApagou || {};   // apagou/limpou pelo app: mensagens até essa hora somem (a cópia na nuvem fica)
