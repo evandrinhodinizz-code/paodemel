@@ -576,6 +576,12 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) 76px 42px 64px;gap:6px;padding:13px 12px}#espeto .esb .elin.ecol{padding:9px 12px}
 #espeto .esb .etel{font-size:11.5px}
 #espeto .esb .ecs .ech,#espeto .esb .ecs .sgn{font-size:9.5px;padding:2px 7px;white-space:normal;line-height:1.25;max-width:100%}
+#espeto .ehero{background:var(--verm);color:var(--papel);border-radius:2px;padding:14px 13px;margin:6px 16px 12px}
+#espeto .ehero .elb{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#ffd9d3}
+#espeto .ehero b{display:block;font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15;margin:4px 0 6px}
+#espeto .ehero .esub{font-family:var(--mono);font-size:11px;opacity:.85}
+.espab button[data-fx]:not([data-fx=todos])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+.espab button[data-fx=semana]::before{background:var(--verde)}.espab button[data-fx=mes]::before{background:var(--mel)}.espab button[data-fx=antigo]::before{background:var(--verm)}
 .ptrg{position:fixed;left:50%;top:78px;transform:translate(-50%,-40px);opacity:0;background:var(--tinta);color:var(--papel);font:600 11px Archivo,sans-serif;padding:7px 14px;border-radius:99px;z-index:40;pointer-events:none;transition:opacity .15s}
 .cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:10px;padding:9px 6px;font-weight:500}
 .bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
@@ -1046,21 +1052,20 @@ function pintaAgend(){   // aba AGENDADO (pedido dele 26/11): quem prometeu paga
 const ABERTAS_ESP = new Set();   // linhas abertas continuam abertas quando o app se atualiza sozinho (10 s)
 function pintaEspeto(){
   const todos = devedores(), total = todos.reduce((s,d)=>s+d.total,0), dn = D.cfg.diasNovo||7, dr = D.cfg.diasRisco||30;
-  const cont = {todos:todos.length, recentes:0, antigos:0, risco:0}; todos.forEach(d=>cont[faixaD(d)]++);
-  const nomes = {todos:'TODOS', recentes:'RECENTES', antigos:'ANTIGOS', risco:'RISCO'};   // faixas: até dn dias / dn+1 a dr-1 / dr+ (⚙)
+  const cont = {todos:todos.length, semana:0, mes:0, antigo:0}; todos.forEach(d=>cont[periodoD(d)]++);
+  const nomes = {todos:'Todos', semana:'Nesta semana', mes:'No mês', antigo:'Mais antigos'}; if(!nomes[espFaixa]) espFaixa = 'todos';   // filtros = as mesmas tabelas da lista (29/11)   // faixas: até dn dias / dn+1 a dr-1 / dr+ (⚙)
   $('#espab').innerHTML = Object.keys(nomes).map(k=>`<button class="${k===espFaixa?'on':''}" data-fx="${k}">${nomes[k]} <small>${cont[k]}</small></button>`).join('');
   $$('#espab [data-fx]').forEach(b=>b.onclick=()=>{ espFaixa=b.dataset.fx; pintaEspeto(); });
   const velhos = D.cfg.espOrdem !== 'novos', SG = sinais();
   $('#espord').textContent = velhos ? '↓ ANTIGO 1º' : '↓ NOVO 1º';
   const filtro = $('#espbusca').value.trim().toLowerCase(), dig = filtro.replace(/\D/g,'');
-  const ds = todos.filter(d => (espFaixa==='todos' || faixaD(d)===espFaixa)
+  const ds = todos.filter(d => (espFaixa==='todos' || periodoD(d)===espFaixa)
       && (!filtro || d.cli.nome.toLowerCase().includes(filtro) || (dig.length>=3 && String(d.cli.tel||'').includes(dig))))
     .sort((a,b)=> velhos ? (a.maisAntiga<b.maisAntiga?-1:1) : (a.maisAntiga<b.maisAntiga?1:-1))
     .sort((a,b)=> ({semana:0, mes:1, antigo:2})[periodoD(a)] - ({semana:0, mes:1, antigo:2})[periodoD(b)]);   // semana primeiro, depois o mês, depois os mais antigos
-  $('#espeto').innerHTML = `<div class="cab"><small>NO ESPETO · ${todos.length} NOTA${todos.length===1?'':'S'}${ds.length!==todos.length?` · MOSTRANDO ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})`:''}</small><b>${R(total)}</b></div>`
-   + (() => { const nq = filaAgr().length; return nq ? `<div class="etsinc dif">Agradecimentos na fila: ${nq} (1 a cada 3 min, app aberto no PC)</div>` : ''; })()
+  $('#espeto').innerHTML = `<div class="ehero"><div class="elb">A receber</div><b>${R(total)}</b><div class="esub">${todos.length} ${todos.length === 1 ? 'pendente' : 'pendentes'}${ds.length !== todos.length ? ` · mostrando ${ds.length} (${R(ds.reduce((s,d)=>s+d.total,0))})` : ''}</div></div>`
    + (() => { const ft = filaTodos(); return CT ? `<button class="bt cheio cttopo" id="cobTodos">${esc(resumoTodos().txt)} ›</button>` : ft.length ? `<button class="bt cheio cttopo" id="cobTodos">COBRAR TODOS · ${ft.length} · ${R(ft.reduce((s,d)=>s+d.total,0))}</button>` : ''; })()
-   + pintaSinc() + pintaComprov() + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb"><div class="elin ecol"><span>NOME</span><span>TELEFONE</span><span>DIAS</span><span>VALOR</span></div>` : '';
+   + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb"><div class="elin ecol"><span>NOME</span><span>TELEFONE</span><span>DIAS</span><span>VALOR</span></div>` : '';
       const n=dias(d.maisAntiga), et=etapaDe(d.cid, d), lig = et && et.n>=3, pm = prometeu(d.cid, d), pa = (D.cfg.pixAbertos || {})[d.cid];
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
       return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
