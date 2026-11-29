@@ -1302,11 +1302,12 @@ function pintaMes(){
     ${cs.length && ss.length ? `<div class="mc-cards" style="margin-top:14px"><div><span class="mc-lb">🌧 Com chuva (${cs.length})</span><b>${md(cs)}/dia</b></div><div><span class="mc-lb">☀️ Sem chuva (${ss.length})</span><b>${md(ss)}/dia</b></div></div>` : ''}
     ${atual ? `<div class="mc-lb" style="margin-top:14px">Hoje: ${h.paes} pães · lucro ${R(h.lucro)}</div>` : ''}
     <button class="bt cheio" id="btAgora" style="width:100%;margin-top:16px">Cobrar agora · ${autoCobFila().length} pendentes · ${autoMonta(diaChave(new Date())).filter(x => x.tipo === 'agd').length} agendados</button>
+    <button class="bt" id="btAgdM" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Aviso dos agendados às 8h</span><b style="color:${agdManhaOn() ? '#1f7a3a' : '#a8261b'}">${agdManhaOn() ? 'LIGADO' : 'DESLIGADO'}</b></button>
     <button class="bt" id="btAuto" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;padding:12px 14px"><span>Cobrança e mensagens automáticas</span><b style="color:${autoOn() ? '#1f7a3a' : '#a8261b'}">${autoOn() ? 'LIGADA' : 'DESLIGADA'} ›</b></button>
     <div class="mc-tema"><button id="tmC" class="${temaEscuro() ? '' : 'on'}">☀️ Tema claro</button><button id="tmE" class="${temaEscuro() ? 'on' : ''}">🌙 Tema escuro</button></div>
     <button class="bt cheio" id="btNeg" style="width:100%;margin-top:10px">Análise do negócio ›</button>
     <div class="mc-lb" style="margin-top:10px">Lucro estimado: custo fixo de ${R(D.cfg.custo)} por pão. O exato vem com o extrato do banco.</div></div>`;
-  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
+  $('#btNeg').onclick = telaNegocio; $('#btAuto').onclick = telaFecha; $('#btAgdM').onclick = () => { D.cfg.agdManha = !agdManhaOn(); salvar(); toast('aviso dos agendados às 8h ' + (agdManhaOn() ? 'LIGADO' : 'DESLIGADO')); pintaMes(); }; $('#btAgora').onclick = autoAgora; $('#tmC').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'claro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#tmE').onclick = () => { try{ localStorage.setItem('paodemel_tema', 'escuro'); }catch(e){} aplicaTema(); pintaMes(); }; $('#mcP').onclick = () => { MV.off--; pintaMes(); }; $('#mcN').onclick = () => { if(MV.off < 0){ MV.off++; pintaMes(); } };
   $('#mes').querySelectorAll('.mc-d:not(.off)').forEach(b => b.onclick = () => { MV.sel = b.dataset.k; pintaMes(); });
   if($('#mcVer')) $('#mcVer').onclick = e => { e.preventDefault(); telaResumoDia(MV.sel); };
   $('#btMeta').onclick = () => { const v = prompt('Meta de lucro por dia (R$):', metaDia()); if(v === null) return; const n = num(v); if(!(n > 0)) return toast('valor inválido'); D.cfg.metaDia = n; salvar(); pintaMes(); };
@@ -2037,13 +2038,37 @@ async function autoTick(){
   }catch(e){ console.warn('auto:', e.message); AUTO.ult = Date.now(); autoReg({cid:it.cid, nome:(cliPor(it.cid) || {}).nome || '?', tipo:it.tipo, txt:'erro: ' + e.message, ok:false}); }
   AUTO.rodando = false;
 }
+// AVISO DOS AGENDADOS ÀS 8h (pedido dele 29/11): todo dia, a partir das 8h (até meio-dia), manda o aviso de quem combinou de pagar NAQUELE dia. Só os agendados (não cobra, não agradece).
+// Roda no app aberto no PC (a extensão abre o app sozinha quando o WhatsApp Web está aberto). 1 mensagem por vez, intervalo aleatório, 1 por cliente por dia. Desligar: botão na aba MÊS (D.cfg.agdManha = false).
+const AGDM = {ult:0, esp:0, rodando:false}, K_AGDQ = 'paodemel_agdfila';
+const horaAgora = () => TESTE && QS('hora') != null ? +QS('hora') : new Date().getHours();
+const agdManhaOn = () => D.cfg.agdManha !== false;
+async function agdManhaTick(){
+  if(AGDM.rodando || !agdManhaOn() || !usuario || !sb || !ponteZap() || !(EXT || TESTE) || (CT && !CT.auto)) return;
+  const h = horaAgora(); if(h < 8 || h >= 12) return;
+  const k = diaChave(new Date()); let q; try{ q = JSON.parse(localStorage.getItem(K_AGDQ)); }catch(e){ q = null; }
+  if(!q || q.dia !== k){ q = {dia:k, fila:autoMonta(k).filter(x => x.tipo === 'agd').map(x => x.cid)}; try{ localStorage.setItem(K_AGDQ, JSON.stringify(q)); }catch(e){} }
+  if(!q.fila.length || Date.now() - AGDM.ult < AGDM.esp || autoLimite() || autoFalhas()) return;
+  AGDM.rodando = true; const cid = q.fila.shift(); try{ localStorage.setItem(K_AGDQ, JSON.stringify(q)); }catch(e){}
+  try{
+    const c = cliPor(cid), d = devedores().find(x => x.cid === cid);
+    if(!c || !c.tel || ehLoja(c.tel) || autoJa(cid) || !(d && prometeu(cid, d)) || esperaOk(cid)){ AGDM.rodando = false; return; }
+    AGDM.ult = Date.now(); AGDM.esp = autoPasso();
+    const cod = await pixDaDivida(cid, d.total), tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto('agd', c, d, cod);
+    await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
+    const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
+    await enviaPixDepois(tel, c.id, cod);
+    autoReg({cid, nome:c.nome, tipo:'agd', txt:txt.slice(0, 160), id, ok:!!id});
+  }catch(e){ console.warn('agendados 8h:', e.message); AGDM.ult = Date.now(); autoReg({cid, nome:(cliPor(cid) || {}).nome || '?', tipo:'agd', txt:'erro: ' + e.message, ok:false}); }
+  AGDM.rodando = false;
+}
 const fecGota = autoTick;
 function checaFecha(){
   if(!fecOn() || !D.vendas.length) return;
   const agora = new Date(), hk = diaChave(agora), ontem = diaChave(new Date(agora.getTime() - 864e5)), fz = D.cfg.fechados || {};
   for(const k of [ontem, hk]){ if(fz[k] || !D.vendas.some(v => diaChave(v.data) === k)) continue; if(k === hk && agora.getHours() < fecHora()) continue; return fechaDia(k); }
 }
-setInterval(() => { checaFecha(); fecGota(); }, TESTE ? 1500 : 30000); setTimeout(checaFecha, 6000);
+setInterval(() => { checaFecha(); fecGota(); agdManhaTick(); }, TESTE ? 1500 : 30000); setTimeout(checaFecha, 6000);
 // tocar na notificação abre direto o relatório do dia (?resumo=1 vem do aviso da nuvem; a mensagem vem do service worker quando o app já está aberto)
 const abreResumo = () => { if($('#folha').open) $('#folha').close(); telaResumoDia(); };
 if(/[?&]resumo=1/.test(location.search)){ setTimeout(abreResumo, 1800); try{ history.replaceState(null, '', location.pathname + location.search.replace(/[?&]resumo=1/, '').replace(/^&/, '?')); }catch(e){} }
