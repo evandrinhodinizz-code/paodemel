@@ -895,6 +895,7 @@ puxaAtualiza($('#folha'), t => $('#folha').classList.contains('zap') && zapTela 
 // ===== VENDER =====
 let sel = null, q = 1, preco = D.cfg.preco, ocupado = false;
 function pintaAvisos(){
+  if(document.activeElement && document.activeElement.matches && document.activeElement.matches('#avisos [data-iatx]')) return;   // digitando a resposta pra IA: não redesenha
   let h = '';
   let zs = ''; try{ zs = zapSaude(); }catch(e){}   // no começo do app as variáveis do ZAP ainda não existem
   if(zs) h += `<div class="bilhete"><b>WhatsApp do PC:</b> ${esc(zs)}</div>`;
@@ -1761,6 +1762,13 @@ function cobrarTodos(){
     vaiTodos(); painelTodos(); };
   dlg.showModal();
 }
+// Cliente mandou foto/arquivo (comprovante) ou falou que pagou DEPOIS do fiado mais antigo → não cobra sozinho (29/11).
+function mandouPagamento(d){
+  const t = d.cli && d.cli.tel && chaveTel(d.cli.tel); if(!t) return null;
+  const re = /paguei|j[aá] pag|t[aá] pago|comprovante|pix (feito|enviado|mandado)|fiz o pix|fiz pix|transferi|^\s*\[(foto|arquivo|imagem|documento)\]/i;
+  const desde = [d.maisAntiga, ...D.pagamentos.filter(p => p.cli === d.cid).map(p => String(p.data))].sort().pop();   // comprovante já baixado não conta
+  return Object.values(MSG.m).filter(m => m.lado === 'recebida' && m.data > desde && chaveTel(m.tel) === t && (m.tipo === 'image' || m.tipo === 'document' || re.test(m.texto || ''))).pop() || null;
+}
 async function vaiTodos(){
   if(!CT) return;
   if(CT.auto && (!(autoOn() || autoForca()) || !autoJanelaOk())){ const n = CT.itens.slice(CT.i).length; CT = null; pintaTodos(); return toast('parei a cobrança automática (' + n + ' ficam pra amanhã)'); }
@@ -1771,6 +1779,7 @@ async function vaiTodos(){
   const d = devedores().find(x => x.cid === it.cid);
   if(!d || !d.cli.tel || ehLoja(d.cli.tel)){ it.st = 'pulado'; return proxTodos(0); }   // pagou no meio do caminho / sem número
   const cb = D.cfg.cobrados[d.cid]; if(cb && Date.now() - new Date(cb) < 6 * 36e5){ it.st = 'pulado'; return proxTodos(0); }   // cobrado há pouco (outra aba, celular, F5): não manda 2x
+  const pg = mandouPagamento(d); if(pg){ it.st = 'pulado'; it.erro = 'mandou comprovante/disse que pagou em ' + dataBR(pg.data) + ': confira antes'; return proxTodos(0); }   // 29/11: cobrou quem já tinha pago (Denilson, Kelly)
   // ETAPA de cada um (pedido dele 26/11): nenhuma ainda = 1ª (texto) · fez a 1ª = 2ª (áudio) · fez a 2ª = 3ª (áudio) · fez a 3ª = LIGAR (não manda)
   const e = etapaDe(d.cid, d), k = (e ? e.n : 0) + 1; it.k = k;
   if(k > 3){ it.st = 'ligar'; return proxTodos(0); }
@@ -2820,6 +2829,7 @@ function iaFalso(txt, d){   // MODO TESTE (?teste=1): cérebro de mentira pra te
   if(/nao (sou|tenho)|engano|numero errado/.test(t)) return {intencao:'numero_errado', valor:null, data:null, agendar:null, nome:'Cristian', resposta_sugerida:'Desculpa o engano e obrigado por avisar! 🙏', confianca:.92, motivo:'diz que não é a pessoa', usage:u, modelo:'teste', gratis:true};
   if((m = t.match(/(\d+)\s+hoje.*?(\d+)\s+dia\s+(\d+)/))){ const a = +m[1], dd = new Date(); dd.setDate(+m[3]); if(dd < new Date()) dd.setMonth(dd.getMonth() + 1);
     return {intencao:'parcial', valor:a, data:null, agendar:{data:diaChave(dd), valor:Math.round((dv - a) * 100) / 100}, nome:null, resposta_sugerida:null, confianca:.93, motivo:'50 hoje e resto no dia', usage:u, modelo:'teste', gratis:true}; }
+  if(/dinheiro/.test(t) && /pix/.test(t)) return {intencao:'duvida', valor:null, data:null, agendar:null, nome:null, resposta_sugerida:null, pergunta:'Ele diz que pagou parte em dinheiro e parte no Pix: o valor bate com a dívida?', opcoes:['Já pagou o resto em dinheiro', 'Falta pagar', 'Não é cobrança'], confianca:.3, motivo:'pagamento misto', usage:u, modelo:'teste', gratis:true};
   if(/amanha|sexta|dia \d+/.test(t)) return {intencao:'prometeu', valor:null, data:amanha, agendar:{data:amanha, valor:dv}, nome:null, resposta_sugerida:null, confianca:.9, motivo:'promete data', usage:u, modelo:'teste', gratis:true};
   return {intencao:'duvida', valor:null, data:null, agendar:null, nome:null, resposta_sugerida:null, confianca:.5, motivo:'não ficou claro', usage:u, modelo:'teste', gratis:true};
 }
@@ -2842,7 +2852,7 @@ async function iaRoda(){
 setInterval(iaRoda, TESTE ? 3000 : 60000); setTimeout(iaRoda, TESTE ? 2500 : 20000);
 function iaTrata(x, r){
   const cf = D.cfg, id = 'ia:' + x.ur.id; if(r.intencao === 'nada') return;
-  const it = {id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.ur.texto).slice(0, 160), desde:x.d ? x.d.maisAntiga : null, em:hoje(), r};
+  const it = {id, k:x.k, cid:x.cid, tel:x.tel, quem:x.quem, msgId:x.ur.id, frase:String(x.ur.texto).slice(0, 160), desde:x.d ? x.d.maisAntiga : null, valor:x.d ? Math.round(x.d.total * 100) / 100 : 0, em:hoje(), r};
   const dt = (r.agendar && r.agendar.data) || r.data, futuro = dt && iaIso(dt) >= new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   const certo = r.confianca >= .85 && it.cid && ((r.intencao === 'prometeu' && futuro) || (r.intencao === 'parcial' && futuro && r.valor > 0 && x.d && r.valor < x.d.total) || (r.intencao === 'pagou' && x.d));
   if(certo){ const desf = iaAplica(it, r); iaLog(it, 'sozinho');
@@ -2879,12 +2889,23 @@ function iaApagaConversa(a){
 function iaBilhetes(){
   const cf = D.cfg; let h = '';
   Object.values(cf.iaFila || {}).forEach(it => { const r = it.r, dv = r.intencao === 'duvida';
+    if(dv){ const op = (r.opcoes && r.opcoes.length ? r.opcoes : ['Já pagou o resto em dinheiro', 'Falta pagar', 'Não é cobrança']).slice(0, 3);   // CASO FORA DO COTIDIANO: pergunta aberta, ela não decide (pedido dele 29/11)
+      h += `<div class="bilhete"><b>IA</b> · Não entendi o caso de <b>${it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem)}</b>${it.valor ? ' (deve ' + R(it.valor) + ')' : ''}: ${esc(r.pergunta || r.motivo || 'o que foi?')}<br><i>"${esc(it.frase.slice(0, 90))}"</i><br>${op.map(t => `<a href="#" data-iar="${esc(it.id)}" data-iat="${esc(t)}">${esc(t)}</a>`).join(' · ')}<br><input data-iatx="${esc(it.id)}" placeholder="ou escreva o que foi" value="${esc(IA_RASC[it.id] || '')}" style="width:70%;padding:6px;margin:4px 0"> <a href="#" data-iare="${esc(it.id)}">ENVIAR</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a></div>`; return; }
     h += `<div class="bilhete"><b>IA</b> · <b>${it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem)}</b> disse <i>"${esc(it.frase.slice(0, 90))}"</i><br>Entendi: <b>${esc(iaRot(r))}</b> (${Math.round(r.confianca * 100)}%)${r.motivo ? ' · ' + esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}<br>
       <a href="#" data-iaok="${esc(it.id)}">${dv ? 'OK, VI' : 'CONFIRMAR'}</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a>${dv ? '' : ` · <a href="#" data-ian="${esc(it.id)}">NÃO</a>`}</div>`; });
   Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h += `<div class="bilhete">Número errado de <b>${esc(a.quem)}</b> anotado. <b>Apagar a conversa</b> no WhatsApp? (não volta) <a href="#" data-iapg="${esc(k)}">APAGAR</a> · <a href="#" data-iapn="${esc(k)}">DEIXAR</a></div>`);
   return h;
 }
+const IA_RASC = {};   // o que ele já digitou na pergunta (o sino se redesenha sozinho)
+function iaResponde(id, txt){
+  const it = (D.cfg.iaFila || {})[id]; txt = String(txt || '').trim(); if(!it || !txt) return toast('escreva ou toque numa resposta');
+  iaLicao(`Caso fora do comum: cliente disse "${it.frase.slice(0, 100)}"${it.valor ? ' (deve R$ ' + v2(it.valor) + ')' : ''}; a IA estranhou: ${String(it.r.pergunta || it.r.motivo || '').slice(0, 120)}. Evandro respondeu: "${txt.slice(0, 120)}". Caso parecido: siga isso e NÃO pergunte de novo.`);
+  const f = {...D.cfg.iaFila}; delete f[id]; D.cfg.iaFila = f; delete IA_RASC[id]; iaLog(it, 'respondeu'); salvar(); tudo(); toast('anotado, a IA aprendeu');   // só vira lição: dinheiro ele mexe no app
+}
 function iaLigaSino(){
+  $$('#avisos [data-iatx]').forEach(i => i.oninput = () => IA_RASC[i.dataset.iatx] = i.value);
+  $$('#avisos [data-iar]').forEach(a => a.onclick = e => { e.preventDefault(); iaResponde(a.dataset.iar, a.dataset.iat); });
+  $$('#avisos [data-iare]').forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); iaResponde(a.dataset.iare, (($('#avisos [data-iatx="' + a.dataset.iare + '"]') || {}).value || '')); });
   const fecha = id => { const f = {...(D.cfg.iaFila || {})}; delete f[id]; D.cfg.iaFila = f; };
   $$('#avisos [data-iaok]').forEach(a => a.onclick = async e => { e.preventDefault(); const it = (D.cfg.iaFila || {})[a.dataset.iaok]; if(!it) return; const r = it.r;
     if(r.intencao === 'numero_errado'){ fecha(it.id); iaLog(it, 'confirmou'); await iaNumErrado(it, r); return toast('número errado anotado: ' + it.quem); }
@@ -4048,7 +4069,7 @@ function carregaTeste(){
   leM(9, null, ze, 'Seu Zé', 'recebida', 'Já paguei ontem, segue o comprovante', 6);
   leM(10, c6.id, c6.tel, c6.nome, 'recebida', 'Vou fazer o pix amanhã cedo', 26);
   // IA (29/11): os 2 casos reais — parcial "50 hoje e 12 dia 2" (deve 62,50) e número errado
-  [['tc13', '(41) 9798-9749', '5541997989749', 'Posso te manda 50 hoje e manda os 12 dia 2', 5], ['tc14', '(41) 9612-9049', '5541996129049', 'Não tenho Civic e não sou Cristian, número errado', 3]].forEach(([id, nome, tel, txt, qtd], i) => {
+  [['tc13', '(41) 9798-9749', '5541997989749', 'Posso te manda 50 hoje e manda os 12 dia 2', 5], ['tc14', '(41) 9612-9049', '5541996129049', 'Não tenho Civic e não sou Cristian, número errado', 3], ['tc15', 'Vinícius', '5541900000015', 'Já paguei 12 em dinheiro, só faltou 3 no pix', 1]].forEach(([id, nome, tel, txt, qtd], i) => {
     D.clientes.push({id, nome, tel}); D.vendas.push({id:'tv' + id, data:new Date(agora - 20 * 864e5).toISOString(), cli:id, qtd, preco:12.5, forma:'fiado'});
     ZC.conv[tel] = {tel, nome:'', etiquetas:['1'], arquivada:false, fixada:0, nao_lidas:1, ult_data:null, ult_texto:'', ult_eu:false, ult_ack:null};
     leM(20 + i * 2, id, tel, nome, 'enviada', 'Oi! Ficou R$ ' + v2(qtd * 12.5) + ' do pão de mel, o Pix é teste@exemplo.com', 30); leM(21 + i * 2, id, tel, nome, 'recebida', txt, 2); });
