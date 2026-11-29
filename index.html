@@ -3364,10 +3364,21 @@ function pintaBarraMsg(k){
     const a = b.dataset.ma; if(BARRA_MSG.arm !== a){ BARRA_MSG.arm = a; clearTimeout(BARRA_MSG.t); BARRA_MSG.t = setTimeout(() => { BARRA_MSG.arm = ''; pintaBarraMsg(k); }, 4000); return pintaBarraMsg(k); }
     apagaMsgs(c, [...MSEL], a === 'todos'); };
 }
+// PC: executa os pedidos de apagar que vieram do celular (D.cfg.apagarFila). Até 2 dias; mais velho é descartado.
+function rodaApagarFila(){
+  const f = D.cfg.apagarFila; if(TESTE || !EXT || !usuario || EXTV < 8 || !Array.isArray(f) || !f.length) return;
+  D.cfg.apagarFila = []; salvar();
+  f.filter(x => x && x.tel && Array.isArray(x.ids) && Date.now() - Date.parse(x.em) < 2 * 864e5).forEach(x => apagaMsgs({tel:x.tel}, x.ids, x.todos));
+}
+setInterval(rodaApagarFila, 10000);
 function apagaMsgs(c, ids, todos){
+  const tel = c.z ? c.z.tel : c.tel;
+  // CELULAR (29/11: "toque de novo" não apagava): o pedido vai pela nuvem (config) e o PC com o WhatsApp Web apaga em segundos
+  if(!(TESTE || EXT)){ if(!usuario) return toast('entre na conta primeiro');
+    D.cfg.apagarFila = [...(D.cfg.apagarFila || []), {tel, ids, todos: !!todos, em: new Date().toISOString()}].slice(-20); salvar();
+    BARRA_MSG.arm = ''; MSEL.clear(); toast('pedido enviado: o PC apaga no WhatsApp em instantes'); return pintaBarraMsg(zapTela); }
   if(!TESTE && EXTV < 8) return toast('extensão antiga: ⚙ → atualizar extensão');
-  if(!(TESTE || EXT)) return toast('apagar mensagem: só no PC com o WhatsApp Web aberto');
-  const tel = c.z ? c.z.tel : c.tel, pedido = 'l' + (++nEtq); PED_LOTE[pedido] = {acao:'apagarmsg', extra:{ids}, fora:0, msgs:ids};
+  const pedido = 'l' + (++nEtq); PED_LOTE[pedido] = {acao:'apagarmsg', extra:{ids}, fora:0, msgs:ids};
   BARRA_MSG.arm = ''; toast('apagando no WhatsApp…');
   if(TESTE) return setTimeout(() => agiu({pedido, acao:'apagarmsg', lista:[{tel, ok:true}]}), 600);
   praExt({tipo:'lote', acao:'apagarmsg', tels:[tel], msgs:ids.map(i => i.replace(/^web_/, '')), todos, certeza:true, pedido});
