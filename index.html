@@ -48,6 +48,8 @@ header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity
 #hoje .hhero .hlb{color:var(--mel);opacity:1;margin:0}
 #hoje .hhero b{display:block;font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15;margin:4px 0 6px}
 #hoje .hhero .hsub{opacity:.8}
+#hptr{height:0;overflow:hidden;text-align:center;font:500 10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;opacity:.7;display:flex;align-items:center;justify-content:center;transition:height .18s}
+#hoje .hat{font:500 9.5px var(--mono);letter-spacing:1.2px;text-transform:uppercase;opacity:.6;text-align:center}
 #hoje .hok{text-align:center;padding:22px 10px;flex-direction:column;gap:4px;align-items:center}
 .hfolha{display:grid;gap:9px}
 .hfolha .hnm{font-size:15px;font-weight:700}.hfolha .hbig{font-size:28px;font-weight:700;letter-spacing:-.6px}
@@ -554,6 +556,7 @@ dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:
 
     <section class="pag hojepg">
       <h2 class="coltit">HOJE</h2>
+      <div id="hptr"></div>
       <div id="hoje"></div>
     </section>
 
@@ -709,7 +712,7 @@ function pintaHoje(){
   const cartao = (d, sub) => { const n = dias(d.maisAntiga); return `<button class="hcx" data-hc="${d.cid}"><span class="hbar" style="background:${cor(n)}"></span><span><span class="hnm">${esc(d.cli.nome)}</span><br><span class="hsub">${sub || (n + ' dia' + (n === 1 ? '' : 's'))}</span></span><span class="hv">${R(d.total)}</span></button>`; };
   const vao = ds.filter(d => { const p = prometeu(d.cid, d); return p && eh(p.ate); });
   const cobrarJa = ds.filter(d => !vao.includes(d)).slice(0, 5), resto = ds.length - cobrarJa.length - vao.length;
-  el.innerHTML = `<div class="hhero"><div class="hlb">Entrou hoje</div><b>${R(ent)}</b><div class="hsub">${r.paes} ${r.paes === 1 ? 'pão vendido' : 'pães vendidos'}</div></div>`
+  el.innerHTML = `<div class="hat">Atualizado às ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})} · puxe pra baixo</div><div class="hhero"><div class="hlb">Entrou hoje</div><b>${R(ent)}</b><div class="hsub">${r.paes} ${r.paes === 1 ? 'pão vendido' : 'pães vendidos'}</div></div>`
     + (cobrarJa.length ? `<div class="hlb">Cobrar agora</div>` + cobrarJa.map(d => cartao(d)).join('') + (resto > 0 ? `<div class="hsub" style="text-align:center">+ ${resto} no Espeto</div>` : '') : '')
     + (vao.length ? `<div class="hlb">Vão pagar hoje</div>` + vao.map(d => cartao(d, 'prometeu pra hoje')).join('') : '')
     + (!ds.length ? `<div class="hcx hok"><span class="hnm" style="font-size:15px">Tudo em dia</span><span class="hsub">Ninguém te deve</span></div>` : '');
@@ -725,6 +728,26 @@ function abreHoje(cid){
   $('#hjC').onclick = () => { dl.close(); cobrar(cid); };
   $('#hjP').onclick = () => { dl.close(); receber(cid); };
 }
+
+// Puxar pra baixo = atualizar (como app de banco): sincroniza com a nuvem e redesenha tudo; além disso a aba se atualiza sozinha a cada 15 s
+(() => {
+  const pg = $('.hojepg'), ptr = $('#hptr'); if(!pg || !ptr) return;
+  let y0 = null, dy = 0, busy = false;
+  pg.addEventListener('touchstart', e => { y0 = (pg.scrollTop <= 0 && !busy) ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+  pg.addEventListener('touchmove', e => {
+    if(y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if(dy < 8) return;
+    ptr.style.height = Math.min(dy * .5, 56) + 'px'; ptr.style.opacity = Math.min(1, dy / 90); ptr.textContent = dy > 110 ? 'Solte pra atualizar' : 'Puxe pra atualizar';
+  }, {passive:true});
+  const solta = async () => {
+    if(y0 === null) return; const ok = dy > 110; y0 = null;
+    if(!ok){ ptr.style.height = '0'; return; }
+    busy = true; ptr.style.height = '40px'; ptr.style.opacity = 1; ptr.textContent = 'Atualizando…';
+    try{ await sincronizar(); }catch(e){}
+    tudo(); ptr.textContent = 'Atualizado'; await new Promise(r => setTimeout(r, 700)); ptr.style.height = '0'; busy = false;
+  };
+  pg.addEventListener('touchend', solta); pg.addEventListener('touchcancel', solta);
+  setInterval(() => { if(!document.hidden && atual === 3 && !busy) pintaHoje(); }, 15000);
+})();
 
 // ===== VENDER =====
 let sel = null, q = 1, preco = D.cfg.preco, ocupado = false;
