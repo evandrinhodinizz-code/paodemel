@@ -535,19 +535,19 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
       <div id="espeto"></div>
     </section>
 
+    <section class="pag hojepg">
+      <h2 class="coltit">HOJE</h2>
+      <div id="hoje"></div>
+    </section>
+
     <section class="pag mes">
       <h2 class="coltit">MÊS</h2>
       <div id="mes"></div>
       <div id="receb"></div>
     </section>
-
-    <section class="pag hojepg">
-      <h2 class="coltit">HOJE</h2>
-      <div id="hoje"></div>
-    </section>
   </div>
 
-  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on">VENDER</button><button>AGENDADO</button><button>ESPETO</button><button>MÊS</button><button>HOJE</button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
+  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on">VENDER</button><button>AGENDADO</button><button>ESPETO</button><button>HOJE</button><button>MÊS</button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
   <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBt" class="oculto">DESFAZER</button></div>
 </div>
 <dialog id="dlg"></dialog>
@@ -669,7 +669,7 @@ function devedoresCalc(){
 const deve = cid => (devedores().find(d=>d.cid===cid)||{total:0}).total;
 
 // ===== Navegação (celular: deslizar; PC: 3 colunas) =====
-const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','Agendado','Espeto','Mês','Hoje'];
+const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','Agendado','Espeto','Hoje','Mês'];
 let atual = 0, quadro = 0;
 pags.addEventListener('scroll',()=>{ if(quadro) return; quadro=requestAnimationFrame(()=>{ quadro=0;
   const p = pags.scrollLeft/pags.clientWidth; $('#marcador').style.transform=`translateX(${p*100}%)`;
@@ -1219,7 +1219,7 @@ setInterval(agradGota, TESTE ? 500 : 15000);
 const AG_DESM = new Set();   // quem ele desmarcou: continua desmarcado se ele abrir a conversa e voltar
 function telaAgradecer(){
   const ls = semAgradecer(), dlg = $('#dlg'), idDe = x => x.ok ? 'o' + x.m.id : 'p' + x.p.id;
-  if(!ls.length){ irPara(3); return toast('todos os pagamentos do mês já foram agradecidos'); }
+  if(!ls.length){ irPara(4); return toast('todos os pagamentos do mês já foram agradecidos'); }
   dlg.innerHTML = `<h3>Agradecer os que faltam · ${ls.length}</h3>
     <div class="peq">Quem pagou este mês e ainda não foi agradecido (pagamentos do app + conversas com a etiqueta <b>ok</b> que mandaram comprovante). O app manda "Recebi, Nome! Obrigado 🙏" e salva o contato como <b>Nome + cidade + CLIENTE</b>. Sai devagar (o WhatsApp do PC limita o ritmo). Depois abre o COBRAR TODOS.</div>
     <div class="lelista">${ls.map((x, i) => `<div class="lel"><input type="checkbox" id="ag${i}" data-ag="${i}" ${AG_DESM.has(idDe(x)) ? '' : 'checked'}><label for="ag${i}">${x.ok ? `<b>${lkTel(x.c.tel, esc(x.c.titulo))}</b> · mandou comprovante em ${dataBR(x.m.data)} (etiqueta ok)` : `<b>${lkCli(x.p.cli, esc(x.cl.nome))}</b> · ${R(x.p.valor)} · ${dataBR(x.p.data)}`}</label></div>`).join('')}</div>
