@@ -2486,7 +2486,7 @@ async function urlMidia(m){
 }
 async function ocrRoda(){   // 1 foto por vez, só no PC, só de quem deve e mandou nos últimos 3 dias; resultado fica em D.cfg.ocr (vale em todos os aparelhos)
   if(OCR.rodando || Date.now() < OCR.pausa || !usuario || !sb || !(EXT || TESTE) || !D.cfg.recebedor) return;
-  const jaLi = D.cfg.ocr || {}, lim = Date.now() - 3 * 864e5;
+  const jaLi = D.cfg.ocr || {}, lim = Date.now() - 14 * 864e5;
   const m = Object.values(MSG.m).find(x => (x.tipo === 'image' || (x.tipo === 'document' && ehPdf(x))) && x.lado === 'recebida' && x.midia && x.midia.path && !jaLi[x.id] && Date.parse(x.data) > lim && cliDaMsg(x) && deve(cliDaMsg(x)) > 0.004);
   if(!m) return;
   OCR.rodando = true;
@@ -2497,6 +2497,33 @@ async function ocrRoda(){   // 1 foto por vez, só no PC, só de quem deve e man
   }catch(e){ console.warn('OCR:', e.message); OCR.erro = e.message; OCR.pausa = Date.now() + 5 * 60000; OCR.rodando = false; pintaEspeto(); return; }
   OCR.rodando = false; OCR.erro = ''; LE_CACHE.t = 0; salvar(); tudo();
 }
+// RECUPERAR ARQUIVOS ANTIGOS (29/11): quem deve e mandou PDF/foto ANTES da extensão guardar arquivos fica só com o texto "[arquivo] nome.pdf" e o app não lê o valor.
+// O app pede à extensão (por telefone) que baixe do WhatsApp Web; sobe pro Storage, a mensagem vira "document"/"image" com o arquivo e o leitor de comprovante (ocrRoda) dá a baixa sozinho.
+const REC = {rodando:false, pedido:''};
+function recuperaArquivos(){
+  if(REC.rodando || !EXT || !usuario || !sb || TESTE) return;
+  const tent = D.cfg.recTent ||= {}, falt = [], dv = devedores();
+  dv.forEach(d => Object.values(MSG.m).forEach(x => { if(x.lado === 'recebida' && !x.midia && /^\[(arquivo|foto|imagem)/i.test(x.texto || '') && x.data >= d.maisAntiga && cliDaMsg(x) === d.cid && !tent[x.id] && d.cli.tel) falt.push({d, x}); }));
+  if(!falt.length) return;
+  if(EXTV < 9){ if(!recuperaArquivos.av){ recuperaArquivos.av = 1; toast('atualizando a extensão pra recuperar comprovantes…'); praExt({tipo:'recarregar'}); } return; }
+  REC.rodando = true; REC.pedido = 'rec' + Date.now(); setTimeout(() => { REC.rodando = false; }, 6 * 60000);
+  falt.forEach(f => { tent[f.x.id] = hoje(); }); salvar();
+  const desde = Math.floor(Math.min(...falt.map(f => Date.parse(f.x.data))) / 1000) - 3600;
+  praExt({tipo:'recuperar', tels:[...new Set(falt.map(f => f.d.cli.tel))], desde, pedido:REC.pedido});
+}
+async function recebeArquivoRec(d){
+  if(!d || !d.id || typeof d.arq !== 'string' || !d.arq.startsWith('data:') || !sb || !usuario) return;
+  const mid = 'web_' + d.id, x = MSG.m[mid]; if(!x || x.midia) return;
+  try{
+    const b = await (await fetch(d.arq)).blob(), mime = b.type || d.mime || '', pdf = /pdf/i.test(mime) || /\.pdf$/i.test(d.arqNome || '');
+    const ext = pdf ? 'pdf' : /png/.test(mime) ? 'png' : /webp/.test(mime) ? 'webp' : 'jpg', path = usuario.id + '/rec/' + String(d.id).replace(/[^\w-]/g, '').slice(0, 80) + '.' + ext;
+    const up = await sb.storage.from('zap').upload(path, b, {contentType: mime || 'application/octet-stream', upsert:true}); if(up.error) throw new Error(up.error.message);
+    const tipo = pdf ? 'document' : 'image', midia = {path, mime, nome: d.arqNome || '', seg: 0};
+    const {error} = await sb.from('mensagens').update({tipo, midia}).eq('id', mid); if(error) throw new Error(error.message);
+    x.tipo = tipo; x.midia = midia; OCR.pausa = 0; setTimeout(ocrRoda, 500);
+  }catch(e){ console.warn('arquivo recuperado não subiu:', e.message); }
+}
+setInterval(() => { if(!document.hidden) recuperaArquivos(); }, 60000); setTimeout(recuperaArquivos, 25000);
 function pintaComprov(){   // o que aconteceu com cada comprovante dos últimos 3 dias (pra ele ver por que baixou ou não)
   if(!usuario) return '';
   const lim = Date.now() - 3 * 864e5, ocr = D.cfg.ocr || {};
@@ -3279,6 +3306,8 @@ addEventListener('message', async e => {
   else if(m.tipo === 'etiquetou') (m.lista || []).forEach(etiquetou);
   else if(m.tipo === 'etiquetarFila'){ if(m.r && m.r.erro) etiquetou({pedido:m.pedido, ok:false, erro:m.r.erro}); }
   else if(m.tipo === 'agiu') agiu(m);
+  else if(m.tipo === 'arquivoRec') recebeArquivoRec(m.d);
+  else if(m.tipo === 'arquivoRecFim'){ REC.rodando = false; if(m.d && m.d.erro) console.warn('recuperar arquivos:', m.d.erro); else if(m.d && m.d.n) toast(m.d.n + ' comprovante' + (m.d.n === 1 ? '' : 's') + ' antigo' + (m.d.n === 1 ? '' : 's') + ' recuperado' + (m.d.n === 1 ? '' : 's') + ': lendo agora'); }
   else if(m.tipo === 'painel') chegouPainel(m.dados);
   else if(m.tipo === 'loteFila'){ if(m.r && m.r.erro){ const p = PED_LOTE[m.pedido]; if(p) agiu({pedido:m.pedido, acao:p.acao, lista:[{tel:'', ok:false, erro:m.r.erro}]}); } }
   else if(m.tipo === 'naFila'){ if(m.r && m.r.semWhats && !naFila.calado) toast('abra o WhatsApp Web neste PC pra enviar');
@@ -3797,9 +3826,10 @@ tudo(); pintaZap();
 if(!TESTE) iniciarNuvem();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 // ⟳ ATUALIZAR (pedido dele 28/11): apaga as cópias guardadas, tira o service worker e recarrega pela rede (fechar/abrir não bastava: o navegador reaproveitava a cópia). Vendas e config ficam no aparelho/nuvem, nada se perde.
-async function atualizaApp(){   // fica no menu ☰ (pedido dele 28/11)
+async function atualizaApp(){   // fica no menu ☰ (pedido dele 28/11); desde 29/11 também recarrega a extensão e a aba do WhatsApp Web
   toast('atualizando…');
   try{ salvar(); }catch(e){}
+  if(EXT){ try{ praExt({tipo:'recarregar'}); }catch(e){} await new Promise(r => setTimeout(r, 1800)); }
   try{ if('serviceWorker' in navigator) for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }catch(e){}
   try{ if(window.caches) for(const k of await caches.keys()) await caches.delete(k); }catch(e){}
   try{ await fetch(location.pathname, {cache:'reload'}); }catch(e){}   // força a rede a trazer o index.html novo
