@@ -608,6 +608,24 @@ dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:
 .lgesq{margin:14px auto 0;font:500 10.5px var(--mono);text-decoration:underline;opacity:.75;padding:6px}
 .lgdica{margin-top:auto;padding-top:22px;text-align:center;font-size:10.5px;opacity:.65;line-height:1.4}
 .cupom{font-size:11px;padding:16px 15px 18px}.cupom h4{font-size:11px;letter-spacing:2.5px}.tot{font-size:20px;letter-spacing:-.5px}
+/* ===== v124 (30/11, aprovado por ele): redesenho — aviso embaixo, RECEBI verde, topo limpo, abas legíveis, A RECEBER, Vender com bandeja embaixo ===== */
+#btIA,#btCli{display:none}
+nav button{font:600 12.5px Archivo,sans-serif;letter-spacing:.2px;color:#e6d3b8;padding:13px 0 16px}
+nav button.on{color:#fff}
+.toast{top:62px!important;bottom:auto;width:calc(100% - 24px);max-width:none;background:#fffcf6;color:#241710;border:1.5px solid #241710;border-radius:6px;font:500 14px/1.3 Archivo,sans-serif;white-space:normal;text-align:center;box-shadow:0 4px 14px #24171040}
+.toast button{color:var(--verm)}
+.agv{display:flex;align-items:center}
+.agv .bt[data-agrec]{background:var(--verde);color:var(--papel);border:0;min-height:44px;min-width:92px;font:700 14px Archivo,sans-serif;letter-spacing:.3px;border-radius:6px}
+.agv .bt[data-agtira]{border:0;background:none;min-height:44px;margin-left:18px;font-size:0;color:#5a4636;text-decoration:underline}
+.agv .bt[data-agtira]::after{content:"tirar";font:500 12px Archivo,sans-serif}
+.pag.vender{display:flex;flex-direction:column}
+.vender .bandeja{margin-top:auto;margin-bottom:10px}
+.vender .bandeja::before{content:"Como ele pagou?";grid-column:1/-1;font:700 16px Archivo,sans-serif;color:var(--papel);padding:2px 4px 2px}
+#espeto .ehero{background:var(--papel);color:var(--tinta);box-shadow:var(--sombra);border-bottom:2px dashed var(--kraft)}
+#espeto .ehero .elb,#espeto .ehero .esub{color:#5a4636;opacity:1}
+.espab{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:0 14px 10px}
+.espab button{font:600 14px Archivo,sans-serif;min-height:44px;border:1px solid var(--tinta);border-radius:22px}
+.menu-g{font:600 12px Archivo,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#3a2a1c;margin:16px 2px 8px}
 </style>
 </head>
 <body>
@@ -648,7 +666,7 @@ dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:
     </section>
 
     <section class="pag">
-      <h2 class="coltit">ESPETO · QUEM DEVE</h2>
+      <h2 class="coltit">A RECEBER · QUEM DEVE</h2>
       <div class="espfil"><div class="espab" id="espab"></div>
         <div class="achacli"><input class="busca" id="espbusca" placeholder="buscar nome ou número" autocomplete="off" inputmode="search"><button class="tag novo" id="espord"></button></div></div>
       <div id="espeto"></div>
@@ -667,7 +685,7 @@ dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:
     </section>
   </div>
 
-  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on">VENDER</button><button>AGENDADO</button><button>ESPETO</button><button>HOJE</button><button>MÊS</button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
+  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on">Vender</button><button>Agendado</button><button>A receber</button><button>Hoje</button><button>Mês</button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
   <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBt" class="oculto">DESFAZER</button></div>
 </div>
 <dialog id="dlg"></dialog>
@@ -796,7 +814,7 @@ function devedoresCalc(){
 const deve = cid => (devedores().find(d=>d.cid===cid)||{total:0}).total;
 
 // ===== Navegação (celular: deslizar; PC: 3 colunas) =====
-const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','Agendado','Espeto','Hoje','Mês'];
+const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','Agendado','A receber','Hoje','Mês'];
 let atual = 0, quadro = 0;
 pags.addEventListener('scroll',()=>{ if(quadro) return; quadro=requestAnimationFrame(()=>{ quadro=0;
   const p = pags.scrollLeft/pags.clientWidth; $('#marcador').style.transform=`translateX(${p*100}%)`;
@@ -1087,7 +1105,7 @@ function pintaEspeto(){
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
       return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${statusCob(d)}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
       <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button><button data-edita="${d.cid}">EDITAR</button><button data-apaga="${d.cid}">APAGAR</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div></div></div>`
-   : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Espeto vazio.<br>Ninguém devendo.'}</div>`)
+   : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Nada a receber.<br>Ninguém devendo.'}</div>`)
    + pintaPend();
   $$('#espeto [data-edita]').forEach(b=>b.onclick=()=>notasDo(b.dataset.edita));
   $$('#espeto [data-apaga]').forEach(b=>b.onclick=()=>{ const cid = b.dataset.apaga, abertas = (fiados()[cid]||[]).filter(f=>f.falta>0.004);
@@ -2217,14 +2235,16 @@ function telaMenu(){
   const f = $('#folha'); f.classList.remove('zap'); delete f.dataset.k;
   const falta = {dados: !D.cfg.chavePix ? 'falta a chave Pix' : '', backup: !D.cfg.ultimoBackup ? 'nunca feito' : dias(D.cfg.ultimoBackup)+' dias atrás'};
   f.innerHTML = `<button class="bt fechar" style="padding:8px 12px" id="fx">FECHAR</button><h3>Menu</h3>
+    <div class="menu-g" style="margin-top:0">Todo dia</div><button class="menu-it" id="mCli"><b>Clientes</b><small>lista e conversa de cada um</small><span>›</span></button>
     <button class="menu-it" id="mAtu"><b>⟳ Atualizar o app</b><small>pega a versão nova</small><span>›</span></button>
+    <div class="menu-g">Ajuda da IA</div><button class="menu-it" id="mPIA"><b>Perguntar à IA</b><small>marque conversas e diga o que olhar</small><span>›</span></button>
     <button class="menu-it" id="mIA"><b>IA${iaLNovas() ? ' <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#d93025;vertical-align:middle"></i>' : ''}</b><small>${(D.cfg.licoes || []).length} lições${iaLNovas() ? ' · ' + iaLNovas() + ' nova' + (iaLNovas() > 1 ? 's' : '') : ''}</small><span>›</span></button>
-    <button class="menu-it" id="mRes"><b>Resumo do dia</b><small>lucro, gráfico por hora, tabela</small><span>›</span></button>
+    <div class="menu-g">Resumo e mensagens</div><button class="menu-it" id="mRes"><b>Resumo do dia</b><small>lucro, gráfico por hora, tabela</small><span>›</span></button>
     <button class="menu-it" id="mFec"><b>Fechamento automático</b><small>${fecOn() ? 'todo dia às ' + fecHora() + 'h' : 'desligado'}</small><span>›</span></button>
     <button class="menu-it" id="mFid"><b>Agradecimento e brinde</b><small>${fid().on ? 'a cada ' + fid().meta + ' pedidos' : 'desligado'}</small><span>›</span></button>
     ${Object.keys(SECOES).map(k=>`<button class="menu-it" data-sec="${k}"><b>${SECOES[k]}</b>${falta[k]?`<small>${falta[k]}</small>`:''}<span>›</span></button>`).join('')}
     <button class="menu-it" data-sec="cfg"><b>Ajustes do app</b><small>conta</small><span>›</span></button>`;
-  $('#fx').onclick=()=>f.close(); $('#mIA').onclick=()=>telaIA(); $('#mAtu').onclick=atualizaApp; $('#mFid').onclick=()=>{ f.close(); telaFidel(); }; $('#mRes').onclick=()=>{ f.close(); telaResumoDia(); }; $('#mFec').onclick=()=>{ f.close(); telaFecha(); };
+  $('#fx').onclick=()=>f.close(); $('#mIA').onclick=()=>telaIA(); $('#mCli').onclick=()=>{ f.close(); telaClientes(); }; $('#mPIA').onclick=()=>{ f.close(); telaPerguntaIA(); }; $('#mAtu').onclick=atualizaApp; $('#mFid').onclick=()=>{ f.close(); telaFidel(); }; $('#mRes').onclick=()=>{ f.close(); telaResumoDia(); }; $('#mFec').onclick=()=>{ f.close(); telaFecha(); };
   f.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=> b.dataset.sec==='cfg' ? telaConfig() : telaSecao(b.dataset.sec));
   troca(f, 'menu'); if(!f.open) f.showModal();
 }
