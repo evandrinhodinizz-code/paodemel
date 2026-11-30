@@ -615,7 +615,7 @@ dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:
     <button class="hb menu" id="btMenu" aria-label="Menu">☰</button><div class="selo">PÃO<br>DE MEL<br>DA VÓ</div>
     <h1 id="titulo">Vender</h1><span class="marca">Pão de Mel da Vó</span>
     <small id="data"></small>
-    <button class="hb" id="btZap" aria-label="WhatsApp do aplicativo" title="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN"></i></button><button class="hb" id="btAvi" aria-label="Avisos" title="Avisos"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i class="selo-n oculto" id="aviN"></i></button><button class="hb" id="btCli">CLIENTES</button><button class="hb" id="btCfg" aria-label="Configurar">⚙<i class="nuvem" id="nuvem"></i></button>
+    <button class="hb" id="btZap" aria-label="WhatsApp do aplicativo" title="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN"></i></button><button class="hb" id="btIA" aria-label="Perguntar à IA" title="Perguntar à IA">IA</button><button class="hb" id="btAvi" aria-label="Avisos" title="Avisos"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i class="selo-n oculto" id="aviN"></i></button><button class="hb" id="btCli">CLIENTES</button><button class="hb" id="btCfg" aria-label="Configurar">⚙<i class="nuvem" id="nuvem"></i></button>
   </header>
   <div class="painel-av oculto" id="avisos"></div>
 
@@ -2955,6 +2955,17 @@ function iaLContra(l){   // mesma frase do cliente com 2 lições diferentes = p
   const g = {}; l.forEach((x, i) => { const k = iaLFrase(iaLT(x)); if(k) (g[k] ||= []).push(i); }); return Object.values(g).filter(a => a.length > 1);
 }
 const iaLNovas = () => (D.cfg.licoes || []).filter(x => typeof x !== 'string' && x.d > (D.cfg.iaVisto || 0)).length;
+// Painel de dados da IA (pedido dele 29/11: mês de teste): por dia / semana / mês: decisões dele sobre a IA (iaLog), lições novas, leituras e custo. Taxa de correção = (NÃO + CORRIGIR) / decisões.
+function iaPainel(){
+  const log = Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : [], lic = D.cfg.licoes || [], hj = new Date();
+  const dia = n => diaChave(new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - n));
+  const cont = (pred, ds) => { const c = {conf:0, err:0, outro:0}; log.filter(x => pred(x.em ? diaChave(x.em) : "")).forEach(x => { if(x.como === "confirmou") c.conf++; else if(x.como === "negou" || x.como === "corrigiu") c.err++; else c.outro++; }); return c; };
+  const linha = (rot, pred, ks) => { const c = cont(pred), tot = c.conf + c.err, us = ks.reduce((s, k) => { const d = iaDia(k); return {n:s.n + d.n, r:s.r + d.r}; }, {n:0, r:0}), li = lic.filter(x => x.d && pred(diaChave(new Date(x.d)))).length;
+    return `<tr><td>${rot}</td><td>${us.n}</td><td>${c.conf}</td><td>${c.err}</td><td>${tot ? Math.round(c.err * 100 / tot) + "%" : "–"}</td><td>${li}</td><td>${R(us.r)}</td></tr>`; };
+  const dias7 = [0, 1, 2, 3, 4, 5, 6].map(dia), mes = dia(0).slice(0, 7), diasMes = Object.keys(D.cfg.iaUso || {}).filter(k => k.slice(0, 7) === mes);
+  const rows = dias7.map((k, i) => linha(i === 0 ? "hoje" : i === 1 ? "ontem" : dataBR(k), d => d === k, [k])).join("") + linha("<b>7 dias</b>", d => dias7.includes(d), dias7) + linha("<b>mês " + mes.slice(5) + "/" + mes.slice(2, 4) + "</b>", d => d.slice(0, 7) === mes, diasMes);
+  return `<div class="ficha"><div class="peq"><b>Painel (mês de teste)</b> · leituras da IA, o que você confirmou (OK) ou corrigiu (NÃO/CORRIGIR), taxa de correção (tem que CAIR com o tempo), lições novas e custo.</div><div style="overflow:auto"><table class="peq" style="width:100%;border-collapse:collapse;text-align:center"><tr><th></th><th>leit.</th><th>OK</th><th>erro</th><th>taxa</th><th>lições</th><th>custo</th></tr>${rows}</table></div></div>`;
+}
 function telaIA(sec){
   const f = $('#folha'); f.classList.remove('zap'); delete f.dataset.k;
   const l = D.cfg.licoes || [], con = iaLContra(l), idx = new Set(con.flat());
@@ -2964,7 +2975,7 @@ function telaIA(sec){
     <div class="ficha"><div class="peq"><b>Lições</b> · ${l.length} de 60 · toda correção sua vira uma lição; a IA lê as mais parecidas e as últimas. Se uma lição estiver errada, apague.</div>
     ${con.length ? `<div class="peq" style="color:#b3261e"><b>⚠ ${con.length} aviso${con.length > 1 ? 's' : ''}:</b> lições marcadas ⚠ falam da mesma frase de cliente e podem se contradizer. Apague a errada.</div>` : ''}
     <div class="ctlista" style="max-height:340px">${l.map((x, i) => { const t = iaLT(x); return `<div class="ficha" style="margin:6px 0"><div class="peq">${idx.has(i) ? '⚠ ' : ''}${x.d ? new Date(x.d).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) : 'antiga'} · ${iaLOrigem(t)}</div><div class="ctmsg">${esc(t)}</div><div class="linha" style="grid-template-columns:1fr"><button class="bt" data-ap="${i}">APAGAR</button></div></div>`; }).reverse().join('') || '<div class="peq">nenhuma lição ainda</div>'}</div></div>
-    ${brevemente}`;
+    ${iaPainel()}${brevemente}`;
   $('#fx').onclick = telaMenu;
   f.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { const i = +b.dataset.ap, x = D.cfg.licoes[i]; D.cfg.licoes = D.cfg.licoes.filter((_, j) => j !== i); salvar(); telaIA();
     toast('lição apagada', () => { const a = [...(D.cfg.licoes || [])]; a.splice(Math.min(i, a.length), 0, x); D.cfg.licoes = a.slice(-60); salvar(); telaIA(); }); });
@@ -3146,7 +3157,7 @@ function iaRespResumo(){   // tela de custo: ouvido (áudio no PC = R$ 0) + onde
     <div class="lelista">${tipos}</div><p class="peq">Respostas ao cliente: ${D.cfg.iaRespOn === false ? '<b>desligadas</b>' : 'ligadas'} · depois de ${iaAprN()} aprovações seguidas sem editar, o tipo sai sozinho.</p>
     <div class="linha"><button class="bt" id="iaRO">${D.cfg.iaRespOn === false ? 'LIGAR RESPOSTAS' : 'DESLIGAR RESPOSTAS'}</button><button class="bt" id="iaAR">VOLTAR TUDO PRA APROVAÇÃO</button></div>`;
 }
-function iaLog(it, como){ D.cfg.iaLog = [...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-39), {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), leu:iaRot(it.r), como, em:hoje()}]; }
+function iaLog(it, como){ D.cfg.iaLog = [...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-599), {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), leu:iaRot(it.r), como, em:hoje()}]; }
 function iaAplica(it, r){   // faz o que a IA entendeu; devolve a função que desfaz
   const cf = D.cfg, cid = it.cid, k = it.k, antPr = (cf.promessas || {})[k], antOk = (cf.okPend || {})[cid], dv = cid ? deve(cid) : 0, dt = (r.agendar && r.agendar.data) || r.data;
   if((r.intencao === 'prometeu' || r.intencao === 'parcial') && dt && cid){
@@ -3184,6 +3195,46 @@ function iaBilhetes(){
   Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h += `<div class="bilhete">Número errado de <b>${esc(a.quem)}</b> anotado. <b>Apagar a conversa</b> no WhatsApp? (não volta) <a href="#" data-iapg="${esc(k)}">APAGAR</a> · <a href="#" data-iapn="${esc(k)}">DEIXAR</a></div>`);
   return h + iaRespBilhetes();
 }
+// ===== PERGUNTAR À IA (pedido dele 29/11 noite, v2): escolhe conversas + diz (texto/áudio) o que olhar → a IA PROPÕE → ele aprova → vira lição =====
+// PROTÓTIPO: a proposta sai de regras locais (comprovante recebido depois do fiado / sem etiqueta). A chamada ao Claude e o áudio→texto entram depois de ele aprovar o visual.
+const PIA = {sel:new Set(), prop:[], nota:''};
+function piaPropoe(){
+  const dv = devedores(), out = [];
+  conversas().filter(c => PIA.sel.has(c.k)).forEach(c => {
+    const nome = c.titulo || c.nome || telBonito(c.tel), d = c.cli && dv.find(x => x.cid === c.cli), pend = (c.etqs || []).some(ehCobrar), m = d && mandouPagamento(d);
+    if(d && m) out.push({id:'b' + c.k, k:c.k, cid:c.cli, quem:nome, tipo:'baixa', valor:d.total, txt:`Já pagou: mandou ${m.tipo === 'image' || m.tipo === 'document' ? 'comprovante' : '"' + String(m.texto || '').slice(0, 40) + '"'} em ${dataBR(String(m.data).slice(0, 10))}. Dar baixa de ${R(d.total)}${pend ? ' e tirar a etiqueta "pendente"' : ''}.`});
+    else if(pend && !d) out.push({id:'e' + c.k, k:c.k, cid:c.cli, quem:nome, tipo:'etq', txt:'Tem etiqueta "pendente" mas não deve nada aqui: tirar a etiqueta (ou me diga o valor).'});
+    else if(!c.cli && c.msgs && c.msgs.some(m => m.lado === 'recebida' && (m.tipo === 'image' || m.tipo === 'document'))) out.push({id:'n' + c.k, k:c.k, quem:nome, tipo:'nome', txt:'Mandou comprovante mas não é cliente salvo: salvar o nome e etiquetar como pago.'});
+    else out.push({id:'o' + c.k, k:c.k, quem:nome, tipo:'nada', txt:'Não achei nada pra corrigir nesta conversa.'});
+  });
+  return out;
+}
+function telaPerguntaIA(){
+  const dlg = $('#dlg'), todas = conversas().filter(c => c.cli || c.tel).slice(0, 80);
+  const ordem = c => ((c.etqs || []).some(ehCobrar) ? 0 : 1);
+  todas.sort((a, b) => ordem(a) - ordem(b));
+  const lista = todas.map(c => `<label class="l" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pk="${esc(c.k)}" ${PIA.sel.has(c.k) ? 'checked' : ''}><span>${esc(c.titulo || c.nome || telBonito(c.tel))}${(c.etqs || []).some(ehCobrar) ? ' <small>· pendente</small>' : ''}</span></label>`).join('') || '<div class="nada">Sem conversas.</div>';
+  const props = PIA.prop.map(p => `<div class="bilhete"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-pp="${esc(p.id)}" ${p.tipo === 'nada' ? 'disabled' : 'checked'}><span><b>${esc(p.quem)}</b> · ${esc(p.txt)}</span></label></div>`).join('');
+  dlg.innerHTML = `<h3>Perguntar à IA</h3><p class="peq">1) Marque as conversas · 2) diga o que olhar · 3) a IA propõe, você aprova.</p>
+    <div style="max-height:34vh;overflow:auto;border:1px solid #24171033;padding:4px">${lista}</div>
+    <textarea id="piaT" rows="3" placeholder="O que a IA deve olhar? Ex.: esses já pagaram, dê baixa e tire a etiqueta" style="width:100%;padding:10px;margin:8px 0">${esc(PIA.nota)}</textarea>
+    <div class="linha"><button class="bt" id="piaG">🎤 GRAVAR ÁUDIO</button><button class="bt cheio" id="piaP">PROPOR</button></div>
+    ${props ? `<label class="peq">A IA PROPÕE (nada muda sem o seu OK):</label>${props}<div class="linha"><button class="bt cheio" id="piaA">APLICAR OS MARCADOS</button></div>` : ''}
+    <div class="linha"><button class="bt" id="piaX">FECHAR</button></div>`;
+  $('#dlg [data-pk]').forEach(i => i.onchange = () => { i.checked ? PIA.sel.add(i.dataset.pk) : PIA.sel.delete(i.dataset.pk); });
+  $('#piaT').oninput = e => PIA.nota = e.target.value;
+  $('#piaX').onclick = () => dlg.close();
+  $('#piaG').onclick = () => toast('áudio: entra depois de você aprovar este visual (Whisper em português)');
+  $('#piaP').onclick = () => { if(!PIA.sel.size) return toast('marque pelo menos 1 conversa'); PIA.prop = piaPropoe(); telaPerguntaIA(); };
+  const pa = $('#piaA'); if(pa) pa.onclick = () => {
+    const ok = PIA.prop.filter(p => p.tipo !== 'nada' && ($(`#dlg [data-pp="${p.id}"]`) || {}).checked); if(!ok.length) return toast('nada marcado');
+    ok.forEach(p => { iaLicao(`Perguntar à IA: ${p.quem} — ${p.txt.slice(0, 110)} (ele aprovou)`);
+      D.cfg.iaLog = [...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-599), {k:p.k, quem:p.quem, frase:PIA.nota.slice(0, 80), leu:p.tipo, como:'perguntar-ia', em:hoje()}];
+      if(p.tipo === 'baixa' && !TESTE && p.cid && !((D.cfg.okPend || {})[p.cid] && !D.cfg.okPend[p.cid].fim)) D.cfg.okPend = {...(D.cfg.okPend || {}), [p.cid]:{valor:p.valor, dito:0, desde:hoje(), fim:null, ia:1}}; });   // dinheiro: vira CONFIRMAR no sino (nunca baixa direto)
+    if(!TESTE) salvar(); PIA.prop = []; PIA.sel.clear(); dlg.close(); tudo(); toast(TESTE ? ok.length + ' aprovado(s) (teste: nada salvo)' : ok.length + ' aprendido(s); baixas esperam o CONFIRMAR no sino'); };
+  if(!dlg.open) dlg.showModal();
+}
+$('#btIA').onclick = telaPerguntaIA;
 const IA_RASC = {};   // o que ele já digitou na pergunta (o sino se redesenha sozinho)
 function iaResponde(id, txt){
   const it = (D.cfg.iaFila || {})[id]; txt = String(txt || '').trim(); if(!it || !txt) return toast('escreva ou toque numa resposta');
