@@ -2946,9 +2946,10 @@ const iaLT = x => typeof x === 'string' ? x : x.t;   // lição = texto antigo O
 function iaLicoesPara(txt){   // as últimas + as que repetem palavras da mensagem nova (exemplo no prompt, não é treino)
   const l = (D.cfg.licoes || []).map(iaLT), w = new Set(semAc(txt).split(/\W+/).filter(x => x.length > 3));
   const pts = l.map((t, i) => ({t, s:semAc(t).split(/\W+/).filter(x => w.has(x)).length * 10 + i / 100}));
-  return [...new Set([...pts.sort((a, b) => b.s - a.s).slice(0, 6).map(x => x.t), ...l.slice(-4)])].slice(0, 10);
+  const est = (D.cfg.licoes || []).filter(x => x && x.e).map(iaLT).slice(-4);   // ★ sempre vai pro prompt
+  return [...new Set([...est, ...pts.sort((a, b) => b.s - a.s).slice(0, 6).map(x => x.t), ...l.slice(-4)])].slice(0, 10);
 }
-const iaLicao = t => { D.cfg.licoes = [...(D.cfg.licoes || []).filter(x => iaLT(x) !== t), {t, d:Date.now()}].slice(-60); };
+const iaLicao = t => { const v = (D.cfg.licoes || []).find(x => iaLT(x) === t), a = [...(D.cfg.licoes || []).filter(x => iaLT(x) !== t), v && v.e ? {...v, d:Date.now()} : {t, d:Date.now()}]; let n = a.length - 60; D.cfg.licoes = a.filter(x => !(n > 0 && !(x && x.e) && n--)); };   // passou de 60: cai a mais antiga SEM estrela (★ = fixada, nunca cai)
 // ===== TELA "IA" (29/11): casca aberta pelo ☰; hoje só LIÇÕES (as outras seções ficam "em breve") =====
 const iaLOrigem = t => /^Resposta ao cliente/.test(t) ? 'você editou uma resposta' : /NÃO responda assim/.test(t) ? 'você recusou uma resposta' : /^Caso fora do comum/.test(t) ? 'você respondeu o sino' : /^Baixa em dobro|hoje e Y/.test(t) ? 'Conferência' : /NÃO é/.test(t) && /\(e NÃO/.test(t) ? 'você corrigiu no sino' : /NÃO é/.test(t) ? 'você disse NÃO / desfez' : 'correção';
 const iaLFrase = t => ((String(t).match(/"([^"]{4,})"/) || [])[1] || '').toLowerCase().replace(/\s+/g, ' ').slice(0, 40);
@@ -2974,10 +2975,13 @@ function telaIA(sec){
   const brevemente = ['Conferência', 'Custo', 'Respostas esperando', 'Ideia da semana'].map(n => `<button class="menu-it" disabled style="opacity:.5"><b>${n}</b><small>em breve (hoje fica na aba MÊS)</small><span></span></button>`).join('');
   f.innerHTML = `<button class="bt fechar" style="padding:8px 12px" id="fx">VOLTAR</button><h3>IA</h3>
     <div class="ficha"><div class="peq"><b>Lições</b> · ${l.length} de 60 · toda correção sua vira uma lição; a IA lê as mais parecidas e as últimas. Se uma lição estiver errada, apague.</div>
+    ${l.some(x => !(x && x.e)) ? '<button class="bt" id="apTodas" style="margin:6px 0">APAGAR TODAS (menos as ★)</button>' : ''}
     ${con.length ? `<div class="peq" style="color:#b3261e"><b>⚠ ${con.length} aviso${con.length > 1 ? 's' : ''}:</b> lições marcadas ⚠ falam da mesma frase de cliente e podem se contradizer. Apague a errada.</div>` : ''}
-    <div class="ctlista" style="max-height:340px">${l.map((x, i) => { const t = iaLT(x); return `<div class="ficha" style="margin:6px 0"><div class="peq">${idx.has(i) ? '⚠ ' : ''}${x.d ? new Date(x.d).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) : 'antiga'} · ${iaLOrigem(t)}</div><div class="ctmsg">${esc(t)}</div><div class="linha" style="grid-template-columns:1fr"><button class="bt" data-ap="${i}">APAGAR</button></div></div>`; }).reverse().join('') || '<div class="peq">nenhuma lição ainda</div>'}</div></div>
+    <div class="ctlista" style="max-height:340px">${l.map((x, i) => { const t = iaLT(x); return `<div class="ficha" style="margin:6px 0"><div class="peq">${idx.has(i) ? '⚠ ' : ''}${x.d ? new Date(x.d).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) : 'antiga'} · ${iaLOrigem(t)}</div><div class="ctmsg">${esc(t)}</div><div class="linha" style="grid-template-columns:1fr 1fr"><button class="bt" data-es="${i}">${x.e ? '★ FIXA' : '☆ FIXAR'}</button><button class="bt" data-ap="${i}">APAGAR</button></div></div>`; }).reverse().join('') || '<div class="peq">nenhuma lição ainda</div>'}</div></div>
     ${iaPainel()}${brevemente}`;
   $('#fx').onclick = telaMenu;
+  f.querySelectorAll('[data-es]').forEach(b => b.onclick = () => { const i = +b.dataset.es, x = D.cfg.licoes[i]; D.cfg.licoes[i] = x && x.e ? {...x, e:0} : {...(typeof x === 'string' ? {t:x, d:0} : x), e:1}; salvar(); telaIA(); });
+  if($('#apTodas')) $('#apTodas').onclick = () => { const ant = [...D.cfg.licoes]; D.cfg.licoes = ant.filter(x => x && x.e); salvar(); telaIA(); toast('lições apagadas (menos as ★)', () => { D.cfg.licoes = ant; salvar(); telaIA(); }); };
   f.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { const i = +b.dataset.ap, x = D.cfg.licoes[i]; D.cfg.licoes = D.cfg.licoes.filter((_, j) => j !== i); salvar(); telaIA();
     toast('lição apagada', () => { const a = [...(D.cfg.licoes || [])]; a.splice(Math.min(i, a.length), 0, x); D.cfg.licoes = a.slice(-60); salvar(); telaIA(); }); });
   troca(f, 'menu'); if(!f.open) f.showModal();
