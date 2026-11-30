@@ -1496,10 +1496,11 @@ async function agradGota(){
   if(!TESTE && Object.values(MSG.m).filter(m => m.entrega === 'fila').length >= 3) return;   // o WhatsApp do PC ainda não escoou a fila
   AGR.rodando = true; AGR.ult = Date.now(); const it = q[0]; filaAgr(q.slice(1)); if(!q.slice(1).length) localStorage.setItem(K_AGR, '[]');
   try{
-    await filaTexto(it.tel, it.cli, it.texto);
+    ENVIANDO.add(it.cli || it.tel);
+    await tl(filaTexto(it.tel, it.cli, it.texto)); autoReg({cid:it.cli || '', nome:it.nome || '', tipo:'agr', txt:String(it.texto).slice(0, 160)});
     if(it.nome){ const zap = {...(D.cfg.leZap || {})}, k = String(it.tel).replace(/\D/g, ''), z = Object.values(ZC.conv).find(x => chaveTel(x.tel) === chaveTel(it.tel)), kk = z ? z.tel : k; zap[kk] = {...(zap[kk] || {}), nome:it.nome, sobre:it.sobre, ...(z ? {} : {fora:1})}; D.cfg.leZap = zap; salvar(); }
-  }catch(e){ console.warn('agradecer (fila):', e.message); if(!it.tent) filaAgr([...filaAgr(), {...it, tent:1}]); }
-  AGR.rodando = false; leZapRoda();
+  }catch(e){ console.warn('agradecer (fila):', e.message); if(!it.tent && e.message !== TEMPO) filaAgr([...filaAgr(), {...it, tent:1}]); }
+  ENVIANDO.delete(it.cli || it.tel); AGR.rodando = false; leZapRoda();
 }
 setInterval(agradGota, TESTE ? 500 : 15000);
 const AG_DESM = new Set();   // quem ele desmarcou: continua desmarcado se ele abrir a conversa e voltar
@@ -1682,7 +1683,7 @@ function textoAgradece(c, n){
 function enviaAgradece(cid){   // devolve o timer (a venda desfeita cancela); só manda quando dá pra enviar sozinho pelo PC, nunca abre o WhatsApp à toa
   const f = fid(), c = cliPor(cid);
   if(!f.on || !c || !c.tel || ehLoja(c.tel) || !(ponteZap() && sb && usuario)) return null;
-  return setTimeout(async () => { try{ await responderZap({k:c.id, cli:c.id, tel:c.tel}, textoAgradece(c, pedidosDe(cid)), null, 'text', true); (D.cfg.agrad ||= {})[cid + '|' + diaChave(new Date())] = hoje(); salvar(); }catch(e){ console.warn('agradece:', e.message); } }, 5500);
+  return setTimeout(async () => { if(ENVIANDO.has(cid)) return; ENVIANDO.add(cid); try{ const txt = textoAgradece(c, pedidosDe(cid)); await tl(responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true)); (D.cfg.agrad ||= {})[cid + '|' + diaChave(new Date())] = hoje(); autoReg({cid, nome:c.nome, tipo:'agr', txt:txt.slice(0, 160)}); }catch(e){ console.warn('agradece:', e.message); } ENVIANDO.delete(cid); }, 5500);
 }
 function telaFidel(){
   const f = fid(), dlg = $('#dlg'), ta = (id, rot, v) => `<label>${rot}</label><textarea id="${id}" rows="3">${esc(v)}</textarea>`;
@@ -1876,7 +1877,7 @@ async function vaiTodos(){
     if(TESTE){ const n = CT.i; setTimeout(() => { const m = MSG.m[data.id]; if(m) m.entrega = n === 2 ? 'failed:trava: essa pessoa nunca te mandou mensagem' : 'feita'; if(m && QS('falha') === '1') m.entrega = 'failed:teste'; pintaTodos(); }, 1500); }   // teste: o 3º "não vai", pra ver como aparece
     else despachaZap();
     marcaEtapa(d.cid, k);
-    if(autoCT) autoReg({cid:d.cid, nome:d.cli.nome, tipo:'cob' + k, txt:texto.slice(0, 160), id:data.id});
+    autoReg({cid:d.cid, nome:d.cli.nome, tipo:'cob' + k, txt:texto.slice(0, 160), id:data.id});   // manual também: a cobrança das 20h não repete quem já foi cobrado hoje
   }catch(err){ it.st = 'erro:' + err.message; if(autoCT) autoReg({cid:d.cid, nome:d.cli.nome, tipo:'cob' + k, txt:'erro: ' + err.message, ok:false}); }
   proxTodos(autoCT ? autoPasso() : CT && CT.passo);
 }
@@ -2025,7 +2026,8 @@ const AUTO = {rodando:false, ult:0, esp:0, msg:''}, K_AUTOQ = 'paodemel_autofila
 const autoQ = nova => { if(nova !== undefined){ try{ localStorage.setItem(K_AUTOQ, JSON.stringify(nova)); }catch(e){} return nova; } try{ return JSON.parse(localStorage.getItem(K_AUTOQ)); }catch(e){ return null; } };
 const autoLog = () => (D.cfg.autoLog ||= []);
 const autoHoje = () => autoLog().filter(x => diaChave(x.t) === diaChave(new Date()));
-const autoJa = cid => autoHoje().some(x => x.cid === cid && x.ok !== false);
+const ENVIANDO = new Set(), TEMPO = 'tempo esgotado', tl = (p, ms = 120000) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error(TEMPO)), ms))]);   // 30/11: envio que não responde não trava a fila; ENVIANDO = já está saindo (evita dobro)
+const autoJa = cid => ENVIANDO.has(cid) || autoHoje().some(x => x.cid === cid && x.ok !== false);
 function autoReg(o){ const l = autoLog(); l.push({t:hoje(), ok:true, ...o}); if(l.length > 300) l.splice(0, l.length - 300); salvar(); }
 const autoPasso = () => { const c = autoCfg(), a = Math.max(5, +c.min || 60), b = Math.max(a, +c.max || 150); return TESTE ? 1200 + Math.random() * 1200 : (a + Math.random() * (b - a)) * 1000; };
 const autoLimite = () => autoHoje().filter(x => x.ok !== false).length >= (+autoCfg().lim || 40);
@@ -2150,17 +2152,17 @@ async function autoTick(){
   AUTO.rodando = true; const it = q.fila.shift(); autoQ(q);
   try{ const c = cliPor(it.cid), d = devedores().find(x => x.cid === it.cid);
     if(!c || !c.tel || ehLoja(c.tel) || autoJa(it.cid) || (it.tipo === 'agd' ? !(d && prometeu(it.cid, d)) : !!d)) { AUTO.rodando = false; return; }   // pulou: não gasta o intervalo
-    AUTO.ult = Date.now(); AUTO.esp = autoPasso();
-    const cod = it.tipo === 'agd' ? await pixDaDivida(it.cid, d.total) : '', tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto(it.tipo, c, d, cod);
-    await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
+    ENVIANDO.add(it.cid); AUTO.ult = Date.now(); AUTO.esp = autoPasso();
+    const cod = it.tipo === 'agd' ? await tl(pixDaDivida(it.cid, d.total)) : '', tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto(it.tipo, c, d, cod);
+    await tl(responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true));
     const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
-    if(it.tipo === 'agd') await enviaPixDepois(tel, c.id, cod);   // só o aviso do agendado leva o Pix
-    if(it.tipo === 'agr' && fid().contador) await filaTexto(tel, c.id, autoTexto('ped', c, null, ''));   // logo depois do agradecimento: a mensagem do brinde
+    if(it.tipo === 'agd') await tl(enviaPixDepois(tel, c.id, cod));   // só o aviso do agendado leva o Pix
+    if(it.tipo === 'agr' && fid().contador) await tl(filaTexto(tel, c.id, autoTexto('ped', c, null, '')));   // logo depois do agradecimento: a mensagem do brinde
     if(TESTE && id) setTimeout(() => { if(MSG.m[id]) MSG.m[id].entrega = QS('falha') === '1' ? 'failed:teste' : 'feita'; }, 900);
     if(it.tipo === 'agr' || it.tipo === 'ped') (D.cfg.agrad ||= {})[it.cid + '|' + q.dia] = hoje();
     autoReg({cid:it.cid, nome:c.nome, tipo:it.tipo, txt:txt.slice(0, 160), id, ok:!!id});
-  }catch(e){ console.warn('auto:', e.message); AUTO.ult = Date.now(); autoReg({cid:it.cid, nome:(cliPor(it.cid) || {}).nome || '?', tipo:it.tipo, txt:'erro: ' + e.message, ok:false}); }
-  AUTO.rodando = false;
+  }catch(e){ console.warn('auto:', e.message); AUTO.ult = Date.now(); autoReg({cid:it.cid, nome:(cliPor(it.cid) || {}).nome || '?', tipo:it.tipo, txt:'erro: ' + e.message, ok:e.message === TEMPO}); }   // tempo esgotado: o envio pode ter saído, então conta como feito (não manda em dobro)
+  ENVIANDO.delete(it.cid); AUTO.rodando = false;
 }
 // AVISO DOS AGENDADOS ÀS 8h (pedido dele 29/11): todo dia, a partir das 8h (até meio-dia), manda o aviso de quem combinou de pagar NAQUELE dia. Só os agendados (não cobra, não agradece).
 // Roda no app aberto no PC (a extensão abre o app sozinha quando o WhatsApp Web está aberto). 1 mensagem por vez, intervalo aleatório, 1 por cliente por dia. Desligar: botão na aba MÊS (D.cfg.agdManha = false).
@@ -2178,14 +2180,15 @@ async function agdManhaTick(){
   try{
     const c = cliPor(cid), d = devedores().find(x => x.cid === cid);
     if(!c || !c.tel || ehLoja(c.tel) || autoJa(cid) || !(d && prometeu(cid, d)) || esperaOk(cid)){ AGDM.rodando = false; return; }
-    AGDM.ult = Date.now(); AGDM.esp = autoPasso();
-    const cod = await pixDaDivida(cid, d.total), tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto('agd', c, d, cod);
-    await responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true);
+    ENVIANDO.add(cid); AGDM.ult = Date.now(); AGDM.esp = autoPasso();
+    const cod = await tl(pixDaDivida(cid, d.total)), tel = String(c.tel).replace(/\D/g, ''), txt = autoTexto('agd', c, d, cod);
+    await tl(responderZap({k:c.id, cli:c.id, tel:c.tel}, txt, null, 'text', true));
     const id = (Object.values(MSG.m).filter(m => m.cli === c.id && m.lado === 'enviada' && m.texto === txt).pop() || {}).id;
-    await enviaPixDepois(tel, c.id, cod);
+    await tl(enviaPixDepois(tel, c.id, cod));
     autoReg({cid, nome:c.nome, tipo:'agd', txt:txt.slice(0, 160), id, ok:!!id});
-  }catch(e){ console.warn('agendados 8h:', e.message); AGDM.ult = Date.now(); autoReg({cid, nome:(cliPor(cid) || {}).nome || '?', tipo:'agd', txt:'erro: ' + e.message, ok:false}); }
-  AGDM.rodando = false;
+  }catch(e){ console.warn('agendados 8h:', e.message); AGDM.ult = Date.now(); autoReg({cid, nome:(cliPor(cid) || {}).nome || '?', tipo:'agd', txt:'erro: ' + e.message, ok:e.message === TEMPO});
+    if(e.message !== TEMPO && !(q.t || (q.t = {}))[cid]){ q.t[cid] = 1; q.fila.push(cid); try{ localStorage.setItem(K_AGDQ, JSON.stringify(q)); }catch(_){} } }   // 1 nova tentativa no dia
+  ENVIANDO.delete(cid); AGDM.rodando = false;
 }
 const fecGota = autoTick;
 function checaFecha(){
@@ -4321,9 +4324,12 @@ function pendentes(s = lerSinc()){
 }
 // nuvem + campos que mudaram aqui; listas de datas (cobrados, etapas, áudios) juntam cliente a cliente
 const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaTeto', 'iaLido', 'iaFila', 'numErrado', 'iaApagar', 'transc', 'iaResp', 'iaApr', 'iaRespLog', 'iaRespHist'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
+const fotoCfg = () => { try{ return JSON.parse(lerSinc().cfg); }catch(e){ return null; } };
 function juntaCfg(nuvem, aqui, campos){
-  const r = Object.assign({}, nuvem);
-  (campos || []).forEach(k => { r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; if(k === 'cobrados' && r[k] && nuvem[k]) for(const c in nuvem[k]) if(String(nuvem[k][c]) > String(r[k][c] || '')) r[k][c] = nuvem[k][c]; });
+  const r = Object.assign({}, nuvem), foto = fotoCfg();
+  (campos || []).forEach(k => { if(k === 'promessas' && foto && foto[k] && aqui[k] && nuvem[k]){   // só sobe o que ESTE aparelho mudou/apagou desde o último sync (cópia velha não ressuscita promessa apagada)
+      const b = Object.assign({}, nuvem[k]), f = foto[k]; for(const c in aqui[k]) if(!(c in f) || JSON.stringify(f[c]) !== JSON.stringify(aqui[k][c])) b[c] = aqui[k][c]; for(const c in f) if(!(c in aqui[k])) delete b[c]; r[k] = b; return; }
+    r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; if(k === 'cobrados' && r[k] && nuvem[k]) for(const c in nuvem[k]) if(String(nuvem[k][c]) > String(r[k][c] || '')) r[k][c] = nuvem[k][c]; });
   return r;
 }
 async function enviar(){
