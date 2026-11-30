@@ -643,6 +643,13 @@ nav button.on{color:#fff}
 .zbd{font:600 11px/11px 'IBM Plex Mono',monospace;border-radius:2px;border:1.5px solid currentColor}
 .zab{background:var(--tinta);border-top:0}.zab button{color:#e6d3b8;font-family:Archivo,sans-serif}.zab .on{color:#fff}.zab .on .zbi{background:#ffffff26;color:#fff}
 .b.eu{background:#f6ecd6;border:1px solid #24171033}
+/* v124c: etapa 2 — botões >=44 px, contraste */
+.prl button{width:44px;height:44px}.prl.peq button{width:44px;height:44px}
+.mc-nav button{min-width:44px;min-height:44px}
+.zch button,.ficha .acoes button,.ficha .acoes a{min-height:44px}
+.c,.assin,.miuda,.lel small,.etel{color:#5a4636}
+.o-car .rot{color:#e8edf2}.o-car::after{color:#c9d3dc}
+.mc-lb,.mc-cards span{color:#5a4636}
 </style>
 </head>
 <body>
@@ -1120,7 +1127,7 @@ function pintaEspeto(){
    + (ds.length ? `<div class="elista"><div class="elin eth"><span>NOME</span><span>COBRANÇA</span><span>DIAS</span><span>VALOR</span><span></span><span></span></div>${ds.map((d, ix)=>{ const gp = periodoD(d), gl = (ix === 0 || periodoD(ds[ix-1]) !== gp) ? ds.filter(x => periodoD(x) === gp) : null, cab = gl ? (ix ? '</div></div>' : '') + `<div class="esg ${gp}"><div class="esh"><div><b>${PER_NOME[gp]}</b><small>${PER_SUB[gp]} · ${gl.length} pessoa${gl.length === 1 ? '' : 's'}</small></div><em>${R(gl.reduce((t, x) => t + x.total, 0))}<small>a receber</small></em></div><div class="esb"><div class="elin ecol"><span>NOME</span><span>TELEFONE</span><span>DIAS</span><span>VALOR</span></div>` : '';
       const n=dias(d.maisAntiga), et=etapaDe(d.cid, d), lig = et && et.n>=3, pm = prometeu(d.cid, d), pa = (D.cfg.pixAbertos || {})[d.cid];
       const [ct, cc] = lig ? ['LIGAR','lig'] : et ? [et.n + 'ª', 'c' + et.n] : ['—', ''];
-      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${esc(d.cli.nome)}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${statusCob(d)}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp')}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
+      return cab + `<div class="eit${ABERTAS_ESP.has(d.cid) ? ' on' : ''}" data-nota="${d.cid}"><div class="elin el"><div class="enm">${lkCli(d.cid, esc(d.cli.nome))}${pm ? '<small>promete ' + dataBR(pm.ate) + '</small>' : ''}<div class="ecs">${ct === '—' ? '' : `<span class="ech ${cc}">${ct}</span>`}${statusCob(d)}${chipsSinal(SG[d.cid])}</div></div><span class="etel">${lkCli(d.cid, esc(d.cli.tel ? telBonito(d.cli.tel).replace(/^\(41\) /, '') : 'sem WhatsApp'))}</span><span class="eds${n>30?' risc':n>7?' ve':''}">${n}d</span><span class="evl">${v2(d.total)}</span></div>
       <div class="eext">${pm ? '<div class="prom">PROMETEU PAGAR ' + dataBR(pm.ate) + ' · só cobra depois</div>' : ''}${pa && D.cfg.pixAuto ? '<div class="prom">PIX ABERTO ' + R(pa.valor) + ' · enviado ' + dataBR(pa.em) + ' · baixa sozinha quando pagar</div>' : ''}<div class="acoes">${lig && d.cli.tel ? `<a class="bt-ligar" href="tel:${telLigar(d.cli.tel)}">LIGAR</a>` : ''}<button class="zap" data-cobrar="${d.cid}">${et ? (et.n>=3 ? 'COBRAR' : 'COBRAR ' + (et.n+1) + 'ª') : 'COBRAR'}</button><button data-receber="${d.cid}">RECEBI</button><button data-conv="${d.cid}">CONVERSA</button><button data-edita="${d.cid}">EDITAR</button><button data-apaga="${d.cid}">APAGAR</button></div><small class="edesde">desde ${dataBR(d.maisAntiga)}${D.cfg.cobrados[d.cid]?` · cobrado há ${dias(D.cfg.cobrados[d.cid])}d`:''} · ${d.qtd} un</small></div></div>`; }).join('')}</div></div></div>`
    : `<div class="vazio-esp">${todos.length ? 'Ninguém neste filtro.' : 'Nada a receber.<br>Ninguém devendo.'}</div>`)
    + pintaPend();
@@ -1943,8 +1950,8 @@ function telaClientes(){
     <input id="pn" value="${esc(D.cfg.produtoNovo)}" placeholder="ex.: kit de Natal com 6 pães de mel">
     <div class="peq" style="margin-top:6px">OFERECER aparece só pra quem está em dia.</div></div>
     <div class="linha" style="grid-template-columns:1fr"><button class="bt cheio" id="fn">+ CLIENTE NOVO</button></div>
-    ${lista.map(c=>`<div class="ficha"><div class="l"><b style="font-family:Archivo;font-size:15px">${esc(c.nome)}</b>${dv[c.id]?`<b style="color:var(--verm)">deve ${R(dv[c.id])}</b>`:'<span class="ok">em dia</span>'}</div>
-      <div class="peq">${c.tel?telBonito(c.tel):'sem WhatsApp'}</div>
+    ${lista.map(c=>`<div class="ficha"><div class="l"><b style="font-family:Archivo;font-size:15px">${lkCli(c.id, esc(c.nome))}</b>${dv[c.id]?`<b style="color:var(--verm)">deve ${R(dv[c.id])}</b>`:'<span class="ok">em dia</span>'}</div>
+      <div class="peq">${c.tel?lkCli(c.id, telBonito(c.tel)):'sem WhatsApp'}</div>
       <div class="acoes"><button data-ed="${c.id}">EDITAR</button>${dv[c.id]?`<button class="zap" data-cob="${c.id}">COBRAR</button>`:`<button class="zap" data-of="${c.id}">OFERECER</button>`}</div></div>`).join('')}`;
   $('#fx').onclick=()=>f.close();
   $('#pn').onchange=e=>{ D.cfg.produtoNovo=e.target.value; salvar(); };
