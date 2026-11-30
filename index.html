@@ -753,7 +753,7 @@ const hoje = () => new Date().toISOString();
 const mesLocal = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 const mesDe = iso => mesLocal(new Date(iso));
 const dataBR = iso => new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-const dias = iso => Math.floor((Date.now() - new Date(iso)) / 864e5);
+const dias = iso => { const s = String(iso), a = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : new Date(iso), n = new Date(Date.now()); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); };   // dia do calendário, não 24 h corridas (29/11)
 const cliPor = cid => D.clientes.find(c => c.id === cid) || {nome:'(apagado)', tel:''};
 const num = s => parseFloat(String(s).replace(/\./g,'').replace(',', '.')) || 0;
 const NOME_F = {pix:'PIX', dinheiro:'DINHEIRO', cartao:'CARTÃO', fiado:'FIADO'};
@@ -773,7 +773,7 @@ function telBonito(d){ const m = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/); return 
 function fiados(){
   const porCli = {};
   D.vendas.filter(v=>v.forma==='fiado').sort((a,b)=>a.data<b.data?-1:1).forEach(v=>{ (porCli[v.cli] ||= []).push({v, falta: v.qtd*v.preco}); });
-  D.pagamentos.slice().sort((a,b)=>a.data<b.data?-1:1).forEach(p=>{
+  const _vp = new Set(); D.pagamentos.filter(p => !p.id || (!_vp.has(p.id) && _vp.add(p.id))).sort((a,b)=>a.data<b.data?-1:1).forEach(p=>{
     let resto = p.valor;
     for(const f of (porCli[p.cli]||[])){ if(resto<=0) break; const tira=Math.min(resto,f.falta); f.falta-=tira; resto-=tira; }
   });
@@ -2598,8 +2598,8 @@ function leComprovante(txt, desde){   // texto lido da foto → {valor, dataOk, 
   const iv = t.indexOf('valor'), esc1 = ach.find(a => iv >= 0 && a.i >= iv) || ach[0];
   let valor = 0; if(esc1){ let x = esc1.x; x = x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(x) ? x.replace(/\./g, '') : x; valor = parseFloat(x) || 0; if(valor > 5000) valor = 0; }
   const hoje0 = new Date(new Date().setHours(12, 0, 0, 0)), datas = [];
-  for(const d of t.matchAll(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/g)) datas.push(new Date(+d[3], +d[2] - 1, +d[1], 12));
-  for(const d of t.matchAll(/(\d{1,2})[\s\/\-.]*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*[\s\/\-.]*(?:de\s+)?(\d{4})/g)) datas.push(new Date(+d[3], MESES_OCR[d[2]], +d[1], 12));
+  for(const d of t.matchAll(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})(?!\d)/g)) datas.push(new Date(+d[3] < 100 ? 2000 + +d[3] : +d[3], +d[2] - 1, +d[1], 12));
+  for(const d of t.matchAll(/(\d{1,2})[\s\/\-.]*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*[\s\/\-.]*(?:de\s+)?(\d{4}|\d{2})(?!\d)/g)) datas.push(new Date(+d[3] < 100 ? 2000 + +d[3] : +d[3], MESES_OCR[d[2]], +d[1], 12));
   const ini = desde ? new Date(new Date(desde).setHours(0, 0, 0, 0)) : null;
   const dataOk = datas.some(d => { const dif = (hoje0 - d) / 864e5; return dif >= -1 && (ini ? d >= ini : dif <= 3); });
   const rec = semAc(D.cfg.recebedor).split(/\s+/).filter(w => w.length > 2), chave = String(D.cfg.chavePix || '').toLowerCase();
@@ -3018,7 +3018,7 @@ async function iaLe(x){
     if(error || !data || data.erro){ let m = error ? error.message : (data && data.erro) || 'sem resposta'; try{ const j = await error.context.json(); m = j.erro || m; }catch(e){} throw new Error(m); }
     r = data; }
   IA.erro = ''; iaGasta(r.usage || {}, r.modelo, !!r.gratis);
-  D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; iaTrata(x, r); try{ iaRespPropoe(x, r); }catch(e){ console.warn('IA resposta:', e.message); } salvar(); tudo();
+  { const nf = (IA.falhas ||= {}), marca = () => { D.cfg.iaLido = {...(D.cfg.iaLido || {}), [x.k]:x.ur.id}; }; try{ iaTrata(x, r); marca(); }catch(e){ nf[x.k] = (nf[x.k] || 0) + 1; if(nf[x.k] >= 3) marca(); salvar(); throw e; } } try{ iaRespPropoe(x, r); }catch(e){ console.warn('IA resposta:', e.message); } salvar(); tudo();
 }
 // ECONOMIA (29/11): regras primeiro, IA só no "não entendi". Mensagem só de cumprimento/agradecimento/emoji, sem número nem palavra de dinheiro/data, não chama a IA (vira "lida", o leitor de regras segue valendo). Teto diário em R$ (padrão 2): passou, a IA pausa até amanhã; plano grátis (R$ 0) nunca pausa.
 // só cumprimento, agradecimento e emoji (NÃO "ok/sim/certo": depois de "vai pagar hoje?" isso é promessa e a IA precisa ler)
@@ -3119,7 +3119,7 @@ async function iaRespEnvia(){
 setInterval(iaRespEnvia, TESTE ? 1000 : 5000);
 function iaRespBilhetes(){
   let h = '';
-  Object.values(D.cfg.iaResp || {}).forEach(it => { const ap = (D.cfg.iaApr || {})[it.tipo] || {n:0}, nome = it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem);
+  Object.values(D.cfg.iaResp || {}).forEach(it => { const ap = (D.cfg.iaApr || {})[it.tipo] || {n:0}, nome = iaNome(it);
     if(it.estado === 'sino') h += `<div class="bilhete"><b>IA quer responder</b> ${nome}: <i>"${esc(it.frase.slice(0, 90))}"</i><br>→ <b>${esc(it.texto)}</b><br><small>${esc(IAR_ROT[it.tipo] || it.tipo)} · aprovadas seguidas: ${ap.n || 0}/${iaAprN()}</small><br><a href="#" data-irok="${esc(it.id)}">ENVIAR</a> · <a href="#" data-ired="${esc(it.id)}">EDITAR</a> · <a href="#" data-irno="${esc(it.id)}">NÃO</a></div>`;
     else h += `<div class="bilhete"><b>IA vai responder</b> ${nome} em instantes: <i>"${esc(it.texto)}"</i> · <a href="#" data-irno="${esc(it.id)}">CANCELAR</a></div>`; });
   if(TR.st) h += `<div class="bilhete">Ouvido dos áudios: ${esc(TR.st)} (só na 1ª vez; depois fica guardado)</div>`;
@@ -3173,12 +3173,13 @@ function iaApagaConversa(a){
   if(TESTE) return setTimeout(() => agiu({pedido, acao:'apagar', lista:[{tel:a.tel, ok:true}]}), 400);
   praExt({tipo:'lote', acao:'apagar', tels:[a.tel], pedido});
 }
+const iaNome = it => it.k ? `<a href="#" class="vc" data-vc="${esc(it.k)}">${esc(it.quem)}</a>` : it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem);   // sino: toque no nome abre a CONVERSA (pedido dele 29/11)
 function iaBilhetes(){
   const cf = D.cfg; let h = '';
   Object.values(cf.iaFila || {}).forEach(it => { const r = it.r, dv = r.intencao === 'duvida';
     if(dv){ const op = (r.opcoes && r.opcoes.length ? r.opcoes : ['Já pagou o resto em dinheiro', 'Falta pagar', 'Não é cobrança']).slice(0, 3);   // CASO FORA DO COTIDIANO: pergunta aberta, ela não decide (pedido dele 29/11)
-      h += `<div class="bilhete"><b>IA</b> · Não entendi o caso de <b>${it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem)}</b>${it.valor ? ' (deve ' + R(it.valor) + ')' : ''}: ${esc(r.pergunta || r.motivo || 'o que foi?')}<br><i>"${esc(it.frase.slice(0, 90))}"</i><br>${op.map(t => `<a href="#" data-iar="${esc(it.id)}" data-iat="${esc(t)}">${esc(t)}</a>`).join(' · ')}<br><input data-iatx="${esc(it.id)}" placeholder="ou escreva o que foi" value="${esc(IA_RASC[it.id] || '')}" style="width:70%;padding:6px;margin:4px 0"> <a href="#" data-iare="${esc(it.id)}">ENVIAR</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a></div>`; return; }
-    h += `<div class="bilhete"><b>IA</b> · <b>${it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem)}</b> disse <i>"${esc(it.frase.slice(0, 90))}"</i><br>Entendi: <b>${esc(iaRot(r))}</b> (${Math.round(r.confianca * 100)}%)${r.motivo ? ' · ' + esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}<br>
+      h += `<div class="bilhete"><b>IA</b> · Não entendi o caso de <b>${iaNome(it)}</b>${it.valor ? ' (deve ' + R(it.valor) + ')' : ''}: ${esc(r.pergunta || r.motivo || 'o que foi?')}<br><i>"${esc(it.frase.slice(0, 90))}"</i><br>${op.map(t => `<a href="#" data-iar="${esc(it.id)}" data-iat="${esc(t)}">${esc(t)}</a>`).join(' · ')}<br><input data-iatx="${esc(it.id)}" placeholder="ou escreva o que foi" value="${esc(IA_RASC[it.id] || '')}" style="width:70%;padding:6px;margin:4px 0"> <a href="#" data-iare="${esc(it.id)}">ENVIAR</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a></div>`; return; }
+    h += `<div class="bilhete"><b>IA</b> · <b>${iaNome(it)}</b> disse <i>"${esc(it.frase.slice(0, 90))}"</i><br>Entendi: <b>${esc(iaRot(r))}</b> (${Math.round(r.confianca * 100)}%)${r.motivo ? ' · ' + esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}<br>
       <a href="#" data-iaok="${esc(it.id)}">${dv ? 'OK, VI' : 'CONFIRMAR'}</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a>${dv ? '' : ` · <a href="#" data-ian="${esc(it.id)}">NÃO</a>`}</div>`; });
   Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h += `<div class="bilhete">Número errado de <b>${esc(a.quem)}</b> anotado. <b>Apagar a conversa</b> no WhatsApp? (não volta) <a href="#" data-iapg="${esc(k)}">APAGAR</a> · <a href="#" data-iapn="${esc(k)}">DEIXAR</a></div>`);
   return h + iaRespBilhetes();
@@ -4048,7 +4049,12 @@ addEventListener('message', async e => {
 praExt({tipo:'oi'});
 // Envio pelo PC: no celular ou no PC a resposta vai pra uma FILA na nuvem; a aba do app no PC (com a extensão) passa pro WhatsApp Web.
 const ponteZap = () => D.cfg.zapPonte !== false;   // padrão = pelo WhatsApp do PC (o número de teste da Meta não entrega no Brasil: erro 130497)
-async function despachaZap(){
+let rodandoZap = false;
+async function despachaZap(){   // 1 por vez; erro não derruba o timer (29/11)
+  if(rodandoZap) return; rodandoZap = true;
+  try{ await despachaZap1(); }catch(e){ console.warn('despachaZap:', e.message); }finally{ rodandoZap = false; }
+}
+async function despachaZap1(){
   if(!EXT || !ponteZap()) return;
   // aviso de FIADO = texto igual ao do fiado de uma venda das últimas 24 h desse cliente → a extensão deixa ir pra cliente novo
   const avisos = new Set(D.vendas.filter(v => v.forma==='fiado' && Date.now() - new Date(v.data) < 864e5).map(v => v.cli + '|' + textoFiado(cliPor(v.cli), v.qtd, v.qtd*v.preco)));
@@ -4058,7 +4064,7 @@ async function despachaZap(){
   const s = SAUDE && SAUDE.s, livre = !!(s && agora - s.em < 60000 && s.fila === 0 && s.motor && !s.ocupado);
   for(const m of Object.values(MSG.m).filter(m => m.entrega === 'fila')){
     const idade = agora - new Date(m.data);
-    if(livre && idade > 2 * 36e5){ perdidas.push({fila:m.id, ok:false, id:'', erro:'não saiu do PC (mais de 2 h): mande de novo se ainda quiser'}); continue; }
+    if((livre || !s || agora - s.em > 60000) && idade > 2 * 36e5){ perdidas.push({fila:m.id, ok:false, id:'', erro:'não saiu do PC (mais de 2 h): mande de novo se ainda quiser'}); continue; }
     const o = {fila:m.id, tel:m.tel, texto:m.tipo==='audio' ? '' : m.texto, tipo:m.tipo || 'text', fiado:avisos.has(m.cli + '|' + m.texto)};
     // aviso de FIADO + botão Pix nativo do WhatsApp (igual ao /pix): 1 mensagem com o texto e "copiar chave" com 1 toque (pedido dele 26/11)
     const pk = m.tipo === 'pix' && pixPronto() ? pixChave(D.cfg.chavePix) : null;
@@ -4217,7 +4223,7 @@ function pendentes(s = lerSinc()){
 const CFG_MAPA = ['cobrados', 'etapas', 'audios', 'okPend', 'pendIgn', 'promessas', 'leIgn', 'leFeito', 'cidades', 'acompApp', 'pixFeito', 'pixAbertos', 'msgsOcultas', 'agradeceu', 'ocr', 'iaUso', 'iaTeto', 'iaLido', 'iaFila', 'numErrado', 'iaApagar', 'transc', 'iaResp', 'iaApr', 'iaRespLog', 'iaRespHist'];   // leZap não: o PC esvazia a fila e ela não pode voltar da nuvem
 function juntaCfg(nuvem, aqui, campos){
   const r = Object.assign({}, nuvem);
-  (campos || []).forEach(k => { r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; });
+  (campos || []).forEach(k => { r[k] = CFG_MAPA.includes(k) && aqui[k] && typeof aqui[k] === 'object' ? Object.assign({}, nuvem[k] || {}, aqui[k]) : aqui[k]; if(k === 'cobrados' && r[k] && nuvem[k]) for(const c in nuvem[k]) if(String(nuvem[k][c]) > String(r[k][c] || '')) r[k][c] = nuvem[k][c]; });
   return r;
 }
 async function enviar(){
@@ -4227,7 +4233,7 @@ async function enviar(){
       const {error} = await sb.from(tab).upsert(p[tab].muda.slice(i, i+500).map(o => ({...o, apagado:false})), {onConflict:'user_id,id'});
       if(error) throw error;
     }
-    if(p[tab].some.length){ const {error} = await sb.from(tab).update({apagado:true}).in('id', p[tab].some); if(error) throw error; }
+    for(let i = 0; i < p[tab].some.length; i += 200){ const {error} = await sb.from(tab).update({apagado:true}).in('id', p[tab].some.slice(i, i + 200)); if(error) throw error; }
   }
   if(p.cfg){
     const {data:cf, error:e0} = await sb.from('config').select('dados').maybeSingle(); if(e0) throw e0;
@@ -4423,10 +4429,11 @@ function entrou(u){
 // Realtime (aviso na hora): a biblioteca do Supabase (2.117) derrubava o canal ("transport failure") e o app só via a fila
 // no giro de 10 s (~20–30 s, tique só com F5). Agora é um WebSocket direto (protocolo do Supabase Realtime), que religa sozinho.
 let vivo = null, aoVivo = false, tVivo = null, tBate = null, vivoRef = 0;
+let VIVO_GEN = 0;
 async function ligaAoVivo(){
   clearTimeout(tVivo); clearInterval(tBate); if(vivo){ vivo.onclose = null; try{ vivo.close(); }catch(e){} vivo = null; } aoVivo = false;
   if(!usuario || TESTE) return;
-  const {data} = await sb.auth.getSession(); const tk = data.session && data.session.access_token; if(!tk) return;
+  const meuVivo = ++VIVO_GEN; const {data} = await sb.auth.getSession(); const tk = data.session && data.session.access_token; if(!tk || meuVivo !== VIVO_GEN) return;
   const ws = vivo = new WebSocket(SUPA_URL.replace('https', 'wss') + '/realtime/v1/websocket?apikey=' + SUPA_KEY + '&vsn=1.0.0');
   const manda = (event, payload) => ws.readyState === 1 && ws.send(JSON.stringify({topic:'realtime:zap', event, payload, ref:String(++vivoRef), join_ref:'1'}));
   ws.onopen = () => { manda('phx_join', {config:{broadcast:{ack:false, self:false}, presence:{key:''}, postgres_changes:[{event:'*', schema:'public', table:'mensagens'}], private:false}, access_token:tk});
