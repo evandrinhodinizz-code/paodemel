@@ -650,6 +650,62 @@ nav button.on{color:#fff}
 .c,.assin,.miuda,.lel small,.etel{color:#5a4636}
 .o-car .rot{color:#e8edf2}.o-car::after{color:#c9d3dc}
 .mc-lb,.mc-cards span{color:#5a4636}
+/* v125: todos os botões com a mesma voz da barra de baixo (chocolate, Archivo, cantos redondos) */
+:root{--btn:#241710;--btn2:#4a3322;--btnfg:#f6ecd9}
+.hb,.bt,.espab button,.zch button,.mc-pill,.cttopo,.agv .bt[data-agrec]{font-family:Archivo,sans-serif;font-weight:600;letter-spacing:.2px;background:var(--btn);color:var(--btnfg);border:0;border-radius:24px;box-shadow:0 2px 8px #24171040;text-transform:none}
+.hb{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:18px;border-radius:50%}
+.bt{min-height:44px;padding:0 18px;font-size:14px}
+.bt.perigo{background:var(--verm)}
+#espeto .bt.cheio.cttopo,.bt.cheio{background:var(--btn);color:var(--btnfg);border-radius:26px;min-height:52px;font-size:15px}
+.espab button{min-height:44px;padding:0 18px;font-size:14px}
+.espab button.on,.zch button.on{background:var(--btn2);color:#fff;box-shadow:inset 0 0 0 1.5px #d89a2b}
+.agv .bt[data-agrec]{min-height:44px;min-width:96px;font-size:14px}
+.agv .bt[data-agtira]{background:none;box-shadow:none;color:#5a4636;border-radius:0}
+.prl{gap:10px;padding:12px 2px}
+.prl button{width:44px;height:44px;border-radius:50%;background:var(--btn);color:#fff;border:0;font:600 22px Archivo,sans-serif;box-shadow:0 2px 8px #24171040}
+.prl .qn{font:700 22px Archivo,sans-serif;min-width:22px;text-align:center}
+.prl .pn b{font:700 18px Archivo,sans-serif}.prl .pn small{font:400 12.5px Archivo,sans-serif;color:#5a4636}.prl .ps{font:600 16px Archivo,sans-serif}
+.campos input{border:0;border-bottom:1.5px solid var(--tinta);border-radius:0;background:transparent;font:500 17px Archivo,sans-serif;padding-left:2px}
+.campos label{font:600 11px Archivo,sans-serif;letter-spacing:1px;color:#5a4636}
+.tot{font:700 22px Archivo,sans-serif}
+.menu-it{background:var(--btn);color:var(--btnfg);border-radius:18px;box-shadow:0 2px 8px #24171040}.menu-it small{color:#d9c3a0}.menu-it span{color:#d89a2b}
+/* v125b: ajustes (congruência: cartões 18 px, botões pílula, sem quadrados brancos secos) */
+.pendwa{background:transparent;box-shadow:none;padding:0;margin:14px 12px 8px}
+.pendl.ag{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fffcf6;border-radius:18px;padding:14px 14px 12px 16px;margin-bottom:10px;box-shadow:0 1px 3px #2417101f;border-bottom:0}
+.pendl.ag b{font:700 12px Archivo,sans-serif;letter-spacing:.8px;color:#5a4636}
+.pendl.ag a.vc{font:700 17px Archivo,sans-serif;text-decoration:none;color:#241710}
+.pendl.ag small{font:400 13px/1.35 Archivo,sans-serif;color:#5a4636}
+.agv{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:700 19px Archivo,sans-serif;color:#241710}
+.agv .bt[data-agrec]{min-height:40px;min-width:88px;padding:0 18px;font-size:14px}
+.agv .bt[data-agtira]{min-height:24px;margin:0;padding:0}
+.pendwa .miuda,.pendwa>.peq{font:400 12.5px/1.4 Archivo,sans-serif;color:#5a4636}
+.prl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px}
+.prl .pn{flex:1;min-width:0}.prl .pn small,.prl .ps{display:none}
+.prl button{width:40px;height:40px;flex:none}
+.prl .qn{width:30px;flex:none}
+#espeto .ehero{border-radius:18px;border-bottom:0;padding:16px 18px;box-shadow:0 1px 3px #2417101f}
+#espeto .elista{background:transparent;box-shadow:none}
+#espeto .eit{background:#fffcf6;border:0;border-radius:16px;margin:8px 0;box-shadow:0 1px 3px #2417101f}
+#espeto .eth{display:none}
+.prl.peq button{width:40px;height:40px;font-size:22px}.prl.peq .pn b{font-size:18px;opacity:.75}.prl.peq .qn{font-size:22px}
+#espeto .elista .eth,#espeto .eth{display:none!important}
+
+/* v125-mobile: barra de baixo flutuante, topo limpo com título grande, menu entra pela esquerda */
+@media (max-width:700px){
+nav{position:absolute;left:14px;right:14px;bottom:14px;border-radius:30px;padding:6px;box-shadow:0 8px 24px #24171066;z-index:20}
+nav .marcador{display:none}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:24px;padding:8px 0 7px;font:600 10.5px Archivo,sans-serif;letter-spacing:0;white-space:nowrap;background:none;box-shadow:none;color:#e6d3b8;min-height:0}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:#ffffff26;color:#fff}
+nav .zapnav{flex:0 0 52px}
+nav .zapnav svg{width:24px;height:24px}
+.paginas{padding-bottom:84px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 14px 4px}
+header .selo,header .marca,header #data{display:none}
+header .hb.menu{margin-right:auto}
+header h1{order:10;flex:0 0 100%;font:700 36px Archivo,sans-serif;letter-spacing:-1.2px;margin:6px 4px 0;color:var(--tinta)}
+}
+dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 </style>
 </head>
 <body>
@@ -709,7 +765,7 @@ nav button.on{color:#fff}
     </section>
   </div>
 
-  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on">Vender</button><button>Agendado</button><button>A receber</button><button>Hoje</button><button>Mês</button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
+  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vender</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Agendado</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4.5"/></svg><span>A receber</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Hoje</span></button><button><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Mês</span></button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
   <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBt" class="oculto">DESFAZER</button></div>
 </div>
 <dialog id="dlg"></dialog>
@@ -4276,7 +4332,7 @@ $('#folha').addEventListener('close', ()=>{ zapTela = null; const f = $('#folha'
   setTimeout(()=>{ if(!f.open){ f.classList.remove('zap'); delete f.dataset.k; } }, 280); });   // espera a folha terminar de sair (transição suave)
 // troca de tela dentro da folha (Menu → Dados, ZAP → conversa…): o conteúdo entra deslizando; voltar desliza pro outro lado
 function troca(f, tela){
-  if(f._tela === tela) return; const antes = f._tela; f._tela = tela; if(!antes || !f.open) return;
+  if(f._tela === tela) return; const antes = f._tela; f._tela = tela; f.dataset.tela = tela; if(!antes || !f.open) return;
   const volta = tela === 'menu' || tela === 'zap';
   f.classList.remove('troca', 'volta'); void f.offsetWidth; f.classList.add('troca'); if(volta) f.classList.add('volta');
   clearTimeout(f._tt); f._tt = setTimeout(()=>f.classList.remove('troca', 'volta'), 340);
