@@ -1144,39 +1144,38 @@ const SINO = {i:0, ab:false};
 const SN_IC = {din:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4.5"/></svg>', res:'<svg viewBox="0 0 24 24"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/></svg>', out:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
 function pintaAvisos(){
   if(document.activeElement && document.activeElement.matches && document.activeElement.matches('#avisos [data-iatx]')) return;   // digitando a resposta pra IA: não redesenha
-  const din = [], resp = [], out = [], B = t => `<div class="bilhete">${t}</div>`;
+  const din = [], resp = [], out = [];
+  // todo aviso no MESMO cartão da IA (pedido dele 01/12): rótulo âmbar, nome grande, texto, botões em pílula
+  const C = (q, nm, dv, ac, bolha) => `<div class="sn-fc"><div class="sn-q">${q}</div>${nm ? `<div class="sn-nm">${nm}</div>` : ''}${bolha ? `<div class="sn-ult"><div class="sn-b">${bolha}</div></div>` : ''}${dv ? `<div class="sn-dv">${dv}</div>` : ''}${ac ? `<div class="sn-ac sn-fixo">${ac}</div>` : ''}</div>`;
   let zs = ''; try{ zs = zapSaude(); }catch(e){}   // no começo do app as variáveis do ZAP ainda não existem
-  if(zs) out.push(B(`<b>WhatsApp do PC:</b> ${esc(zs)}`));
-  if(!D.cfg.chavePix) out.push(B(`Falta sua chave Pix pro botão COBRAR. <a href="#" data-sec="dados">Pôr agora</a>`));
+  if(zs) out.push(C('Aviso · WhatsApp do PC', 'WhatsApp do PC', esc(zs)));
+  if(!D.cfg.chavePix) out.push(C('Aviso · Pix', 'Falta a chave Pix', 'Sem ela o botão COBRAR não funciona.', `<a href="#" class="pri" data-sec="dados">Pôr agora</a>`));
   const u = D.cfg.ultimoBackup;
-  if(!usuario && D.vendas.length && (!u || dias(u) >= 7)) out.push(B(`Faz ${u? dias(u)+' dias':'tempo'} sem backup. Se o Chrome for limpo, as vendas somem. <a href="#" data-sec="backup">Fazer backup</a>`));
+  if(!usuario && D.vendas.length && (!u || dias(u) >= 7)) out.push(C('Aviso · backup', `Faz ${u? dias(u)+' dias':'tempo'} sem backup`, 'Se o Chrome for limpo, as vendas somem.', `<a href="#" class="pri" data-sec="backup">Fazer backup</a>`));
   const fila = filaCobrar();
-  if(fila.length) din.push(B(`<div class="sn-st"><em>${R(fila.reduce((s,d)=>s+d.total,0))}</em><span>${fila.length} pessoa${fila.length===1?'':'s'} devendo há ${D.cfg.diasCobrar}+ dias</span></div><a href="#" data-fila>Começar a cobrar</a>`));
+  if(fila.length) din.push(C('Dinheiro · cobrar hoje', R(fila.reduce((s,d)=>s+d.total,0)), `${fila.length} pessoa${fila.length===1?'':'s'} devendo há ${D.cfg.diasCobrar}+ dias`, `<a href="#" class="pri" data-fila>Começar a cobrar</a>`));
   const zc = usuario ? conversas().filter(c=>c.etqs.some(ehCobrar)).length : 0;
-  if(zc) din.push(B(`<div class="sn-st"><em>${zc}</em><span>conversa${zc===1?'':'s'} com Pix pendente no WhatsApp</span></div><a href="#" data-zcob>Ver lista</a>`));
+  if(zc) din.push(C('Dinheiro · WhatsApp', `${zc} conversa${zc===1?'':'s'}`, 'com etiqueta de pagamento pendente', `<a href="#" class="pri" data-zcob>Ver lista</a>`));
   if(usuario){ const sr = (() => { try{ return conversas().filter(c => c.cli && !c.arq && c.ult && c.ult.lado === 'recebida' && c.ult.data && Date.now() - Date.parse(c.ult.data) > 36e5 && Date.now() - Date.parse(c.ult.data) < 72 * 36e5).sort((a, b) => a.ult.data < b.ult.data ? -1 : 1); }catch(e){ return []; } })();
-    if(sr.length) resp.push(B(`<b>Sem resposta:</b> ${sr.slice(0, 3).map(c => lkCli(c.cli, esc(c.titulo))).join(', ')}${sr.length > 3 ? ' e mais ' + (sr.length - 3) : ''} (mandaram mensagem e você ainda não respondeu)`)); }
+    if(sr.length) resp.push(C('Responder · sem resposta', sr.slice(0, 3).map(c => lkCli(c.cli, esc(c.titulo))).join(', ') + (sr.length > 3 ? ' e mais ' + (sr.length - 3) : ''), 'mandaram mensagem e você ainda não respondeu')); }
   const lps = (() => { try{ return leProps(); }catch(e){ return []; } })();   // leitor das conversas (26/11)
   if(lps.length){ const q = t => lps.filter(p => p.tipo === t).length, pt = [['promessa','prometeu data','prometeram data'],['pagou','pagou','pagaram'],['nome','nome','nomes'],['cidade','cidade','cidades']].filter(([t]) => q(t)).map(([t, a, b]) => q(t) + ' ' + (q(t) === 1 ? a : b));
-    out.push(B(`<b>O app leu as conversas:</b> ${pt.join(', ')}. <a href="#" data-le>Ver e aprovar</a>`)); }
-  okAbertos().forEach(o => din.push(B(`<b>${esc(cliPor(o.cid).nome)}</b> ${o.p.ia ? 'disse na conversa que pagou' : 'ganhou <b>ok</b> no WhatsApp: pagou'} <b>${o.p.dito > 0.004 && o.p.dito < o.v - 0.004 ? R(o.p.dito) + '</b> (deve ' + R(o.v) + ')' : R(o.v) + '</b>'} no Pix? <a href="#" data-oks="${o.cid}">Confirmar</a> <a href="#" data-okv="${o.cid}">Outro valor</a> <a href="#" data-okn="${o.cid}">Não</a>`)));
+    out.push(C('Aviso · conversas lidas', 'O app leu as conversas', esc(pt.join(', ')), `<a href="#" class="pri" data-le>Ver e aprovar</a>`)); }
+  okAbertos().forEach(o => { const vlr = o.p.dito > 0.004 && o.p.dito < o.v - 0.004 ? R(o.p.dito) + ' (deve ' + R(o.v) + ')' : R(o.v);
+    din.push(C('Dinheiro · pagou no Pix?', lkCli(o.cid, esc(cliPor(o.cid).nome)), `${o.p.ia ? 'Disse na conversa que pagou' : 'Ganhou ok no WhatsApp: pagou'} <b>${vlr}</b> no Pix?`, `<a href="#" class="pri" data-oks="${o.cid}">Confirmar</a><a href="#" data-okv="${o.cid}">Outro valor</a><a href="#" data-okn="${o.cid}">Não</a>`)); });
   let ia = []; try{ ia = iaCartoes(); }catch(e){ console.warn('IA sino:', e.message); }
-  try{ const cf = confBilhete(); if(cf) out.push(cf); }catch(e){}   // exceções novas da conferência
+  try{ const cf = confBilhete(); if(cf) out.push(String(cf).replace(/class="bilhete">/g, 'class="sn-fc"><div class="sn-q">Aviso · conferência</div>')); }catch(e){}   // exceções novas da conferência
   const semTel = devedores().filter(d => !d.cli.tel && D.clientes.some(c=>c.id===d.cid) && dias(d.maisAntiga) >= D.cfg.diasCobrar);
-  if(semTel.length) out.push(B(`Devendo e <b>sem WhatsApp</b> (fora do COBRAR HOJE): ${semTel.map(d=>esc(d.cli.nome)).join(', ')}. <a href="#" data-cli>Pôr o número</a>`));
-  const cnt = a => a.reduce((s, x) => s + ((String(x).match(/class="(bilhete|sn-fc)/g) || []).length || 1), 0);
+  if(semTel.length) out.push(C('Aviso · sem WhatsApp', semTel.map(d=>esc(d.cli.nome)).join(', '), 'devendo e sem WhatsApp (fora do COBRAR HOJE)', `<a href="#" class="pri" data-cli>Pôr o número</a>`));
+  const cnt = a => a.reduce((s, x) => s + ((String(x).match(/class="sn-fc/g) || []).length || 1), 0);
   const n = cnt(din) + cnt(resp) + ia.length + cnt(out);
   $('#aviN').textContent = n; $('#aviN').classList.toggle('oculto', !n);
   if(SINO.i >= ia.length) SINO.i = 0;
   const pager = ia.length ? `<div class="sn-pil">${ia.map((_, k) => `<i data-snpg="${k}" class="${k === SINO.i ? 'on' : ''}"></i>`).join('')}</div>${ia[SINO.i]}` : '';
-  const G = (t, k, num, cards) => num ? `<div class="sn-gt">${SN_IC[k]}<span>${t}</span><i>${num}</i></div>${cards}` : '';
-  const nResp = cnt(resp) + ia.length;
-  const html = n ? `<div class="sn-rh"><b>Avisos</b><span>${n} aviso${n===1?'':'s'}</span></div>`
-    + G('Dinheiro', 'din', cnt(din), din.join('')) + G('Responder', 'res', nResp, resp.join('') + pager) + G('Outros', 'out', cnt(out), out.join(''))
-    : '<div class="nada">Nenhum aviso agora.</div>';
+  const html = n ? `<div class="sn-rh"><b>Avisos</b><span>${n} aviso${n===1?'':'s'}</span></div>` + din.join('') + resp.join('') + pager + out.join('') : '<div class="nada">Nenhum aviso agora.</div>';
   $('#avisos').innerHTML = html;
   // botões: todos os links de ação viram pílulas (nomes de cliente continuam links)
-  $$('#avisos .bilhete, #avisos .sn-fc').forEach(bx => { const acts = [...bx.querySelectorAll('a:not(.vc):not(.sn-lk)')].filter(a => !a.closest('.sn-ac')); if(!acts.length) return;
+  $$('#avisos .sn-fc').forEach(bx => { const acts = [...bx.querySelectorAll('a:not(.vc):not(.sn-lk)')].filter(a => !a.closest('.sn-ac')); if(!acts.length) return;
     acts.forEach(a => { const p = a.previousSibling; if(p && p.nodeType === 3 && /^\s*·?\s*$/.test(p.textContent)) p.remove(); const t = a.textContent.trim(); if(t.length > 1 && t === t.toUpperCase()) a.textContent = t[0] + t.slice(1).toLowerCase(); if(t.length > 18) a.classList.add('lg'); });
     const w = document.createElement('div'); w.className = 'sn-ac'; acts.forEach(a => w.appendChild(a)); bx.appendChild(w); });
   $$('#avisos [data-snpg]').forEach(i => i.onclick = e => { e.stopPropagation(); SINO.i = +i.dataset.snpg; SINO.ab = false; pintaAvisos(); });
