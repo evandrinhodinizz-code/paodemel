@@ -802,7 +802,8 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 <script>
 'use strict';
 // ===== Modo teste (index.html?teste=1): dados de exemplo, nada vai pra nuvem nem fica guardado no aparelho =====
-const TESTE = new URLSearchParams(location.search).get('teste') === '1';
+const TESTE2 = new URLSearchParams(location.search).get('teste') === '2' && location.hostname === 'localhost';   // ?teste=2: 100 conversas reais anonimizadas de teste-conversas.json (só no PC, fora do git e do site)
+const TESTE = TESTE2 || new URLSearchParams(location.search).get('teste') === '1';
 const localStorage = TESTE ? (() => { const m = new Map(); return {getItem:k => m.has(k) ? m.get(k) : null, setItem:(k, v) => m.set(k, String(v)), removeItem:k => m.delete(k)}; })() : window.localStorage;
 // ===== Dados (mesma chave do app antigo: nada se perde) =====
 const CHAVE = 'paodemel_v1';
@@ -1072,7 +1073,7 @@ function garanteCliente(){   // na hora da venda: usa o cadastrado ou cria o nov
   if(achado){ if(!achado.tel && tel && /^55\d{10,11}$/.test(tel)) achado.tel = tel; return achado.id; }
   if(!nome) return null;
   if($('#vtel').value.trim() && !/^55\d{10,11}$/.test(tel)){ toast('WhatsApp estranho: use DDD + número'); return false; }
-  const n = {id:id(), nome, tel: /^55\d{10,11}$/.test(tel) ? tel : ''}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); return n.id;
+  const n = {id:id(), nome, tel: /^55\d{10,11}$/.test(tel) ? tel : ''}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); iaAcao('contato', n.id, nome); return n.id;
 }
 const precosBt = () => (D.cfg.precos && D.cfg.precos.length ? D.cfg.precos : PADRAO.cfg.precos);
 // PRODUTOS (28/11): pão de mel R$15; a partir de 2 = R$12,50 cada (2 = 25, 4 = 50). Empadinha: preço ele define na 1ª vez. O produto de cada venda fica em D.cfg.prodVenda[idDaVenda] (pão de mel = sem registro), pra não mexer na tabela da nuvem.
@@ -1120,7 +1121,7 @@ function vender(f){
   const quando = hoje();   // ISO com hora e minuto (usado na tela NEGÓCIO); 1 venda por produto do cupom, todas com a mesma hora
   const novas = linhas.map(p => { const n = qtdDe(p.k), v = {id:id(), data:quando, cli:sel, qtd:n, preco:Math.round(unitDe(p, n) * fator * 10000) / 10000, forma:f};
     if(p.k !== 'pao') (D.cfg.prodVenda ||= {})[v.id] = p.k; return v; });
-  D.vendas.push(...novas); salvar();
+  D.vendas.push(...novas); iaAcao('venda', sel, (cliPor(sel) || {}).nome, {valor:Math.round(novas.reduce((s, v) => s + v.qtd * v.preco, 0) * 100) / 100}); salvar();
   const q = novas.reduce((s, v) => s + v.qtd, 0);
   if(f==='fiado') avisaFiado(cliPor(sel), q, tot);   // abre já (dentro do toque, senão o navegador bloqueia)
   const tmAg = f === 'fiado' ? null : enviaAgradece(sel);   // pagou na hora: agradece + contador do brinde (sai em ~5 s; desfazer cancela)
@@ -1300,11 +1301,11 @@ function anotaPend(tel){
     const v = num($('#pv').value); if(!(v > 0)) return toast('diga o valor');
     if(pendSemValor().every(x => x.tel !== tel)) { dlg.close(); return toast('já está no Espeto'); }   // trava contra 2 toques
     let cl = D.clientes.find(x => x.tel && chaveTel(x.tel) === chaveTel(tel));
-    if(!cl){ cl = {id:id(), nome:c.titulo, tel:telLimpo(tel)}; D.clientes.push(cl); (D.cfg.cadData ||= {})[cl.id] = hoje(); }
+    if(!cl){ cl = {id:id(), nome:c.titulo, tel:telLimpo(tel)}; D.clientes.push(cl); (D.cfg.cadData ||= {})[cl.id] = hoje(); iaAcao('contato', cl.id, cl.nome); }
     const pr = D.cfg.preco || 12.5, q = fz && Math.abs(v - fz.valor) < 0.01 ? fz.qtd : Math.max(1, Math.round(v / pr));
     const d = $('#pd').value ? new Date($('#pd').value + 'T12:00').toISOString() : hoje();
     const vd = {id:id(), data:d, cli:cl.id, qtd:q, preco:v / q, forma:'fiado'};
-    D.vendas.push(vd); salvar(); dlg.close(); tudo();
+    D.vendas.push(vd); iaAcao('venda', cl.id, cl.nome, {valor:Math.round(vd.qtd * vd.preco * 100) / 100}); salvar(); dlg.close(); tudo();
     toast(R(v) + ' de ' + cl.nome + ' no Espeto', () => { D.vendas = D.vendas.filter(x => x.id !== vd.id); salvar(); tudo(); });
   };
   dlg.showModal();
@@ -1631,7 +1632,7 @@ function novoCliente(vendeDepois, editar){
     const tel = telLimpo($('#ct').value);
     if($('#ct').value.trim() && !/^55\d{10,11}$/.test(tel)) return toast('telefone estranho: use DDD + número');
     if(editar) Object.assign(cliPor(editar), {nome, tel});
-    else { const n={id:id(), nome, tel}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); if(vendeDepois) sel=n.id; }
+    else { const n={id:id(), nome, tel}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); iaAcao('contato', n.id, nome); if(vendeDepois) sel=n.id; }
     salvar(); dlg.close(); tudo(); if($('#folha').open) telaClientes();
   };
   if(editar) $('#capaga').onclick=()=>{
@@ -1987,7 +1988,7 @@ function receber(cid){
     <div class="linha" style="grid-template-columns:1fr"><button class="bt" id="rx">VOLTAR</button></div>`;
   dlg.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
     const v = Math.min(num($('#rv').value), t); if(v<=0) return toast('valor inválido');
-    const pgR = {id:id(), data:hoje(), cli:cid, valor:v, forma:b.dataset.f}; D.pagamentos.push(pgR); if(pgR.forma === 'pix') agradece(cid, v, pgR.id); salvar(); dlg.close();
+    const pgR = {id:id(), data:hoje(), cli:cid, valor:v, forma:b.dataset.f}; D.pagamentos.push(pgR); iaAcao('baixa', cid, (cliPor(cid) || {}).nome, {valor:v, ref:pgR.forma}); if(pgR.forma === 'pix') agradece(cid, v, pgR.id); salvar(); dlg.close();
     toast('recebido '+R(v)); tudo();
   });
   $('#rx').onclick=()=>dlg.close();
@@ -1995,7 +1996,7 @@ function receber(cid){
 }
 function oferecer(cid){
   if(!D.cfg.produtoNovo.trim()) return toast('escreva a novidade no campo de cima');
-  const c = cliPor(cid); abrirWhats(c, preencher(D.cfg.msgOferta, c, {}));
+  const c = cliPor(cid); iaAcao('oferta', cid, c && c.nome); salvar(); abrirWhats(c, preencher(D.cfg.msgOferta, c, {}));
 }
 
 // ===== Folha: Clientes =====
@@ -2084,7 +2085,15 @@ const autoLog = () => (D.cfg.autoLog ||= []);
 const autoHoje = () => autoLog().filter(x => diaChave(x.t) === diaChave(new Date()));
 const ENVIANDO = new Set(), TEMPO = 'tempo esgotado', tl = (p, ms = 120000) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error(TEMPO)), ms))]);   // 30/11: envio que não responde não trava a fila; ENVIANDO = já está saindo (evita dobro)
 const autoJa = cid => ENVIANDO.has(cid) || autoHoje().some(x => x.cid === cid && x.ok !== false);
-function autoReg(o){ const l = autoLog(); l.push({t:hoje(), ok:true, ...o}); if(l.length > 300) l.splice(0, l.length - 300); salvar(); }
+// PAINEL DA IA (01/12): 1 linha por ação do app/da IA, pro painel Hoje/Mês. tipo: contato|cobranca|resposta|oferta|venda|baixa|etiqueta|leitura|erro. Só guarda o mês atual e o anterior; a contagem começa quando este código entrou (sem histórico antes). Quem chama já salva.
+function iaAcao(tipo, cid, nome, extra){
+  try{ const mes = hoje().slice(0, 7), d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); const ant = d.toISOString().slice(0, 7);
+    D.cfg.iaAcoes = [...(Array.isArray(D.cfg.iaAcoes) ? D.cfg.iaAcoes : []).filter(a => a.em.slice(0, 7) >= ant), {id:id(), em:hoje(), cid:cid || '', nome:nome || '', tipo, por:'regra', ...extra}];
+    return D.cfg.iaAcoes[D.cfg.iaAcoes.length - 1].id; }catch(e){ console.warn('iaAcao:', e.message); }   // nunca atrapalha a ação de verdade
+}
+function autoReg(o){ const l = autoLog(); l.push({t:hoje(), ok:true, ...o}); if(l.length > 300) l.splice(0, l.length - 300);
+  if(o.ok !== false && !/^erro/.test(o.txt || '')){ const m = String(o.txt || '').match(/R\$\s*([\d.]+,\d{2})/); iaAcao(o.tipo === 'agr' ? 'resposta' : 'cobranca', o.cid, o.nome, {ref:o.tipo, ...(m && o.tipo !== 'agr' ? {valor:num(m[1])} : {})}); }
+  salvar(); }
 const autoPasso = () => { const c = autoCfg(), a = Math.max(5, +c.min || 60), b = Math.max(a, +c.max || 150); return TESTE ? 1200 + Math.random() * 1200 : (a + Math.random() * (b - a)) * 1000; };
 const autoLimite = () => autoHoje().filter(x => x.ok !== false).length >= (+autoCfg().lim || 40);
 function autoFalhas(){   // 3 envios seguidos que não foram = para sozinho
@@ -2483,6 +2492,7 @@ function etiquetou(r){
   const p = PED_ETQ[r.pedido]; if(!p) return; delete PED_ETQ[r.pedido];
   if(!r.ok) return toast('etiqueta não mudou: ' + (r.erro || 'erro'));
   const z = ZC.conv[p.tel]; if(z){ const s = new Set(z.etiquetas || []); p.por ? s.add(p.id) : s.delete(p.id); z.etiquetas = [...s]; guardaZC(); }
+  if(p.por) iaAcao('etiqueta', p.cid, p.quem, {ref:(ZC.etq[p.id] || {}).nome || ''}); salvar();
   toast((p.quem ? 'WhatsApp de ' + p.quem + ': ' : '') + (p.por ? 'etiqueta posta: ' : 'etiqueta tirada: ') + ((ZC.etq[p.id] || {}).nome || '')); pintaZap(); pintaAvisos();
 }
 // ===== Etiqueta automática (só no PC com a extensão): fiado novo → põe "Pagamento pendente" no WhatsApp; quitou (RECEBI) → tira =====
@@ -2550,7 +2560,7 @@ function okConfirma(cid){
   const pid = 'ok-' + cid + '-' + Date.parse(o.p.desde); if(D.pagamentos.some(p => p.id === pid)){ okFim(cid, 'pago'); salvar(); return tudo(); }   // trava: o mesmo "ok" não paga 2 vezes (id fixo, vale na nuvem também)
   const vp = o.p.dito > 0.004 ? Math.min(o.p.dito, o.v) : o.v;   // leu o valor no comprovante: baixa o que ele pagou (pagou menos = continua devendo o resto)
   const pg = {id:pid, data:(o.p.desde && Date.parse(o.p.desde) <= Date.now()) ? new Date(o.p.desde).toISOString() : hoje(), cli:cid, valor:vp, forma:'pix'};   // baixa no DIA QUE PAGOU (quando o comprovante/ok chegou), não hoje (pedido dele 29/11)
-  D.pagamentos.push(pg); okFim(cid, 'pago'); agradece(cid, vp, pid); salvar(); tudo();
+  D.pagamentos.push(pg); iaAcao('baixa', cid, (cliPor(cid) || {}).nome, {valor:vp, ref:'comprovante'}); okFim(cid, 'pago'); agradece(cid, vp, pid); salvar(); tudo();
   toast('recebido ' + R(vp) + ' no Pix (' + cliPor(cid).nome + ')' + (vp < o.v - 0.004 ? ' · ainda deve ' + R(o.v - vp) : ''), () => {
     D.pagamentos = D.pagamentos.filter(p => p.id !== pg.id); okFim(cid, null); salvar(); tudo(); });
 }
@@ -3265,7 +3275,12 @@ function iaRespResumo(){   // tela de custo: ouvido (áudio no PC = R$ 0) + onde
     <div class="lelista">${tipos}</div><p class="peq">Respostas ao cliente: ${D.cfg.iaRespOn === false ? '<b>desligadas</b>' : 'ligadas'} · depois de ${iaAprN()} aprovações seguidas sem editar, o tipo sai sozinho.</p>
     <div class="linha"><button class="bt" id="iaRO">${D.cfg.iaRespOn === false ? 'LIGAR RESPOSTAS' : 'DESLIGAR RESPOSTAS'}</button><button class="bt" id="iaAR">VOLTAR TUDO PRA APROVAÇÃO</button></div>`;
 }
-function iaLog(it, como){ D.cfg.iaLog = [...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-599), {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), leu:iaRot(it.r), como, em:hoje()}]; }
+function iaLog(it, como){
+  const cid = it.cid || it.k;   // it.k = id do cliente (ou telefone, nas conversas sem cadastro)
+  if(/^(sozinho|confirmou)$/.test(como)) iaAcao('leitura', cid, it.quem, {por:'ia', ref:iaRot(it.r)});
+  else if(/^respondeu/.test(como)) iaAcao('resposta', cid, it.quem, {por:'ia'});
+  else if(/^(negou|corrigiu)$/.test(como)){ const ult = [...(D.cfg.iaAcoes || [])].reverse().find(a => a.por === 'ia' && a.cid === cid && a.tipo !== 'erro'); iaAcao('erro', cid, it.quem, {por:'ia', como, ref:ult && ult.id, texto:String(it.frase || '').slice(0, 160)}); }
+  D.cfg.iaLog =[...(Array.isArray(D.cfg.iaLog) ? D.cfg.iaLog : []).slice(-599), {k:it.k, quem:it.quem, frase:it.frase.slice(0, 80), leu:iaRot(it.r), como, em:hoje()}]; }
 function iaAplica(it, r){   // faz o que a IA entendeu; devolve a função que desfaz
   const cf = D.cfg, cid = it.cid, k = it.k, antPr = (cf.promessas || {})[k], antOk = (cf.okPend || {})[cid], dv = cid ? deve(cid) : 0, dt = (r.agendar && r.agendar.data) || r.data;
   if((r.intencao === 'prometeu' || r.intencao === 'parcial') && dt && cid){
@@ -4657,6 +4672,13 @@ $('#data').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',
 function tudo(){ pintaHoje(); pintaAvisos(); pintaTags(); desenha(); pintaEspeto(); pintaAgend(); pintaMes(); etqAuto(); okAuto(); leAuto(); acompVolta(); curaPagamentos(); pixBaixa(); converge(); ocrRoda(); leZapRoda(); iaRoda(); }
 // Modo teste: 12 clientes + ~200 mensagens de exemplo; ENVIAR finge que mandou (3 em 3 falha, pra ver o "!").
 function carregaTeste(){
+  if(TESTE2){   // conversas reais com nomes trocados; telefones e textos reais; envio é de mentira como no ?teste=1
+    const x = new XMLHttpRequest(); x.open('GET', 'teste-conversas.json', false); x.send(); if(x.status !== 200){ document.body.textContent = 'falta o arquivo teste-conversas.json (só existe no PC)'; return; }
+    const r = JSON.parse(x.responseText); D = copia(PADRAO); D.cfg.chavePix = 'teste@exemplo.com'; D.clientes = r.clientes; D.vendas = r.vendas; D.pagamentos = r.pagamentos;
+    MSG = MSG_VAZIO(); r.msgs.forEach(m => MSG.m[m.id] = m); ZC = {conv:r.conv, etq:r.etq, ate:null}; usuario = {id:'teste', email:'teste'}; let n = 0;
+    if(sb) Object.getPrototypeOf(sb.functions).invoke = async (nome, op) => { await new Promise(q => setTimeout(q, 700)); return {data:{id:'tm-env' + (++n), para:op.body.tel}, error:null}; };
+    marcaNuvem('ok', 'modo teste'); document.title = 'TESTE 2 · ' + document.title; return;
+  }
   const nomes = ['Ana Souza','Bruno Lima','Carla Mendes','Diego Rocha','Elaine Costa','Fábio Nunes','Gabi Torres','Hugo Prado','Íris Melo','João Pedro','Kátia Reis','Lucas Dias'];
   const agora = Date.now(), H = 36e5, txt = ['Oi! Tem pão de mel hoje?','Quero 2','Manda 3 por favor','Fiz o Pix 😊','Valeu!','Pode separar pra amanhã?','Quanto tá?','Chegou aqui, obrigado','Paga dia 10 ok?','Tem de chocolate branco?'];
   D = copia(PADRAO); D.cfg.chavePix = 'teste@exemplo.com';
