@@ -28,7 +28,7 @@ textarea{min-height:90px}
 
 /* topo */
 header{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px 20px}
-.selo{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid var(--tinta);display:grid;place-items:center;font-family:"Special Elite";font-size:7px;line-height:1.05;text-align:center;opacity:.8;box-shadow:inset 0 0 0 2.5px var(--kraft),inset 0 0 0 3.5px var(--tinta);transform:rotate(-8deg)}
+.selo{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid var(--tinta);display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:7px;line-height:1.05;text-align:center;opacity:.8;box-shadow:inset 0 0 0 2.5px var(--kraft),inset 0 0 0 3.5px var(--tinta);transform:rotate(-8deg)}
 header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.4px;flex:1;white-space:nowrap}
 header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity:.7}
 .hb{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:1.2px;padding:8px 10px;border:1px solid #24171066;border-radius:2px}
@@ -64,7 +64,7 @@ header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity
 #trava{position:fixed;inset:0;z-index:99999;background:#1a120c;display:grid;place-items:center;padding:20px}
 #trava[hidden]{display:none}
 #trava .tvc{width:100%;max-width:320px;text-align:center;color:var(--papel);display:grid;gap:10px}
-#trava .tvt{font-family:"Special Elite",-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:24px;letter-spacing:2px}
+#trava .tvt{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:24px;letter-spacing:2px}
 #trava input{width:100%;font-size:26px;text-align:center;letter-spacing:8px;padding:10px;border-radius:2px;border:1px solid var(--kraft)}
 #trava .bt{background:var(--kraft);color:var(--tinta)}
 
@@ -155,7 +155,7 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .qtd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .qtd button{font-family:var(--mono);font-weight:600;font-size:14px;padding:8px 0;border:1px solid #2b2b2b;border-radius:2px;transition:transform .08s,background .08s}
 .qtd button:active{transform:scale(.94);background:#2b2b2b0d}
-.carimbo{position:absolute;left:50%;top:46%;font-family:"Special Elite";font-size:24px;letter-spacing:2px;padding:5px 12px;border:3px double currentColor;border-radius:5px;transform:translate(-50%,-50%) rotate(-11deg) scale(1.8);opacity:0;pointer-events:none;white-space:nowrap}
+.carimbo{position:absolute;left:50%;top:46%;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:24px;letter-spacing:2px;padding:5px 12px;border:3px double currentColor;border-radius:5px;transform:translate(-50%,-50%) rotate(-11deg) scale(1.8);opacity:0;pointer-events:none;white-space:nowrap}
 .carimbo.bate{animation:bate .24s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes bate{to{transform:translate(-50%,-50%) rotate(-11deg) scale(1);opacity:.82}}
 
@@ -232,7 +232,7 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .nota .ic button{width:40px;height:40px;display:grid;place-items:center;opacity:.7;border-radius:50%}
 .nota .ic button:active{background:#2b2b2b14;opacity:1}
 .nota .ic button[data-apaga]{color:var(--verm)}
-.vazio-esp{margin:30px 20px;text-align:center;font-family:"Special Elite";font-size:18px;opacity:.7}
+.vazio-esp{margin:30px 20px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:18px;opacity:.7}
 .pendwa{margin:18px 12px 8px;background:#fff8d6;border-radius:3px;padding:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.pendwa>.bt{width:100%;font-size:13px}.pendl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #c9b98a;font-size:14px}.vc{color:inherit;font-weight:700;text-decoration:underline dotted;cursor:pointer}.pendl .bt{padding:6px 10px;font-size:12px;flex:none}.pendl.ag small{opacity:.7;font-size:11px}.agv{display:flex;align-items:center;gap:6px;flex:none}.agv .bt{padding:5px 8px;font-size:11px}.pendwa .miuda{font-size:12px;opacity:.7;margin-top:6px}
 .cttopo{display:block;width:calc(100% - 24px);margin:8px 12px 4px;font-size:14px}.bt.cheio.cttopo{background:var(--verm);border-color:var(--verm);color:#fff}
 .ctmsg{background:#fff8d6;border-radius:6px;padding:8px;margin:4px 0 8px}.ctlista{max-height:38vh;overflow:auto;margin:6px 0}
@@ -265,7 +265,7 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .mc-cards{display:flex;gap:8px;margin-top:14px}.mc-cards>div{flex:1;background:var(--c-panel);border-radius:12px;padding:10px 11px}.mc-cards b{display:block;font-weight:600;font-size:15px;margin-top:2px}
 .mc-sem{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.mc-sem span{width:44px;color:var(--c-sub)}.mc-sem div{flex:1;height:8px;border-radius:4px;background:var(--c-tile)}.mc-sem u{display:block;height:8px;border-radius:4px}.mc-sem b{font-weight:600;min-width:62px;text-align:right}
 .assin{margin-top:12px;text-align:center;font-size:10px;color:#8a8a8a}
-.ok{display:inline-block;font-family:"Special Elite";color:var(--verde);border:1.5px solid var(--verde);padding:0 6px;transform:rotate(-4deg)}
+.ok{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,Inter;color:var(--verde);border:1.5px solid var(--verde);padding:0 6px;transform:rotate(-4deg)}
 .ok.ruim{color:var(--verm);border-color:var(--verm)}
 .prom{margin-top:6px;font-size:10.5px;letter-spacing:.8px;font-weight:700;color:#3b7d3b}
 .lelista{max-height:52vh;overflow:auto;margin:10px 0}.lel{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #0001}.lel input{margin-top:3px;width:18px;height:18px;flex:none}dialog .lel label{margin:0;font-size:12.5px;letter-spacing:0;font-weight:400;line-height:1.45}.lel i{color:#6b6660}.lel small{color:#8a8a8a}.lel .conf{color:#b3541e;font-weight:600}.lauto{border:0;margin-bottom:6px}
@@ -450,7 +450,7 @@ button.tq-x{width:22px;height:22px;line-height:22px;font-size:13px;margin:-4px -
   .app{max-width:none}
   header{padding:16px 28px 8px}
   #titulo{display:none}
-  .marca{flex:1;font-family:"Special Elite";font-size:20px}
+  .marca{flex:1;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:20px}
   .paginas{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));gap:22px;padding:0 28px;overflow:hidden;scroll-snap-type:none}
   .pag{height:100%;padding-bottom:28px}
   .vender{overflow-y:auto}
@@ -564,14 +564,14 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) 54px 76px 24px 24px;gap:8px;padding:15px 12px 15px 16px}
 #espeto .esb .elin.ecol{padding:9px 12px 9px 16px;background:#faf4e8;font:600 10px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:1.2px;color:#9a8a7a;border-bottom:1px solid #efe3cf}
 #espeto .esb .ecol span:nth-child(2){text-align:center}#espeto .esb .ecol span:nth-child(3){text-align:right}
-#espeto .esb .enm small{font:400 12px "IBM Plex Mono",monospace;margin-top:6px;color:#7a6a5a}
+#espeto .esb .enm small{font:400 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;margin-top:6px;color:#7a6a5a}
 #espeto .esb .eds{justify-self:center}
 /* ESPETO = tabela com colunas NOME | TELEFONE | DIAS | VALOR (escolha dele 29/11, modelo 3) */
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) 84px 46px 70px;gap:8px;padding:13px 14px;align-items:center}
 #espeto .esb .elin.ecol{padding:9px 14px}
 #espeto .esb .ecol span:nth-child(2){text-align:left}#espeto .esb .ecol span:nth-child(3){text-align:center}#espeto .esb .ecol span:nth-child(4){text-align:right}
 #espeto .esb .enm{font-size:14.5px}#espeto .esb .enm small{font:500 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;margin-top:3px}
-#espeto .esb .etel{font:400 12px "IBM Plex Mono",monospace;color:#7a6a5a;word-break:break-all}
+#espeto .esb .etel{font:400 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#7a6a5a;word-break:break-all}
 #espeto .esb .eds{justify-self:center;padding:3px 8px;font-size:12px}
 #espeto .esb .evl{min-width:0;font-size:14px}
 #espeto .esb .ecs{margin-top:6px;gap:4px}
@@ -856,6 +856,37 @@ dialog.login a{color:#f1c36b}
 #hptr{color:#e6d3b8!important;opacity:1!important}
 #espeto .cttopo,#espeto .bt.cheio.cttopo,.cttopo{background:#f3e8d4!important;color:#241710!important;border:0!important}
 .segab button:not(.on){color:#e6d3b8!important;opacity:1!important}
+/* ===== CORREÇÕES DA MEDIDA DE CONGRUÊNCIA (01/12) ===== */
+dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .bt.fechar{background:#ffffff26;color:#fff}
+label,.zcb,.lgab button,#tvSair,.tag.novo,.cttopo,.lgesq,#lgVer{text-transform:lowercase}
+label::first-letter,.zcb::first-letter,.lgab button::first-letter,#tvSair::first-letter,.tag.novo::first-letter,.cttopo::first-letter,.lgesq::first-letter,#lgVer::first-letter{text-transform:uppercase}
+label{letter-spacing:0!important}
+#vtel,#vnome{background:#2417100d;border:0!important;border-radius:20px;min-height:46px;padding:0 16px;font:16px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+.obj{border-radius:20px!important}
+.mc-d{border-radius:20px!important}
+#mcP,#mcN{border-radius:50%!important;width:44px;height:44px}
+.mc-pill{min-height:40px;padding:0 14px;border-radius:24px}
+.mc-d .mc-n,.mc-d span,.mc-g .mc-d{opacity:1}
+.mc-g .mc-d:not(.sel){color:#6b5444}
+.esh{border-radius:22px 22px 0 0}
+.tag.novo,.busca{min-height:46px;border-radius:24px!important}
+.busca{padding:0 18px!important;font:15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+.segab button{min-height:44px}
+.ehero small,.elb,.esb .ecol span{color:#6b5444!important}
+dialog:not(.folha):not(.login) .mc-big{color:#ff9d8f!important}dialog:not(.folha):not(.login) .mc b{color:inherit!important}
+dialog:not(.folha):not(.login) .mc-lb,dialog:not(.folha):not(.login) .mc-sem,dialog:not(.folha):not(.login) .mc-v{color:#e6d3b8!important}
+dialog:not(.folha):not(.login) div[style*="border"]{border-radius:20px}
+dialog[data-tela^="conv"] .zin textarea{border-radius:24px}
+#lgVer,.lgesq{min-height:44px;border-radius:22px;padding:0 14px;opacity:1;color:#f1c36b}
+#tvMsg{color:#e6d3b8}
+dialog.login label{text-transform:lowercase}
+#cfX,.mc .bt{text-transform:lowercase}#cfX::first-letter,.mc .bt::first-letter{text-transform:uppercase}
+.mc-d{min-height:44px}
+.mc-det,.mc-cards>div,.mc-g+div>div{border-radius:20px!important}
+.mc small,.mc-det small{color:#5a4636}
+.rot{letter-spacing:0!important;text-transform:none!important}
+dialog:not(.folha):not(.login) div[style*="background"]{background:#ffffff12!important;border-radius:20px!important;color:#f3e8d4!important}
+dialog:not(.folha):not(.login) a.vc{color:#f1c36b}
 /* A RECEBER: abas Quem deve | Agendado */
 .segab{display:flex;background:#2417101f;border-radius:24px;padding:4px;margin:0 14px 10px}
 .segab button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#241710}
@@ -968,9 +999,9 @@ dialog.folha[data-tela^="conv"] .zin textarea::placeholder{color:#e6d3b8;opacity
       </div></div>
       <div class="bandeja">
         <button class="obj o-pix" data-f="pix"><div class="qr" id="qr"></div><span class="rot">PIX<small>recebi no Pix</small></span></button>
-        <button class="obj o-din" data-f="dinheiro"><b id="din"></b><span class="rot">DINHEIRO</span></button>
-        <button class="obj o-car" data-f="cartao"><span class="rot">CARTÃO</span></button>
-        <button class="obj o-fia" data-f="fiado"><b>pra depois</b><span class="rot">FIADO</span></button>
+        <button class="obj o-din" data-f="dinheiro"><b id="din"></b><span class="rot">Dinheiro</span></button>
+        <button class="obj o-car" data-f="cartao"><span class="rot">Cartão</span></button>
+        <button class="obj o-fia" data-f="fiado"><b>pra depois</b><span class="rot">Fiado</span></button>
       </div>
       <div class="dica-pc">teclado: + − quantidade · P pix · D dinheiro · C cartão · F fiado</div>
     </section>
@@ -1257,7 +1288,7 @@ function elastico(raiz, acha){
   raiz.addEventListener('touchend', solta); raiz.addEventListener('touchcancel', solta);
 }
 $$('.pag').forEach(pg => elastico(pg, () => ({el:pg, alvo:pg})));
-elastico($('#folha'), t => { const el = t.closest && t.closest('.zl,.zm'); return el ? {el, alvo:el} : null; });
+elastico($('#folha'), t => { const f = $('#folha'), el = t.closest && t.closest('.zl,.zm'); if(el) return {el, alvo:el}; return /zap|conv/.test(f.className + (f.dataset.tela || '')) ? null : {el:f, alvo:f}; });
 
 // ===== VENDER =====
 let sel = null, q = 1, preco = D.cfg.preco, ocupado = false;
