@@ -3503,8 +3503,9 @@ function conferencia(){
         salvar(); tudo(); toast('tirado da cobrança'); }}); });
   add('i', 'Número errado ainda tratado como devedor', 'agendado, etiqueta pendente ou cobrança depois do aviso de número errado', I);
   // (j) mesma mensagem mandada 2+ vezes ao mesmo cliente em 10 min (caso Stephany 30/11: 3× "Recebi o seu comprovante"). 'feita' = envio do app; 'sent' é só a cópia do espelho.
-  const J = [], gj = {};
-  Object.values(MSG.m).forEach(m => { if(m.lado !== 'enviada' || m.entrega !== 'feita' || m.tipo !== 'text' || String(m.texto || '').length < 20 || agora - Date.parse(m.data) > 3 * DIA || ehLoja(m.tel)) return; (gj[m.tel + '|' + m.texto.slice(0, 60)] ||= []).push(m); });
+  const J = [], gj = {}, ehTeste = c => /^evandro\b/i.test(c.nome || '');   // shortcut: cadastro de teste dele = nome começa com "evandro"; trocar por marca no cadastro se um cliente real tiver esse nome
+  const telsTeste = new Set(D.clientes.filter(ehTeste).map(c => chaveTel(c.tel)));
+  Object.values(MSG.m).forEach(m => { if(m.lado !== 'enviada' || m.entrega !== 'feita' || m.tipo !== 'text' || String(m.texto || '').length < 20 || agora - Date.parse(m.data) > 3 * DIA || ehLoja(m.tel) || telsTeste.has(chaveTel(m.tel))) return; (gj[m.tel + '|' + m.texto.slice(0, 60)] ||= []).push(m); });
   Object.values(gj).forEach(a => { if(a.length < 2) return; a.sort((x, y) => x.data < y.data ? -1 : 1); if(Date.parse(a[a.length - 1].data) - Date.parse(a[0].data) > 10 * MIN) return; const m = a[0];
     J.push({key:cfKey('j', m.tel, a[0].data.slice(0, 16), m.texto.length), html:`${m.cli ? lkCli(m.cli, nome(m.cli)) : lkTel(m.tel, esc(telBonito(m.tel) || m.tel))}: "${esc(m.texto.slice(0, 36))}…" saiu ${a.length}× às ${dt(a[0].data)}`}); });
   add('j', 'Mesma mensagem repetida ao cliente', 'só mostra (últimos 3 dias); o app não manda nada sozinho aqui', J);
@@ -3515,7 +3516,7 @@ function conferencia(){
       fix:() => { const ant = c.nome; c.nome = z.nome; salvar(); tudo(); toast('nome trocado', () => { c.nome = ant; salvar(); tudo(); }); }}); });
   add('k', 'Clientes só com número no nome', 'o WhatsApp já sabe o nome; trocar é seguro e dá pra desfazer', K);
   // (l) cadastro estranho: sem telefone ou 2 cadastros do mesmo número (com/sem o 9). + o que o app ainda não enxerga (informativo, não conta)
-  const Lc = {}; D.clientes.forEach(c => { if(c.tel && !ehLoja(c.tel)) (Lc[chaveTel(c.tel)] ||= []).push(c); });
+  const Lc = {}; D.clientes.forEach(c => { if(c.tel && !ehLoja(c.tel) && !ehTeste(c)) (Lc[chaveTel(c.tel)] ||= []).push(c); });
   const L = [...D.clientes.filter(c => !c.tel).map(c => ({key:cfKey('l', 'vazio', c.id), html:`${lkCli(c.id, esc(c.nome))}: cadastro sem telefone`})),
     ...Object.values(Lc).filter(a => a.length > 1).map(a => ({key:cfKey('l', 'dup', a.map(c => c.id).join()), html:`2 cadastros do mesmo número: ${a.map(c => lkCli(c.id, esc(c.nome))).join(' e ')}`}))];
   const zc = Object.values(ZC.conv), meus = zc.filter(c => c.ult_eu), lidas = meus.filter(c => c.ult_ack >= 3).length;
