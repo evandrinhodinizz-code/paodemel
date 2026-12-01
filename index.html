@@ -451,7 +451,7 @@ button.tq-x{width:22px;height:22px;line-height:22px;font-size:13px;margin:-4px -
   header{padding:16px 28px 8px}
   #titulo{display:none}
   .marca{flex:1;font-family:"Special Elite";font-size:20px}
-  .paginas{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));gap:22px;padding:0 28px;overflow:hidden;scroll-snap-type:none}
+  .paginas{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));gap:22px;padding:0 28px;overflow:hidden;scroll-snap-type:none}
   .pag{height:100%;padding-bottom:28px}
   .vender{overflow-y:auto}
   .coltit{display:block;font-family:var(--mono);font-size:11px;letter-spacing:2px;font-weight:600;opacity:.65;padding:12px 20px 8px;margin:0}
@@ -465,7 +465,7 @@ button.tq-x{width:22px;height:22px;line-height:22px;font-size:13px;margin:-4px -
   dialog.folha{width:600px;height:auto;max-height:90vh;margin:auto;border-radius:2px}
 }
 @media(max-width:999px){.marca{display:none}}
-@media(max-width:999px){#btZap{display:none}}   /* celular: o WhatsApp fica embaixo, do lado do MÊS */
+/* 01/12: no celular o WhatsApp sobe pro topo, ao lado do sino (a barra de baixo ganhou o botão IA) */
 .icozap{display:block;width:20px;height:20px}
 #btZap{padding:5px 9px}
 nav .zapnav{position:relative;display:flex;justify-content:center;align-items:center;padding:10px 0 13px}
@@ -706,6 +706,135 @@ header .hb.menu{margin-right:auto}
 header h1{order:10;flex:0 0 100%;font:700 36px Archivo,sans-serif;letter-spacing:-1.2px;margin:6px 4px 0;color:var(--tinta)}
 }
 dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
+/* ===== SINO escuro + PAINEL DA IA + A RECEBER com abas (aprovado 01/12) ===== */
+#btCfg,nav .zapnav{display:none}
+#avisos.painel-av{background:#241710;color:#f3e8d4;border-radius:28px;padding:16px 14px 18px;right:10px;width:min(390px,calc(100vw - 20px));max-height:80vh;box-shadow:0 8px 24px #24171066;scrollbar-width:none;font-family:Archivo,system-ui,sans-serif}
+#avisos.painel-av::-webkit-scrollbar{display:none}
+#avisos .nada{color:#e6d3b8;font:500 15px Archivo,system-ui,sans-serif;opacity:.9;padding:10px 8px}
+#avisos .sn-rh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 8px}
+#avisos .sn-rh b{font:700 22px Archivo,system-ui,sans-serif;color:#fff;letter-spacing:-.2px}
+#avisos .sn-rh span{font:500 13px Archivo,system-ui,sans-serif;color:#e6d3b8;opacity:.85}
+#avisos .sn-gt{display:flex;align-items:center;gap:10px;margin:16px 6px 10px;font:600 14px Archivo,system-ui,sans-serif;color:#e6d3b8;letter-spacing:.2px}
+#avisos .sn-gt svg{width:20px;height:20px;fill:none;stroke:#d89a2b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#avisos .sn-gt i{margin-left:auto;font:600 12px Archivo,system-ui,sans-serif;font-style:normal;background:#ffffff26;color:#fff;border-radius:12px;padding:2px 9px}
+#avisos .bilhete{margin:0 0 10px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:20px;box-shadow:none;transform:none;padding:16px;font:15px/1.45 Archivo,system-ui,sans-serif;color:#f3e8d4}
+#avisos .bilhete b{color:#fff;font-weight:600}
+#avisos .bilhete small{color:#e6d3b8}
+#avisos .sn-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 2px}
+#avisos .sn-st em{font:700 30px Archivo,system-ui,sans-serif;font-style:normal;color:#fff;letter-spacing:-.5px;white-space:nowrap}
+#avisos .sn-st span{font:500 14px Archivo,system-ui,sans-serif;color:#e6d3b8}
+#avisos a.vc{display:inline;padding:0;margin:0;min-height:0;line-height:inherit;color:#f1c36b;font-weight:600;text-decoration:underline;text-decoration-color:#d89a2b99;text-underline-offset:3px}
+#avisos .sn-ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#avisos .sn-ac a{flex:1 1 auto;display:grid;place-items:center;min-height:46px;min-width:46px;padding:10px 18px;border-radius:24px;background:#ffffff26;color:#fff;text-decoration:none;font:600 14px Archivo,system-ui,sans-serif;text-align:center;touch-action:manipulation}
+#avisos .sn-ac a.lg{flex-basis:100%}
+#avisos .sn-ac a:first-child{background:#f3e8d4;color:#241710}
+#avisos .sn-ac a[data-oks],#avisos .sn-ac a[data-iaok]{background:#d89a2b;color:#241710}
+#avisos .sn-ac a[data-okn],#avisos .sn-ac a[data-ian],#avisos .sn-ac a[data-iapn],#avisos .sn-ac a[data-irno]{background:transparent;box-shadow:inset 0 0 0 1.5px #ffffff3d;font-weight:500}
+#avisos .sn-pil{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}
+#avisos .sn-pil i{width:22px;height:5px;border-radius:3px;background:#ffffff40;cursor:pointer}
+#avisos .sn-pil i.on{background:#d89a2b}
+#avisos .sn-fc{background:#ffffff14;border:1px solid #ffffff1f;border-radius:24px;padding:20px 16px 16px;margin-bottom:10px;font:15px/1.4 Archivo,system-ui,sans-serif;color:#f3e8d4}
+#avisos .sn-fc b{color:#fff}
+#avisos .sn-q{font:600 13px Archivo,system-ui,sans-serif;color:#d89a2b;margin-bottom:4px;padding:0 2px}
+#avisos .sn-nm{font:700 24px Archivo,system-ui,sans-serif;color:#fff;letter-spacing:-.3px;padding:0 2px}
+#avisos .sn-nm a.vc{color:#fff;font-weight:700;text-decoration:none}
+#avisos .sn-dv{font-size:14px;color:#e6d3b8;margin:2px 2px 0}
+#avisos .sn-ult{margin:14px 0 0}
+#avisos .sn-ult small{display:block;font:600 12px Archivo,system-ui,sans-serif;color:#e6d3b8;margin:0 4px 6px}
+#avisos .sn-b{max-width:84%;padding:10px 14px;border-radius:18px 18px 18px 6px;font-size:15px;line-height:1.35;color:#fff;background:#ffffff1c;width:fit-content}
+#avisos .sn-b.eu{margin-left:auto;background:#f3e8d4;color:#241710;border-radius:18px 18px 6px 18px}
+#avisos .sn-b time{display:block;font-size:12px;opacity:.75;margin-top:3px}
+#avisos .sn-ult .sn-b{max-width:100%;font-size:16px;font-style:italic}
+#avisos .sn-cv{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.16,1,.3,1),margin .5s cubic-bezier(.16,1,.3,1)}
+#avisos .sn-cv>div{overflow:hidden;min-height:0}
+#avisos .sn-tela{background:#00000033;border:1px solid #ffffff14;border-radius:20px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;-webkit-mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000)}
+#avisos .sn-dia{align-self:center;font:600 12px Archivo,system-ui,sans-serif;color:#e6d3b8;opacity:.8;margin:4px 0}
+#avisos .sn-cv .sn-b{opacity:0;transform:translateY(8px);transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}
+#avisos .sn-fc.aberto .sn-cv{grid-template-rows:1fr;margin-top:16px}
+#avisos .sn-fc.aberto .sn-cv .sn-b{opacity:1;transform:none}
+#avisos .sn-esc{margin-top:14px}
+#avisos .sn-esc label{display:block;font:600 13px Archivo,system-ui,sans-serif;color:#fff;margin:0 4px 6px;max-height:0;opacity:0;overflow:hidden;transition:all .5s cubic-bezier(.16,1,.3,1)}
+#avisos .sn-fc.aberto .sn-esc label{max-height:30px;opacity:1}
+#avisos .sn-esc textarea{display:block;width:100%;resize:none;border:1px solid #ffffff2e;border-radius:20px;background:#ffffff12;color:#fff;font:15px/1.4 Archivo,system-ui,sans-serif;padding:13px 16px;min-height:50px;field-sizing:content;transition:min-height .5s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s;outline:none}
+#avisos .sn-esc textarea::placeholder{color:#e6d3b8;opacity:.65}
+#avisos .sn-fc.aberto textarea{min-height:112px;border-color:#d89a2b99;background:#ffffff1a}
+#avisos .sn-dica{font-size:13px;color:#e6d3b8;margin:0 6px;max-height:0;overflow:hidden;opacity:0;transition:all .5s cubic-bezier(.16,1,.3,1)}
+#avisos .sn-fc.aberto .sn-dica{max-height:40px;opacity:.9;margin-top:6px}
+@media (prefers-reduced-motion:reduce){#avisos *{transition:none!important}}
+/* A RECEBER: abas Quem deve | Agendado */
+.segab{display:flex;background:#2417101f;border-radius:24px;padding:4px;margin:0 14px 10px}
+.segab button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13.5px Archivo,system-ui,sans-serif;color:#241710}
+.segab button.on{background:#241710;color:#f3e8d4}
+.oculto{display:none!important}
+/* PAINEL DA IA */
+#iapainel{padding:0 12px 100px}
+.ia-p{background:#241710;border-radius:26px;padding:16px 14px 18px;color:#f3e8d4;font-family:Archivo,system-ui,sans-serif}
+.ia-h{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 12px}
+.ia-h b{font-size:22px;color:#fff;font-weight:700}.ia-h span{font-size:13px;color:#e6d3b8;opacity:.85}
+.ia-seg{display:flex;background:#ffffff12;border-radius:24px;padding:4px;margin-bottom:12px}
+.ia-seg button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13.5px Archivo,system-ui,sans-serif;color:#e6d3b8}
+.ia-seg button.on{background:#ffffff26;color:#fff}
+.ia-tot{padding:6px 6px 14px}.ia-tot .big{font:700 40px Archivo,system-ui,sans-serif;color:#fff;letter-spacing:-.6px}.ia-tot .s{font-size:14px;color:#e6d3b8}
+.ia-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ia-c{text-align:left;background:#ffffff12;border:1px solid #ffffff1a;border-radius:20px;padding:14px;color:#f3e8d4;display:block;width:100%}
+.ia-c svg{width:20px;height:20px;fill:none;stroke:#d89a2b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ia-c .num{font:700 30px Archivo,system-ui,sans-serif;color:#fff;letter-spacing:-.5px;margin-top:6px}
+.ia-c .lb{font-size:13px;color:#e6d3b8;line-height:1.25}.ia-c .sb{font-size:12px;color:#d89a2b;font-weight:600;margin-top:4px}
+.ia-c.er .num{color:#f1c36b}.ia-c.sel{background:#ffffff1c;border-color:#d89a2b88}
+.ia-l{background:#00000026;border:1px solid #ffffff14;border-radius:20px;margin-top:8px;overflow:hidden}
+.ia-l .t{font:600 13px Archivo,system-ui,sans-serif;color:#e6d3b8;padding:12px 14px 6px}
+.ia-li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #ffffff12}
+.ia-li .av{width:32px;height:32px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex:none}
+.ia-li .t2{flex:1;font-size:14px;color:#fff;font-weight:600}.ia-li .t2 span{display:block;font-weight:400;font-size:12px;color:#e6d3b8}
+.ia-li time{font-size:12px;color:#e6d3b8}
+/* ===== WHATSAPP DO APP no visual novo (01/12): marrom escuro, pílulas, Archivo ===== */
+dialog.folha[data-tela="zap"]{background:#241710;color:#f3e8d4;font-family:Archivo,system-ui,sans-serif}
+dialog.folha[data-tela="zap"] .zb{background:transparent;color:#fff;padding:14px 14px 6px;gap:6px}
+dialog.folha[data-tela="zap"] .zb .zt{font:700 24px Archivo,system-ui,sans-serif;letter-spacing:-.3px;color:#fff}
+dialog.folha[data-tela="zap"] .zb .zi{width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;display:grid;place-items:center}
+dialog.folha[data-tela="zap"] .zb .zi svg{fill:currentColor;width:22px;height:22px}
+dialog.folha[data-tela="zap"] .zbu{background:transparent;padding:6px 14px 8px}
+dialog.folha[data-tela="zap"] .zbu input{background:#ffffff12;border:1px solid #ffffff1f;border-radius:24px;color:#fff;font:15px Archivo,system-ui,sans-serif;min-height:48px;padding:12px 18px}
+dialog.folha[data-tela="zap"] .zbu input::placeholder{color:#e6d3b8;opacity:.7}
+dialog.folha[data-tela="zap"] .zch{background:transparent;padding:2px 14px 10px;gap:8px}
+dialog.folha[data-tela="zap"] .zch button{background:#ffffff1f;color:#e6d3b8;border-radius:22px;min-height:42px;padding:0 16px;font:600 13.5px Archivo,system-ui,sans-serif;border:0;box-shadow:none}
+dialog.folha[data-tela="zap"] .zch button.on{background:#f3e8d4;color:#241710}
+dialog.folha[data-tela="zap"] .zl{background:transparent;padding:0 12px 100px}
+dialog.folha[data-tela="zap"] .zl .zc{background:#ffffff12;border:1px solid #ffffff1a;border-radius:20px;margin-top:8px;box-shadow:none;padding:12px 14px;gap:12px}
+dialog.folha[data-tela="zap"] .zl .zc:active{background:#ffffff1f}
+dialog.folha[data-tela="zap"] .zav .av{border-radius:50%;font:700 18px Archivo,system-ui,sans-serif;color:#fff;border:0!important;background:#ffffff26!important;width:48px;height:48px;display:grid;place-items:center}
+dialog.folha[data-tela="zap"] .zl .zc .zn,dialog.folha[data-tela="zap"] .zl1 .zs{color:#8fe3b4}
+dialog.folha[data-tela="zap"] .zl1 b{font:600 16px Archivo,system-ui,sans-serif;color:#fff}
+dialog.folha[data-tela="zap"] .zl1 time{font:500 12px Archivo,system-ui,sans-serif;color:#e6d3b8;opacity:.85}
+dialog.folha[data-tela="zap"] .zl2,dialog.folha[data-tela="zap"] .zl2 *{font:400 14px Archivo,system-ui,sans-serif;color:#e6d3b8}
+dialog.folha[data-tela="zap"] .zbd{border-radius:12px;font:600 11.5px Archivo,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:3px 10px;border:0}
+dialog.folha[data-tela="zap"] .zlsd,dialog.folha[data-tela="zap"] .zvz{color:#e6d3b8;font:14px Archivo,system-ui,sans-serif}
+dialog.folha[data-tela="zap"] .zab{background:#140c07;border-radius:30px;margin:0 12px 12px;padding:6px;position:absolute;left:0;right:0;bottom:0;box-shadow:0 8px 24px #24171066;border:0}
+dialog.folha[data-tela="zap"] .zab button{color:#e6d3b8;font:600 11px Archivo,system-ui,sans-serif;border-radius:24px}
+dialog.folha[data-tela="zap"] .zab button.on{background:#ffffff26;color:#fff}
+/* conversa aberta (mesmos balões do sino) */
+dialog.folha[data-tela^="conv"]{background:#241710;color:#f3e8d4;font-family:Archivo,system-ui,sans-serif}
+dialog.folha[data-tela^="conv"] .zb{background:#241710;padding:12px 14px;gap:10px;color:#fff}
+dialog.folha[data-tela^="conv"] .zb .zi{width:44px;height:44px;border-radius:50%;background:#ffffff1f;color:#fff}
+dialog.folha[data-tela^="conv"] .zb .av{display:none}
+dialog.folha[data-tela^="conv"] .zh b{font:700 17px Archivo,system-ui,sans-serif;color:#fff}
+dialog.folha[data-tela^="conv"] .zh small{font:13px Archivo,system-ui,sans-serif;color:#e6d3b8}
+dialog.folha[data-tela^="conv"] .zec{background:#ffffff1f;color:#f3e8d4;border-radius:22px;min-height:40px;font:600 13px Archivo,system-ui,sans-serif;border:0}
+dialog.folha[data-tela^="conv"] .zm{background:#241710!important;background-image:none!important;padding:8px 12px}
+dialog.folha[data-tela^="conv"] .zd{background:transparent;box-shadow:none;color:#e6d3b8;font:600 12px Archivo,system-ui,sans-serif;opacity:.85}
+dialog.folha[data-tela^="conv"] .zm .b{background:#ffffff1c;color:#fff;border-radius:18px 18px 18px 6px;box-shadow:none;font:15px/1.35 Archivo,system-ui,sans-serif;border:0}
+dialog.folha[data-tela^="conv"] .zm .b.eu{background:#f3e8d4;color:#241710;border-radius:18px 18px 6px 18px}
+dialog.folha[data-tela^="conv"] .zm .b::before,dialog.folha[data-tela^="conv"] .zm .b::after{display:none}
+dialog.folha[data-tela^="conv"] .zm .mt{color:inherit;opacity:.65;font-family:Archivo,system-ui,sans-serif}
+dialog.folha[data-tela^="conv"] .zcob{background:#140c07;color:#e6d3b8;border-top:0;border-radius:24px 24px 0 0;font:14px Archivo,system-ui,sans-serif}
+dialog.folha[data-tela^="conv"] .zcob b{color:#fff}
+dialog.folha[data-tela^="conv"] .zcb{background:#ffffff1f;color:#fff;border-radius:24px;border:0;min-height:44px;font:600 13px Archivo,system-ui,sans-serif}
+dialog.folha[data-tela^="conv"] .zcb.prox{background:#f3e8d4;color:#241710}
+dialog.folha[data-tela^="conv"] .zf{background:#241710;padding:8px 12px 12px}
+dialog.folha[data-tela^="conv"] .zin{background:#ffffff12;border:1px solid #ffffff1f;border-radius:24px}
+dialog.folha[data-tela^="conv"] .zin textarea{color:#fff;font:15px Archivo,system-ui,sans-serif;background:transparent}
+dialog.folha[data-tela^="conv"] .zin textarea::placeholder{color:#e6d3b8;opacity:.7}
+dialog.folha[data-tela^="conv"] .zs{background:#d89a2b;color:#241710;border-radius:50%;width:48px;height:48px}
 </style>
 </head>
 <body>
@@ -741,15 +870,12 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
     </section>
 
     <section class="pag">
-      <h2 class="coltit">AGENDADO · VAI PAGAR NUMA DATA</h2>
-      <div id="agend"></div>
-    </section>
-
-    <section class="pag">
-      <h2 class="coltit">A RECEBER · QUEM DEVE</h2>
-      <div class="espfil"><div class="espab" id="espab"></div>
+      <h2 class="coltit">A RECEBER</h2>
+      <div class="segab" id="segab"><button class="on" data-sg="dev">Quem deve</button><button data-sg="agd">Agendado</button></div>
+      <div id="agend" class="oculto"></div>
+      <div id="blocoDev"><div class="espfil"><div class="espab" id="espab"></div>
         <div class="achacli"><input class="busca" id="espbusca" placeholder="buscar nome ou número" autocomplete="off" inputmode="search"><button class="tag novo" id="espord"></button></div></div>
-      <div id="espeto"></div>
+      <div id="espeto"></div></div>
     </section>
 
     <section class="pag hojepg">
@@ -763,9 +889,14 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
       <div id="mes"></div>
       <div id="receb"></div>
     </section>
+
+    <section class="pag iapg">
+      <h2 class="coltit">IA</h2>
+      <div id="iapainel"></div>
+    </section>
   </div>
 
-  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vender</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Agendado</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4.5"/></svg><span>A receber</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Hoje</span></button><button><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Mês</span></button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
+  <nav id="nav"><div class="marcador" id="marcador"></div><button class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vender</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4.5"/></svg><span>A receber</span></button><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Hoje</span></button><button><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Mês</span></button><button id="navIA"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 4v4M9.5 12.5h.01M14.5 12.5h.01M9 18v2M15 18v2"/></svg><span>IA</span></button><button class="zapnav" id="navZap" aria-label="WhatsApp do aplicativo"><svg class="icozap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/><path fill="currentColor" stroke="none" d="M9.1 7.9c.3-.6.8-.6 1.1 0l.6 1.4c.1.3 0 .6-.2.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.3.8-.2l1.4.6c.6.3.6.8 0 1.1-.9.6-2 .7-3 .2a8 8 0 0 1-3.2-3.2c-.5-1-.4-2.1.2-3z"/></svg><i class="selo-n oculto" id="zapN2"></i></button></nav>
   <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBt" class="oculto">DESFAZER</button></div>
 </div>
 <dialog id="dlg"></dialog>
@@ -895,7 +1026,7 @@ function devedoresCalc(){
 const deve = cid => (devedores().find(d=>d.cid===cid)||{total:0}).total;
 
 // ===== Navegação (celular: deslizar; PC: 3 colunas) =====
-const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','Agendado','A receber','Hoje','Mês'];
+const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','A receber','Hoje','Mês','IA'];
 let atual = 0, quadro = 0;
 pags.addEventListener('scroll',()=>{ if(quadro) return; quadro=requestAnimationFrame(()=>{ quadro=0;
   const p = pags.scrollLeft/pags.clientWidth; $('#marcador').style.transform=`translateX(${p*100}%)`;
@@ -997,32 +1128,53 @@ puxaAtualiza($('#folha'), t => $('#folha').classList.contains('zap') && zapTela 
 
 // ===== VENDER =====
 let sel = null, q = 1, preco = D.cfg.preco, ocupado = false;
+// ===== SINO = relatório escuro (aprovado 01/12): Dinheiro / Responder (um cartão por vez, com a conversa) / Outros =====
+const SINO = {i:0, ab:false};
+const SN_IC = {din:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4.5"/></svg>', res:'<svg viewBox="0 0 24 24"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 7.9 19.3z"/></svg>', out:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
 function pintaAvisos(){
   if(document.activeElement && document.activeElement.matches && document.activeElement.matches('#avisos [data-iatx]')) return;   // digitando a resposta pra IA: não redesenha
-  let h = '';
+  const din = [], resp = [], out = [], B = t => `<div class="bilhete">${t}</div>`;
   let zs = ''; try{ zs = zapSaude(); }catch(e){}   // no começo do app as variáveis do ZAP ainda não existem
-  if(zs) h += `<div class="bilhete"><b>WhatsApp do PC:</b> ${esc(zs)}</div>`;
-  if(!D.cfg.chavePix) h += `<div class="bilhete">Falta sua chave Pix pro botão COBRAR. <a href="#" data-sec="dados">Pôr agora</a></div>`;
+  if(zs) out.push(B(`<b>WhatsApp do PC:</b> ${esc(zs)}`));
+  if(!D.cfg.chavePix) out.push(B(`Falta sua chave Pix pro botão COBRAR. <a href="#" data-sec="dados">Pôr agora</a>`));
   const u = D.cfg.ultimoBackup;
-  if(!usuario && D.vendas.length && (!u || dias(u) >= 7)) h += `<div class="bilhete">Faz ${u? dias(u)+' dias':'tempo'} sem backup. Se o Chrome for limpo, as vendas somem. <a href="#" data-sec="backup">Fazer backup</a></div>`;
+  if(!usuario && D.vendas.length && (!u || dias(u) >= 7)) out.push(B(`Faz ${u? dias(u)+' dias':'tempo'} sem backup. Se o Chrome for limpo, as vendas somem. <a href="#" data-sec="backup">Fazer backup</a>`));
   const fila = filaCobrar();
-  if(fila.length) h += `<div class="bilhete">COBRAR HOJE: <b>${fila.length} pessoa${fila.length===1?'':'s'}</b> · ${R(fila.reduce((s,d)=>s+d.total,0))} (fiado com ${D.cfg.diasCobrar}+ dias). <a href="#" data-fila>Começar</a></div>`;
+  if(fila.length) din.push(B(`<div class="sn-st"><em>${R(fila.reduce((s,d)=>s+d.total,0))}</em><span>${fila.length} pessoa${fila.length===1?'':'s'} devendo há ${D.cfg.diasCobrar}+ dias</span></div><a href="#" data-fila>Começar a cobrar</a>`));
   const zc = usuario ? conversas().filter(c=>c.etqs.some(ehCobrar)).length : 0;
-  if(zc) h += `<div class="bilhete">No WhatsApp: <b>${zc} conversa${zc===1?'':'s'}</b> com etiqueta de pagamento pendente. <a href="#" data-zcob>Ver lista</a></div>`;
+  if(zc) din.push(B(`<div class="sn-st"><em>${zc}</em><span>conversa${zc===1?'':'s'} com Pix pendente no WhatsApp</span></div><a href="#" data-zcob>Ver lista</a>`));
   if(usuario){ const sr = (() => { try{ return conversas().filter(c => c.cli && !c.arq && c.ult && c.ult.lado === 'recebida' && c.ult.data && Date.now() - Date.parse(c.ult.data) > 36e5 && Date.now() - Date.parse(c.ult.data) < 72 * 36e5).sort((a, b) => a.ult.data < b.ult.data ? -1 : 1); }catch(e){ return []; } })();
-    if(sr.length) h += `<div class="bilhete"><b>Sem resposta:</b> ${sr.slice(0, 3).map(c => lkCli(c.cli, esc(c.titulo))).join(', ')}${sr.length > 3 ? ' e mais ' + (sr.length - 3) : ''} (mandaram mensagem e você ainda não respondeu)</div>`; }
+    if(sr.length) resp.push(B(`<b>Sem resposta:</b> ${sr.slice(0, 3).map(c => lkCli(c.cli, esc(c.titulo))).join(', ')}${sr.length > 3 ? ' e mais ' + (sr.length - 3) : ''} (mandaram mensagem e você ainda não respondeu)`)); }
   const lps = (() => { try{ return leProps(); }catch(e){ return []; } })();   // leitor das conversas (26/11)
   if(lps.length){ const q = t => lps.filter(p => p.tipo === t).length, pt = [['promessa','prometeu data','prometeram data'],['pagou','pagou','pagaram'],['nome','nome','nomes'],['cidade','cidade','cidades']].filter(([t]) => q(t)).map(([t, a, b]) => q(t) + ' ' + (q(t) === 1 ? a : b));
-    h += `<div class="bilhete"><b>O app leu as conversas:</b> ${pt.join(', ')}. <a href="#" data-le>VER E APROVAR</a></div>`; }
-  okAbertos().forEach(o => h += `<div class="bilhete"><b>${esc(cliPor(o.cid).nome)}</b> ${o.p.ia ? 'disse na conversa que pagou' : 'ganhou <b>ok</b> no WhatsApp: pagou'} <b>${o.p.dito > 0.004 && o.p.dito < o.v - 0.004 ? R(o.p.dito) + '</b> (deve ' + R(o.v) + ')' : R(o.v) + '</b>'} no Pix? <a href="#" data-oks="${o.cid}">CONFIRMAR</a> · <a href="#" data-okv="${o.cid}">OUTRO VALOR</a> · <a href="#" data-okn="${o.cid}">NÃO</a></div>`);
-  try{ h += iaBilhetes(); }catch(e){ console.warn('IA sino:', e.message); }
-  try{ h += confBilhete(); }catch(e){}   // exceções novas da conferência
+    out.push(B(`<b>O app leu as conversas:</b> ${pt.join(', ')}. <a href="#" data-le>Ver e aprovar</a>`)); }
+  okAbertos().forEach(o => din.push(B(`<b>${esc(cliPor(o.cid).nome)}</b> ${o.p.ia ? 'disse na conversa que pagou' : 'ganhou <b>ok</b> no WhatsApp: pagou'} <b>${o.p.dito > 0.004 && o.p.dito < o.v - 0.004 ? R(o.p.dito) + '</b> (deve ' + R(o.v) + ')' : R(o.v) + '</b>'} no Pix? <a href="#" data-oks="${o.cid}">Confirmar</a> <a href="#" data-okv="${o.cid}">Outro valor</a> <a href="#" data-okn="${o.cid}">Não</a>`)));
+  let ia = []; try{ ia = iaCartoes(); }catch(e){ console.warn('IA sino:', e.message); }
+  try{ const cf = confBilhete(); if(cf) out.push(cf); }catch(e){}   // exceções novas da conferência
   const semTel = devedores().filter(d => !d.cli.tel && D.clientes.some(c=>c.id===d.cid) && dias(d.maisAntiga) >= D.cfg.diasCobrar);
-  if(semTel.length) h += `<div class="bilhete">Devendo e <b>sem WhatsApp</b> (fora do COBRAR HOJE): ${semTel.map(d=>esc(d.cli.nome)).join(', ')}. <a href="#" data-cli>Pôr o número</a></div>`;
-  const n = (h.match(/class="bilhete"/g) || []).length;
+  if(semTel.length) out.push(B(`Devendo e <b>sem WhatsApp</b> (fora do COBRAR HOJE): ${semTel.map(d=>esc(d.cli.nome)).join(', ')}. <a href="#" data-cli>Pôr o número</a>`));
+  const cnt = a => a.reduce((s, x) => s + ((String(x).match(/class="(bilhete|sn-fc)/g) || []).length || 1), 0);
+  const n = cnt(din) + cnt(resp) + ia.length + cnt(out);
   $('#aviN').textContent = n; $('#aviN').classList.toggle('oculto', !n);
-  $('#avisos').innerHTML = h || '<div class="nada">Nenhum aviso agora.</div>';
-  $$('#avisos a').forEach(a=>a.addEventListener('click', ()=>$('#avisos').classList.add('oculto')));
+  if(SINO.i >= ia.length) SINO.i = 0;
+  const pager = ia.length ? `<div class="sn-pil">${ia.map((_, k) => `<i data-snpg="${k}" class="${k === SINO.i ? 'on' : ''}"></i>`).join('')}</div>${ia[SINO.i]}` : '';
+  const G = (t, k, num, cards) => num ? `<div class="sn-gt">${SN_IC[k]}<span>${t}</span><i>${num}</i></div>${cards}` : '';
+  const nResp = cnt(resp) + ia.length;
+  const html = n ? `<div class="sn-rh"><b>Avisos</b><span>${n} aviso${n===1?'':'s'}</span></div>`
+    + G('Dinheiro', 'din', cnt(din), din.join('')) + G('Responder', 'res', nResp, resp.join('') + pager) + G('Outros', 'out', cnt(out), out.join(''))
+    : '<div class="nada">Nenhum aviso agora.</div>';
+  $('#avisos').innerHTML = html;
+  // botões: todos os links de ação viram pílulas (nomes de cliente continuam links)
+  $$('#avisos .bilhete, #avisos .sn-fc').forEach(bx => { const acts = [...bx.querySelectorAll('a:not(.vc):not(.sn-lk)')].filter(a => !a.closest('.sn-ac')); if(!acts.length) return;
+    acts.forEach(a => { const p = a.previousSibling; if(p && p.nodeType === 3 && /^\s*·?\s*$/.test(p.textContent)) p.remove(); const t = a.textContent.trim(); if(t.length > 1 && t === t.toUpperCase()) a.textContent = t[0] + t.slice(1).toLowerCase(); if(t.length > 18) a.classList.add('lg'); });
+    const w = document.createElement('div'); w.className = 'sn-ac'; acts.forEach(a => w.appendChild(a)); bx.appendChild(w); });
+  $$('#avisos [data-snpg]').forEach(i => i.onclick = e => { e.stopPropagation(); SINO.i = +i.dataset.snpg; SINO.ab = false; pintaAvisos(); });
+  $$('#avisos [data-iapu]').forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); SINO.i = (SINO.i + 1) % Math.max(ia.length, 1); SINO.ab = false; pintaAvisos(); });
+  const fc = $('#avisos .sn-fc.sn-duv'), ta = fc && fc.querySelector('textarea');
+  if(fc && ta){ let seg = 0; fc.addEventListener('pointerdown', () => { seg = Date.now(); });
+    const abre = () => { SINO.ab = true; fc.classList.add('aberto'); }, fecha = () => setTimeout(() => { if(Date.now() - seg < 700 || document.activeElement === ta || ta.value.trim()) return; SINO.ab = false; fc.classList.remove('aberto'); }, 260);
+    ta.addEventListener('focus', abre); ta.addEventListener('blur', fecha); if(SINO.ab || ta.value.trim()) fc.classList.add('aberto'); }
+  $$('#avisos [data-sec],#avisos [data-cli],#avisos [data-zcob],#avisos [data-le],#avisos [data-conf],#avisos [data-fila],#avisos [data-oks],#avisos .vc').forEach(a=>a.addEventListener('click', ()=>$('#avisos').classList.add('oculto')));
   $$('#avisos [data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault(); telaSecao(a.dataset.sec);});
   $$('#avisos [data-cli]').forEach(a=>a.onclick=e=>{e.preventDefault(); telaClientes();});
   $$('#avisos [data-zcob]').forEach(a=>a.onclick=e=>{e.preventDefault(); telaZap('cobrar'); if(usuario) sincronizar();});
@@ -1563,7 +1715,7 @@ setInterval(agradGota, TESTE ? 500 : 15000);
 const AG_DESM = new Set();   // quem ele desmarcou: continua desmarcado se ele abrir a conversa e voltar
 function telaAgradecer(){
   const ls = semAgradecer(), dlg = $('#dlg'), idDe = x => x.ok ? 'o' + x.m.id : 'p' + x.p.id;
-  if(!ls.length){ irPara(4); return toast('todos os pagamentos do mês já foram agradecidos'); }
+  if(!ls.length){ irPara(3); return toast('todos os pagamentos do mês já foram agradecidos'); }
   dlg.innerHTML = `<h3>Agradecer os que faltam · ${ls.length}</h3>
     <div class="peq">Quem pagou este mês e ainda não foi agradecido (pagamentos do app + conversas com a etiqueta <b>ok</b> que mandaram comprovante). O app manda "Recebi, Nome! Obrigado 🙏" e salva o contato como <b>Nome + cidade + CLIENTE</b>. Sai devagar (o WhatsApp do PC limita o ritmo). Depois abre o COBRAR TODOS.</div>
     <div class="lelista">${ls.map((x, i) => `<div class="lel"><input type="checkbox" id="ag${i}" data-ag="${i}" ${AG_DESM.has(idDe(x)) ? '' : 'checked'}><label for="ag${i}">${x.ok ? `<b>${lkTel(x.c.tel, esc(x.c.titulo))}</b> · mandou comprovante em ${dataBR(x.m.data)} (etiqueta ok)` : `<b>${lkCli(x.p.cli, esc(x.cl.nome))}</b> · ${R(x.p.valor)} · ${dataBR(x.p.data)}`}</label></div>`).join('')}</div>
@@ -3308,16 +3460,69 @@ function iaApagaConversa(a){
   praExt({tipo:'lote', acao:'apagar', tels:[a.tel], pedido});
 }
 const iaNome = it => it.k ? `<a href="#" class="vc" data-vc="${esc(it.k)}">${esc(it.quem)}</a>` : it.cid ? lkCli(it.cid, esc(it.quem)) : esc(it.quem);   // sino: toque no nome abre a CONVERSA (pedido dele 29/11)
-function iaBilhetes(){
-  const cf = D.cfg; let h = '';
-  Object.values(cf.iaFila || {}).forEach(it => { const r = it.r, dv = r.intencao === 'duvida';
-    if(dv){ const op = (r.opcoes && r.opcoes.length ? r.opcoes : ['Já pagou o resto em dinheiro', 'Falta pagar', 'Não é cobrança']).slice(0, 3);   // CASO FORA DO COTIDIANO: pergunta aberta, ela não decide (pedido dele 29/11)
-      h += `<div class="bilhete"><b>IA</b> · Não entendi o caso de <b>${iaNome(it)}</b>${it.valor ? ' (deve ' + R(it.valor) + ')' : ''}: ${esc(r.pergunta || r.motivo || 'o que foi?')}<br><i>"${esc(it.frase.slice(0, 90))}"</i><br>${op.map(t => `<a href="#" data-iar="${esc(it.id)}" data-iat="${esc(t)}">${esc(t)}</a>`).join(' · ')}<br><input data-iatx="${esc(it.id)}" placeholder="ou escreva o que foi" value="${esc(IA_RASC[it.id] || '')}" style="width:70%;padding:6px;margin:4px 0"> <a href="#" data-iare="${esc(it.id)}">ENVIAR</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a></div>`; return; }
-    h += `<div class="bilhete"><b>IA</b> · <b>${iaNome(it)}</b> disse <i>"${esc(it.frase.slice(0, 90))}"</i><br>Entendi: <b>${esc(iaRot(r))}</b> (${Math.round(r.confianca * 100)}%)${r.motivo ? ' · ' + esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}<br>
-      <a href="#" data-iaok="${esc(it.id)}">${dv ? 'OK, VI' : 'CONFIRMAR'}</a> · <a href="#" data-iaco="${esc(it.id)}">CORRIGIR</a>${dv ? '' : ` · <a href="#" data-ian="${esc(it.id)}">NÃO</a>`}</div>`; });
-  Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h += `<div class="bilhete">Número errado de <b>${esc(a.quem)}</b> anotado. <b>Apagar a conversa</b> no WhatsApp? (não volta) <a href="#" data-iapg="${esc(k)}">APAGAR</a> · <a href="#" data-iapn="${esc(k)}">DEIXAR</a></div>`);
-  return h + iaRespBilhetes();
+// ===== CARTÕES DA IA no sino (aprovado 01/12): nome em cima, última mensagem, conversa que abre ao tocar na caixa, texto livre (sem botões de resposta rápida) =====
+function iaConversaHtml(it){
+  const c = conversas().find(x => x.k === it.k); if(!c || !c.msgs.length) return '<div class="sn-dia">Conversa não encontrada neste aparelho</div>';
+  let h = '', ult = '';
+  c.msgs.slice(-60).forEach(m => { const d = diaChave(m.data); if(d !== ult){ ult = d; h += `<div class="sn-dia">${esc(dataBR(m.data))}</div>`; }
+    h += `<div class="sn-b ${m.lado === 'recebida' ? '' : 'eu'}">${esc(m.texto || '[' + (m.tipo || 'mídia') + ']')}<time>${esc(new Date(m.data).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}))}</time></div>`; });
+  return h;
 }
+function iaUltRecebida(it){
+  const c = conversas().find(x => x.k === it.k), m = c && [...c.msgs].reverse().find(x => x.lado === 'recebida' && x.texto);
+  return m ? {txt:m.texto, quando:new Date(m.data).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})} : {txt:it.frase, quando:''};
+}
+function iaCartoes(){
+  const cf = D.cfg, h = [];
+  Object.values(cf.iaFila || {}).forEach(it => { const r = it.r, dv = r.intencao === 'duvida';
+    if(dv){ const ur = iaUltRecebida(it);   // CASO FORA DO COTIDIANO: pergunta aberta, ela não decide (pedido dele 29/11)
+      h.push(`<div class="sn-fc sn-duv"><div class="sn-q">IA · não entendi o caso</div><div class="sn-nm">${iaNome(it)}</div>${it.valor ? `<div class="sn-dv">deve ${R(it.valor)}</div>` : ''}
+        <div class="sn-ult"><small>Última mensagem${ur.quando ? ' · ' + esc(ur.quando) : ''}</small><div class="sn-b">"${esc(String(ur.txt).slice(0, 160))}"</div></div>
+        <div class="sn-cv"><div><div class="sn-tela">${iaConversaHtml(it)}</div></div></div>
+        <div class="sn-esc"><label>O que realmente aconteceu?</label><textarea data-iatx="${esc(it.id)}" placeholder="Escreva o que realmente aconteceu">${esc(IA_RASC[it.id] || '')}</textarea><div class="sn-dica">A IA aprende com o que você escrever aqui.</div></div>
+        <div class="sn-ac sn-fixo"><a href="#" class="pri" data-iare="${esc(it.id)}">Enviar</a><a href="#" data-iapu="1">Pular</a></div></div>`); return; }
+    h.push(`<div class="sn-fc"><div class="sn-q">IA · ${esc(iaRot(r))} (${Math.round(r.confianca * 100)}%)</div><div class="sn-nm">${iaNome(it)}</div>
+      <div class="sn-ult"><div class="sn-b">"${esc(it.frase.slice(0, 120))}"</div></div>
+      <div class="sn-dv">${r.motivo ? esc(r.motivo) : ''}${r.intencao === 'numero_errado' ? `<br>Vou: anotar${r.nome ? ' (' + esc(r.nome) + ')' : ''}, tirar da cobrança${r.resposta_sugerida ? ' e mandar: <i>"' + esc(r.resposta_sugerida) + '"</i>' : ''}` : ''}</div>
+      <div class="sn-ac sn-fixo"><a href="#" class="pri" data-iaok="${esc(it.id)}">${dv ? 'OK, vi' : 'Confirmar'}</a><a href="#" data-iaco="${esc(it.id)}">Corrigir</a><a href="#" data-ian="${esc(it.id)}">Não</a></div></div>`); });
+  Object.entries(cf.iaApagar || {}).forEach(([k, a]) => h.push(`<div class="sn-fc"><div class="sn-q">IA · número errado anotado</div><div class="sn-nm">${esc(a.quem)}</div><div class="sn-dv"><b>Apagar a conversa</b> no WhatsApp? (não volta)</div><div class="sn-ac sn-fixo"><a href="#" class="pri" data-iapg="${esc(k)}">Apagar</a><a href="#" data-iapn="${esc(k)}">Deixar</a></div></div>`));
+  iaRespBilhetes().split('<div class="bilhete"').slice(1).forEach(p => h.push('<div class="sn-fc"' + p));   // "IA quer responder" etc. (mesmos botões, novo visual)
+  return h;
+}
+const iaBilhetes = () => iaCartoes().join('');
+
+// ===== REGISTRO DE AÇÕES DA IA + PAINEL DA IA (aprovado 01/12) =====
+// dados: D.cfg.iaAcoes = [{id, em (ISO), cid, nome, tipo, por, valor?, texto?}] gravados por iaAcao(tipo, cid, nome, extra) (feito pela conversa da IA)
+const IAP = {m:'dia', sel:''};
+function iaAcoesExemplo(){   // só no ?teste: dados de mentira pra ver a tela
+  const a = [], nm = ['Ana Paula Ribeiro', 'Bruno Reis', 'Camila Duarte', 'Leandro Queiroz', 'Priscila Nogueira', 'Rodrigo Esteves', 'Eduardo Siqueira'], t0 = Date.now();
+  const add = (tipo, n, o = {}) => { for(let i = 0; i < n; i++) a.push({em:new Date(t0 - i * 6e5 - Math.floor(Math.random() * 3e5)).toISOString(), tipo, nome:nm[i % nm.length], ...o}); };
+  add('contato', 3, {obs:'veio de uma conversa nova'}); add('cobranca', 17, {valor:23.4}); add('resposta', 24); add('oferta', 6); add('venda', 2, {valor:60}); add('etiqueta', 31); add('erro', 2, {obs:'a IA entendeu errado e você corrigiu'});
+  return a;
+}
+const IA_CARTOES = [['contato', 'contatos adicionados', '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M18 8v6M15 11h6"/>'], ['cobranca', 'cobrados', SN_IC.din.replace(/<\/?svg[^>]*>/g, '')], ['resposta', 'respondidos', SN_IC.res.replace(/<\/?svg[^>]*>/g, '')], ['oferta', 'ofertas enviadas e vendidas', '<path d="M5 12h14M13 6l6 6-6 6"/>'], ['etiqueta', 'etiquetados', '<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.2"/>'], ['erro', 'erros (você corrigiu)', '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>']];
+function pintaIAPainel(){
+  const el = $('#iapainel'); if(!el) return;
+  let todas = Array.isArray(D.cfg.iaAcoes) ? D.cfg.iaAcoes : [], ex = false; if(TESTE && !todas.length){ todas = iaAcoesExemplo(); ex = true; }
+  const hj = new Date(), dk = diaChave(hj), mk = mesLocal(hj);
+  const a = todas.filter(x => IAP.m === 'dia' ? diaChave(x.em) === dk : (ex || mesLocal(new Date(x.em)) === mk));
+  const n = t => a.filter(x => x.tipo === t), soma = l => l.reduce((s, x) => s + (+x.valor || 0), 0);
+  const cob = n('cobranca'), of = n('oferta'), ve = n('venda'), er = n('erro');
+  const info = {contato:['' + n('contato').length, ''], cobranca:['' + cob.length, soma(cob) ? R(soma(cob)) : ''], resposta:['' + n('resposta').length, ''], oferta:[of.length + ' → ' + ve.length, soma(ve) ? R(soma(ve)) : ''], etiqueta:['' + n('etiqueta').length, ''], erro:['' + er.length, '']};
+  const cards = IA_CARTOES.map(([k, lb, ic]) => `<button class="ia-c${k === 'erro' ? ' er' : ''}${IAP.sel === k ? ' sel' : ''}" data-iak="${k}"><svg viewBox="0 0 24 24">${ic}</svg><div class="num">${info[k][0]}</div><div class="lb">${lb}</div>${info[k][1] ? `<div class="sb">${info[k][1]}</div>` : ''}</button>`).join('');
+  let lista = '';
+  if(IAP.sel){ const l = (IAP.sel === 'oferta' ? a.filter(x => x.tipo === 'oferta' || x.tipo === 'venda') : n(IAP.sel)).slice().sort((x, y) => y.em < x.em ? -1 : 1).slice(0, 40), nomeC = (IA_CARTOES.find(c => c[0] === IAP.sel) || [])[1] || '';
+    lista = `<div class="ia-l"><div class="t">${esc(nomeC)} · ${IAP.m === 'dia' ? 'hoje' : 'no mês'}</div>${l.map(x => `<div class="ia-li"><div class="av">${esc(String(x.nome || '?').trim()[0] || '?').toUpperCase()}</div><div class="t2">${esc(x.nome || 'sem nome')}${x.texto || x.obs || x.valor ? `<span>${esc(x.texto || x.obs || '')}${x.valor ? (x.texto || x.obs ? ' · ' : '') + R(x.valor) : ''}</span>` : ''}</div><time>${new Date(x.em).toLocaleString('pt-BR', IAP.m === 'dia' ? {hour:'2-digit', minute:'2-digit'} : {day:'2-digit', month:'2-digit'})}</time></div>`).join('') || '<div class="ia-li"><div class="t2">Nada registrado ainda.</div></div>'}</div>`; }
+  const pc = a.length ? Math.round(er.length / a.length * 100) : 0;
+  el.innerHTML = `<div class="ia-p"><div class="ia-h"><b>Painel da IA</b><span>${IAP.m === 'dia' ? hj.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) : '1 a ' + hj.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}</span></div>
+    <div class="ia-seg"><button data-iam="dia" class="${IAP.m === 'dia' ? 'on' : ''}">Hoje</button><button data-iam="mes" class="${IAP.m === 'mes' ? 'on' : ''}">Mês até hoje</button></div>
+    <div class="ia-tot"><div class="big">${a.length} ações</div><div class="s">${er.length} erro${er.length === 1 ? '' : 's'} · ${pc}% corrigidas por você${ex ? ' · dados de exemplo' : ''}</div></div>
+    <div class="ia-g">${cards}</div>${lista}</div>`;
+  $$('#iapainel [data-iam]').forEach(b => b.onclick = () => { IAP.m = b.dataset.iam; pintaIAPainel(); });
+  $$('#iapainel [data-iak]').forEach(b => b.onclick = () => { IAP.sel = IAP.sel === b.dataset.iak ? '' : b.dataset.iak; pintaIAPainel(); });
+}
+// A RECEBER: "Quem deve" / "Agendado" na mesma aba (aprovado 01/12)
+$$('#segab [data-sg]').forEach(b => b.onclick = () => { $$('#segab [data-sg]').forEach(x => x.classList.toggle('on', x === b)); $('#blocoDev').classList.toggle('oculto', b.dataset.sg === 'agd'); $('#agend').classList.toggle('oculto', b.dataset.sg !== 'agd'); });
 // ===== PERGUNTAR À IA (pedido dele 29/11 noite, v2): escolhe conversas + diz (texto/áudio) o que olhar → a IA PROPÕE → ele aprova → vira lição =====
 // PROTÓTIPO: a proposta sai de regras locais (comprovante recebido depois do fiado / sem etiqueta). A chamada ao Claude e o áudio→texto entram depois de ele aprovar o visual.
 const PIA = {sel:new Set(), prop:[], nota:''};
@@ -4669,7 +4874,7 @@ async function iniciarNuvem(){
 // ===== Começo =====
 $('#qr').innerHTML=[1,1,1,0,1,0,1,1,1,1,0,1,0,0,1,1,0,1,1,1,1,0,1,0,1,1,1,0,0,0,1,1,0,0,1,0,1,0,1,1,0,1,1,0,1,0,1,0,0,1,0,0,0,1,1,1,1,0,0,1,0,1,0,1,0,1,1,0,0,1,1,1,1,1,1,0,1,1,0,0,1].map(v=>`<i class="${v?'':'v'}"></i>`).join('');
 $('#data').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','').toUpperCase();
-function tudo(){ pintaHoje(); pintaAvisos(); pintaTags(); desenha(); pintaEspeto(); pintaAgend(); pintaMes(); etqAuto(); okAuto(); leAuto(); acompVolta(); curaPagamentos(); pixBaixa(); converge(); ocrRoda(); leZapRoda(); iaRoda(); }
+function tudo(){ pintaHoje(); pintaAvisos(); try{ pintaIAPainel(); }catch(e){} pintaTags(); desenha(); pintaEspeto(); pintaAgend(); pintaMes(); etqAuto(); okAuto(); leAuto(); acompVolta(); curaPagamentos(); pixBaixa(); converge(); ocrRoda(); leZapRoda(); iaRoda(); }
 // Modo teste: 12 clientes + ~200 mensagens de exemplo; ENVIAR finge que mandou (3 em 3 falha, pra ver o "!").
 function carregaTeste(){
   if(TESTE2){   // conversas reais com nomes trocados; telefones e textos reais; envio é de mentira como no ?teste=1
