@@ -1052,8 +1052,18 @@ pags.addEventListener('scroll',()=>{ if(quadro) return; quadro=requestAnimationF
   const p = pags.scrollLeft/pags.clientWidth; $('#marcador').style.transform=`translateX(${p*100}%)`;
   const i = Math.round(p); if(i!==atual){ atual=i; botoes.forEach((b,k)=>b.classList.toggle('on',k===i)); $('#titulo').textContent=titulos[i]; if(i===0) setTimeout(focaVenda, 60); else if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 });},{passive:true});
-botoes.forEach((b,i)=>b.onclick=()=>{ pags.scrollTo({left:i*pags.clientWidth,behavior:innerWidth<1000?'auto':'smooth'}); if(i===0){ atual=0; focaVenda(); } });   // sem animação de rolagem: troca de aba instantânea
-const irPara = i => { if(innerWidth<1000) pags.scrollTo({left:i*pags.clientWidth,behavior:'smooth'}); };
+// 01/12 (pedido dele: rolagem igual à do iPhone): a troca de aba desliza com curva de desaceleração; com "reduzir movimento" ligado fica instantânea
+function deslizaPara(i){
+  const alvo = i * pags.clientWidth, ini = pags.scrollLeft, dist = alvo - ini; if(Math.abs(dist) < 2) return;
+  if(innerWidth >= 1000){ pags.scrollTo({left:alvo, behavior:'smooth'}); return; }
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ pags.scrollTo({left:alvo, behavior:'auto'}); return; }
+  const t0 = performance.now(), dur = Math.min(460, 260 + Math.abs(dist) / pags.clientWidth * 70), ease = k => 1 - Math.pow(1 - k, 4);
+  pags.style.scrollSnapType = 'none'; pags.style.scrollBehavior = 'auto';
+  const passo = t => { const k = Math.min(1, (t - t0) / dur); pags.scrollLeft = ini + dist * ease(k); if(k < 1) requestAnimationFrame(passo); else { pags.scrollLeft = alvo; pags.style.scrollSnapType = ''; pags.style.scrollBehavior = ''; } };
+  requestAnimationFrame(passo);
+}
+botoes.forEach((b,i)=>b.onclick=()=>{ deslizaPara(i); if(i===0){ atual=0; focaVenda(); } });
+const irPara = i => { if(innerWidth<1000) deslizaPara(i); };
 
 // ===== SINAIS por cliente (28/11): "sem resposta há X" (última mensagem é dele pra mim e eu não respondi) + comprovante recebido ou não. Só leitura: não mexe no WhatsApp, sem etiqueta nova. =====
 // arquivo/foto que o cliente mandou (comprovante). PDF chega do espelho como texto "[arquivo] nome.pdf": também conta (29/11: Kelly mandou o PDF do comprovante e o app cobrou mesmo assim)
@@ -1146,6 +1156,23 @@ const atualizaTudo = async () => { try{ await sincronizar(); }catch(e){} tudo();
 $$('.pag:not(.hojepg)').forEach(pg => puxaAtualiza(pg, () => pg, null, atualizaTudo));
 puxaAtualiza($('#folha'), t => $('#folha').classList.contains('zap') && zapTela === 'lista' ? t.closest('.zl') : null, $('#folha'), async () => { try{ await sincronizar(); }catch(e){} if(zapTela === 'lista') telaZap(); });
 
+// ===== ROLAGEM TIPO iPHONE (01/12): elástico nas pontas com resistência crescente e volta com mola (Android não faz isso sozinho) =====
+function elastico(raiz, acha){
+  let y0 = null, x0 = 0, off = 0, modo = 0, c = null, dim = 600;
+  const f = d => { const s = d < 0 ? -1 : 1, a = Math.abs(d); return s * dim * 0.5 * (1 - 1 / (a * 0.9 / dim + 1)); };   // resistência: quanto mais puxa, menos anda
+  raiz.addEventListener('touchstart', e => { if(e.touches.length !== 1){ y0 = null; return; } c = acha(e.target); if(!c){ y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; off = 0; modo = 0; dim = c.el.clientHeight || 600; c.alvo.style.transition = 'none'; }, {passive:true});
+  raiz.addEventListener('touchmove', e => { if(y0 === null || !c) return; const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if(!modo){ if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6){ y0 = null; return; }
+      const el = c.el, topo = el.scrollTop <= 0, fim = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+      if(dy > 4 && topo) modo = 1; else if(dy < -4 && fim) modo = -1; else return; }
+    if((modo === 1 && dy <= 0) || (modo === -1 && dy >= 0)){ off = 0; c.alvo.style.transform = ''; return; }
+    if(e.cancelable) e.preventDefault(); off = f(dy); c.alvo.style.transform = `translate3d(0,${off}px,0)`; }, {passive:false});
+  const solta = () => { if(!c) return; const a = c.alvo; y0 = null; if(!off){ a.style.transition = ''; return; } off = 0; a.style.transition = 'transform .65s cubic-bezier(.22,1.2,.36,1)'; a.style.transform = ''; };   // overshoot leve = mola
+  raiz.addEventListener('touchend', solta); raiz.addEventListener('touchcancel', solta);
+}
+$$('.pag').forEach(pg => elastico(pg, () => ({el:pg, alvo:pg})));
+elastico($('#folha'), t => { const el = t.closest && t.closest('.zl,.zm'); return el ? {el, alvo:el} : null; });
+
 // ===== VENDER =====
 let sel = null, q = 1, preco = D.cfg.preco, ocupado = false;
 // ===== SINO = relatório escuro (aprovado 01/12): Dinheiro / Responder (um cartão por vez, com a conversa) / Outros =====
@@ -1213,11 +1240,11 @@ function pintaAvisos(){
   av.addEventListener('pointermove', e => { if(!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if(!d.on){ if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2){ if(Math.abs(dy) > 14) d = null; return; }
       d.on = true; d.sl.style.animation = 'none'; d.sl.style.transition = 'none'; try{ d.sl.setPointerCapture(e.pointerId); }catch(x){} if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
-    d.dx = dx; d.sl.style.transform = `translateX(${dx}px) rotate(${dx / 45}deg)`; d.sl.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 420)); });
-  const fim = e => { if(!d || e.pointerId !== d.id) return; const {sl, dx, on} = d; d = null; if(!on) return; sup = true; setTimeout(() => sup = false, 60);
-    const N = nAv(), vai = Math.abs(dx) > Math.min(110, av.clientWidth * .28);
+    d.dx = dx; (d.h ||= []).push([performance.now(), dx]); if(d.h.length > 5) d.h.shift(); d.sl.style.transform = `translateX(${dx}px) rotate(${dx / 45}deg)`; d.sl.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 420)); });
+  const fim = e => { if(!d || e.pointerId !== d.id) return; const d0 = d, {sl, dx, on} = d; d = null; if(!on) return; sup = true; setTimeout(() => sup = false, 60);
+    const N = nAv(), hh = d0.h || [], vel = hh.length > 1 ? (hh[hh.length - 1][1] - hh[0][1]) / Math.max(1, hh[hh.length - 1][0] - hh[0][0]) : 0, vai = Math.abs(dx) > Math.min(110, av.clientWidth * .28) || (Math.abs(vel) > .5 && Math.abs(dx) > 28);   // arremesso rápido também troca (como no iPhone)
+    if(!vai){ sl.style.transition = 'transform .6s cubic-bezier(.22,1.25,.36,1), opacity .3s'; sl.style.transform = ''; sl.style.opacity = ''; return; }
     sl.style.transition = 'transform .28s cubic-bezier(.16,1,.3,1), opacity .28s';
-    if(!vai){ sl.style.transform = ''; sl.style.opacity = ''; return; }
     sl.style.transform = `translateX(${dx < 0 ? -120 : 120}%) rotate(${dx < 0 ? -8 : 8}deg)`; sl.style.opacity = '0';
     setTimeout(() => { SINO.i = (SINO.i + (dx < 0 ? 1 : N - 1)) % N; SINO.dir = dx < 0 ? 'dir' : 'esq'; SINO.ab = false; pintaAvisos(); }, 230); };
   av.addEventListener('pointerup', fim); av.addEventListener('pointercancel', fim);
