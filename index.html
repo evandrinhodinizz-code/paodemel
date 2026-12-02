@@ -700,10 +700,10 @@ nav button.on{color:#fff}
 /* v125-mobile: barra de baixo flutuante, topo limpo com título grande, menu entra pela esquerda */
 @media (max-width:700px){
 nav{position:absolute;left:14px;right:14px;bottom:14px;border-radius:30px;padding:6px;box-shadow:0 8px 24px #24171066;z-index:20}
-nav .marcador{display:none}
+nav .marcador{display:block;top:6px;left:0;width:0;height:auto;bottom:6px;border-radius:24px;background:#ffffff2e;box-shadow:inset 0 1px 0 #ffffff40,0 2px 8px #0003;pointer-events:none}   /* cápsula de vidro que acompanha o dedo entre as abas (referência: WhatsApp iOS 26) */
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:24px;padding:8px 0 7px;font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;white-space:nowrap;background:none;box-shadow:none;color:#e6d3b8;min-height:0}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{background:#ffffff26;color:#fff}
+nav button.on{background:none;color:#fff}
 nav .zapnav{flex:0 0 52px}
 nav .zapnav svg{width:24px;height:24px}
 .paginas{padding-bottom:84px}
@@ -1213,8 +1213,14 @@ const deve = cid => (devedores().find(d=>d.cid===cid)||{total:0}).total;
 // ===== Navegação (celular: deslizar; PC: 3 colunas) =====
 const pags = $('#paginas'), botoes = $$('nav button:not(.zapnav)'), titulos = ['Vender','A receber','Hoje','Mês','IA'];
 let atual = 0, quadro = 0;
+function posCapsula(p){   // cápsula entre as abas: mistura a posição dos dois botões vizinhos (acompanha o dedo)
+  const m = $('#marcador'), a = Math.max(0, Math.min(botoes.length - 1, Math.floor(p))), b = Math.min(botoes.length - 1, a + 1), t = p - a, A = botoes[a], B = botoes[b];
+  if(!m || !A || !A.offsetWidth) return;
+  m.style.transform = `translateX(${A.offsetLeft + (B.offsetLeft - A.offsetLeft) * t}px)`; m.style.width = (A.offsetWidth + (B.offsetWidth - A.offsetWidth) * t) + 'px'; }
+addEventListener('resize', () => posCapsula(pags.scrollLeft / (pags.clientWidth || 1)));
+setTimeout(() => posCapsula(pags.scrollLeft / (pags.clientWidth || 1)), 50);
 pags.addEventListener('scroll',()=>{ if(quadro) return; quadro=requestAnimationFrame(()=>{ quadro=0;
-  const p = pags.scrollLeft/pags.clientWidth; $('#marcador').style.transform=`translateX(${p*100}%)`;
+  const p = pags.scrollLeft/pags.clientWidth; posCapsula(p);
   const i = Math.round(p); if(i!==atual){ atual=i; botoes.forEach((b,k)=>b.classList.toggle('on',k===i)); $('#titulo').textContent=titulos[i]; if(i===0) setTimeout(focaVenda, 60); else if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 });},{passive:true});
 // 01/12 (pedido dele: rolagem igual à do iPhone): a troca de aba desliza com curva de desaceleração; com "reduzir movimento" ligado fica instantânea
