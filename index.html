@@ -28,44 +28,44 @@ textarea{min-height:90px}
 
 /* topo */
 header{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px 20px}
-.selo{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid var(--tinta);display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:7px;line-height:1.05;text-align:center;opacity:.8;box-shadow:inset 0 0 0 2.5px var(--kraft),inset 0 0 0 3.5px var(--tinta);transform:rotate(-8deg)}
+.selo{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid var(--tinta);display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:11px;line-height:1.05;text-align:center;opacity:.8;box-shadow:inset 0 0 0 2.5px var(--kraft),inset 0 0 0 3.5px var(--tinta);transform:rotate(-8deg)}
 header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.4px;flex:1;white-space:nowrap}
 header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity:.7}
-.hb{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:1.2px;padding:8px 10px;border:1px solid #24171066;border-radius:2px}
+.hb{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1.2px;padding:8px 10px;border:1px solid #24171066;border-radius:2px}
 .hb:active{background:#2417100f}
 #btCfg{position:relative}
 .nuvem{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--kraft);background:transparent}
 .nuvem.ok{background:var(--verde)}.nuvem.indo{background:var(--mel)}.nuvem.off{background:var(--verm)}
 /* aba HOJE (visual clean): 4 tamanhos de letra, caixas iguais, barrinha de cor = urgência */
 #hoje{padding:6px 16px 8px;display:flex;flex-direction:column;gap:9px}
-#hoje .hlb{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;opacity:.7;margin-top:4px}
+#hoje .hlb{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.7;margin-top:4px}
 #hoje .hcx{background:var(--papel);border:1px solid #24171033;border-radius:2px;padding:10px 11px;display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--tinta);font:inherit}
 #hoje .hcx:active{background:#f3ead8}
 #hoje .hbar{width:3px;align-self:stretch;border-radius:1px;flex:none}
 #hoje .hnm{font-size:13px;font-weight:700;line-height:1.25}
-#hoje .sgn,#espeto .sgn{display:inline-block;margin:3px 4px 0 0;padding:1px 5px;border:1px solid #24171033;border-radius:2px;font-family:var(--mono);font-size:9px;letter-spacing:.8px;text-transform:uppercase;opacity:.75}
+#hoje .sgn,#espeto .sgn{display:inline-block;margin:3px 4px 0 0;padding:1px 5px;border:1px solid #24171033;border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;opacity:.75}
 #hoje .sgn.ok,#espeto .sgn.ok{color:var(--verde);border-color:var(--verde);opacity:1}
 #hoje .sgn.av,#espeto .sgn.av{color:var(--verm);border-color:var(--verm);opacity:1}
 #hoje .hduo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #hoje .hn{font-size:15px;font-weight:700}
-#hoje .hsub{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
+#hoje .hsub{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
 #hoje .hv{margin-left:auto;font-size:15px;font-weight:700;white-space:nowrap}
 #hoje .hhero{background:var(--tinta);color:var(--papel);border-radius:2px;padding:14px 13px}
 #hoje .hhero .hlb{color:var(--mel);opacity:1;margin:0}
-#hoje .hhero b{display:block;font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15;margin:4px 0 6px}
+#hoje .hhero b{display:block;font-size:28px;font-weight:700;letter-spacing:-.8px;line-height:1.15;margin:4px 0 6px}
 #hoje .hhero .hsub{opacity:.8}
-#hptr{height:0;overflow:hidden;text-align:center;font:500 10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;opacity:.7;display:flex;align-items:center;justify-content:center;transition:height .18s}
-#hoje .hat{font:500 9.5px var(--mono);letter-spacing:1.2px;text-transform:uppercase;opacity:.6;text-align:center}
+#hptr{height:0;overflow:hidden;text-align:center;font:500 11px var(--mono);letter-spacing:1.2px;text-transform:uppercase;opacity:.7;display:flex;align-items:center;justify-content:center;transition:height .18s}
+#hoje .hat{font:500 11px var(--mono);letter-spacing:1.2px;text-transform:uppercase;opacity:.6;text-align:center}
 #hoje .hok{text-align:center;padding:22px 10px;flex-direction:column;gap:4px;align-items:center}
 .hfolha{display:grid;gap:9px}
 .hfolha .hnm{font-size:15px;font-weight:700}.hfolha .hbig{font-size:28px;font-weight:700;letter-spacing:-.6px}
-.hfolha .hsub{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
-#entrar .erro,#trava .erro{color:var(--verm);font-size:11.5px;min-height:16px;margin-top:8px}
+.hfolha .hsub{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
+#entrar .erro,#trava .erro{color:var(--verm);font-size:12px;min-height:16px;margin-top:8px}
 #trava{position:fixed;inset:0;z-index:99999;background:#1a120c;display:grid;place-items:center;padding:20px}
 #trava[hidden]{display:none}
 #trava .tvc{width:100%;max-width:320px;text-align:center;color:var(--papel);display:grid;gap:10px}
-#trava .tvt{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:24px;letter-spacing:2px}
-#trava input{width:100%;font-size:26px;text-align:center;letter-spacing:8px;padding:10px;border-radius:2px;border:1px solid var(--kraft)}
+#trava .tvt{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:22px;letter-spacing:2px}
+#trava input{width:100%;font-size:28px;text-align:center;letter-spacing:8px;padding:10px;border-radius:2px;border:1px solid var(--kraft)}
 #trava .bt{background:var(--kraft);color:var(--tinta)}
 
 /* páginas que deslizam (celular) */
@@ -100,17 +100,17 @@ header small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;opacity
 .cupom.sai{animation:sai .42s cubic-bezier(.6,0,.9,.5) forwards}
 @keyframes sai{to{transform:translate(120%,30px) rotate(10deg)}}
 .cupom h4{margin:0;text-align:center;font-weight:600;font-size:13px;letter-spacing:3px}
-.c{text-align:center;color:#8a8a8a;font-size:10px;letter-spacing:.6px;margin-top:2px}
+.c{text-align:center;color:#8a8a8a;font-size:11px;letter-spacing:.6px;margin-top:2px}
 hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .l{display:flex;justify-content:space-between;gap:10px;line-height:1.8}
 .l .vazio{color:#a8a39b;font-weight:400}
 .tot{font-size:28px;font-weight:600;letter-spacing:-1px;line-height:1.3}
 .preco{border-bottom:1px dotted #8a8a8a;cursor:pointer}
 @media (max-width:420px){ header #data,header .selo{display:none} }
-.hb.menu{font-size:18px;padding:4px 10px;line-height:1}
+.hb.menu{font-size:17px;padding:4px 10px;line-height:1}
 .menu-it{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:left;background:var(--papel);padding:16px 14px;margin-bottom:10px;box-shadow:var(--sombra);font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:16px}
 .menu-it small{grid-column:1;font-family:var(--mono);font-size:11px;opacity:.65;margin-top:3px}
-.menu-it span{grid-column:2;grid-row:1/3;font-size:24px;opacity:.5}
+.menu-it span{grid-column:2;grid-row:1/3;font-size:22px;opacity:.5}
 .vars{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
 .vars button{font-family:var(--mono);font-size:12px;padding:6px 8px;border:1px solid #2b2b2b55;border-radius:2px;background:#fff}
 .msgc{border-bottom:1px solid #2b2b2b1f;padding:4px 0}
@@ -134,8 +134,8 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .painel-av .bilhete{margin:0 12px 10px}
 .painel-av .nada{font-family:var(--mono);font-size:12px;opacity:.7;padding:4px 14px 12px}
 .campos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.campos label{display:block;font-size:10.5px;letter-spacing:1px;color:#6b6660}
-.campos input{display:block;width:100%;margin-top:4px;font-family:var(--mono);font-size:14px;padding:8px;border:1px solid #2b2b2b;border-radius:2px;background:#fff}
+.campos label{display:block;font-size:11px;letter-spacing:1px;color:#6b6660}
+.campos input{display:block;width:100%;margin-top:4px;font-family:var(--mono);font-size:15px;padding:8px;border:1px solid #2b2b2b;border-radius:2px;background:#fff}
 .vcli{min-height:16px;margin-top:6px;font-size:11px;color:#6b6660}
 .vcli b{color:#2b2b2b}.vcli .dv{color:var(--verm)}
 .campos.chama{animation:chama .4s}
@@ -153,27 +153,27 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .qtd2 button{font-family:var(--mono);font-weight:600;font-size:20px;width:52px;height:40px;border:1px solid #2b2b2b;border-radius:2px;transition:transform .08s}
 .qtd2 button:active{transform:scale(.94);background:#2b2b2b0d}
 .qtd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.qtd button{font-family:var(--mono);font-weight:600;font-size:14px;padding:8px 0;border:1px solid #2b2b2b;border-radius:2px;transition:transform .08s,background .08s}
+.qtd button{font-family:var(--mono);font-weight:600;font-size:15px;padding:8px 0;border:1px solid #2b2b2b;border-radius:2px;transition:transform .08s,background .08s}
 .qtd button:active{transform:scale(.94);background:#2b2b2b0d}
-.carimbo{position:absolute;left:50%;top:46%;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:24px;letter-spacing:2px;padding:5px 12px;border:3px double currentColor;border-radius:5px;transform:translate(-50%,-50%) rotate(-11deg) scale(1.8);opacity:0;pointer-events:none;white-space:nowrap}
+.carimbo{position:absolute;left:50%;top:46%;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:22px;letter-spacing:2px;padding:5px 12px;border:3px double currentColor;border-radius:5px;transform:translate(-50%,-50%) rotate(-11deg) scale(1.8);opacity:0;pointer-events:none;white-space:nowrap}
 .carimbo.bate{animation:bate .24s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes bate{to{transform:translate(-50%,-50%) rotate(-11deg) scale(1);opacity:.82}}
 
 .bandeja{margin:auto 16px 4px;padding:10px;border-radius:14px;background:linear-gradient(#4a301a,#34210f);box-shadow:inset 0 2px 8px #000a,0 1px 0 #ffffff25;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
 .obj{height:70px;position:relative;text-align:left;box-shadow:0 2px 4px #0005;transition:transform .1s}
 .obj:active{transform:scale(.96)}
-.obj .rot{position:absolute;left:10px;bottom:8px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:1.4px}
+.obj .rot{position:absolute;left:10px;bottom:8px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1.4px}
 .o-pix{background:#121212;border-radius:12px;display:flex;align-items:center;gap:10px;padding:8px}
 .qr{width:50px;height:50px;background:#fff;padding:4px;display:grid;grid-template-columns:repeat(9,1fr);border-radius:4px;flex:none}
 .qr i{background:#111}.qr i.v{background:none}
 .o-pix .rot{position:static;color:#fff;font-size:12px;line-height:1.3}
-.o-pix .rot small{display:block;color:#5fd3b8;font-size:9px;font-weight:500}
+.o-pix .rot small{display:block;color:#5fd3b8;font-size:11px;font-weight:500}
 .o-din{background:repeating-radial-gradient(circle at 80% 50%,#d4e6ca 0 2px,#bfd8b1 2px 4px),#cbe0bf;color:#25461f;border-radius:3px;outline:1px solid #6f9a5e;outline-offset:-6px}
 .o-din b{position:absolute;left:12px;top:10px;font-family:var(--mono);font-weight:600;font-size:17px}
 .o-din::before{content:"R$";position:absolute;right:12px;top:15px;width:38px;height:38px;border-radius:50%;background:#e6f0df;border:1px solid #6f9a5e;font-family:var(--mono);font-weight:600;font-size:12px;line-height:38px;text-align:center}
 .o-car{border-radius:10px;background:linear-gradient(135deg,#3d4b5b,#1b232d 60%,#2d3a48);color:#e8edf2}
 .o-car::before{content:"";position:absolute;left:12px;top:14px;width:24px;height:18px;border-radius:4px;background:linear-gradient(135deg,#ecc874,#b58a32)}
-.o-car::after{content:"•••• 0000";position:absolute;right:12px;top:16px;font-family:var(--mono);font-size:10px;color:#9fb0c0;letter-spacing:1px}
+.o-car::after{content:"•••• 0000";position:absolute;right:12px;top:16px;font-family:var(--mono);font-size:11px;color:#9fb0c0;letter-spacing:1px}
 .o-fia{background:var(--papel);color:var(--verm);border-radius:2px}
 .o-fia::before{content:"";position:absolute;right:14px;top:12px;width:9px;height:9px;border-radius:50%;background:radial-gradient(#555 30%,#c9c9c9 36%)}
 .o-fia b{position:absolute;left:10px;top:12px;font-family:var(--mono);font-size:12px;font-weight:500;color:#2b2b2b}
@@ -185,7 +185,7 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 
 /* ===== ESPETO ===== */
 .cab{padding:6px 20px 16px}
-.cab small{font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;font-weight:500;opacity:.75}
+.cab small{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;font-weight:500;opacity:.75}
 .cab b{display:block;font-size:34px;font-weight:700;letter-spacing:-1px}
 .espeto{position:relative;padding:4px 20px 0}
 .haste{position:absolute;left:50%;top:-10px;bottom:0;width:3px;margin-left:-1.5px;background:linear-gradient(90deg,#777,#ddd,#777)}
@@ -211,17 +211,17 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .elista{margin:0 12px 14px;background:var(--papel);box-shadow:var(--sombra);border-radius:2px;overflow:hidden}
 .elin{display:grid;grid-template-columns:minmax(0,1fr) 52px 30px 62px 26px 26px;align-items:center;gap:6px;padding:0 8px 0 12px;font:12px var(--mono)}
 .esec{display:flex;justify-content:space-between;align-items:baseline;padding:16px 6px 6px;font:600 11px var(--mono);letter-spacing:1.4px}.esec span{opacity:.6;font-weight:500;letter-spacing:.3px}
-.eth{padding:9px 8px 7px 12px;font:600 9px var(--mono);opacity:.55;border-bottom:2px solid var(--tinta)}.eth span:nth-child(2),.eth span:nth-child(3){text-align:center}.eth span:nth-child(4){text-align:right}
+.eth{padding:9px 8px 7px 12px;font:600 11px var(--mono);opacity:.55;border-bottom:2px solid var(--tinta)}.eth span:nth-child(2),.eth span:nth-child(3){text-align:center}.eth span:nth-child(4){text-align:right}
 .eit{border-bottom:1px dashed #2b2b2b33}.eit:last-child{border-bottom:0}.eit .el{min-height:46px;cursor:pointer}
 .enm{font:600 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
-.enm small{display:block;font:400 10px var(--mono);text-transform:none;opacity:.6;margin-top:1px}
+.enm small{display:block;font:400 11px var(--mono);text-transform:none;opacity:.6;margin-top:1px}
 .ech{justify-self:center;font:700 11px var(--mono);padding:4px 0;width:44px;text-align:center;border-radius:11px;background:#2b2b2b14;color:#6b6660}
-.ech.c1{background:#d89a2b33;color:#7a4f00}.ech.c2{background:#d89a2b;color:#2b1a00}.ech.c3,.ech.lig{background:#a8261b;color:#fff}.ech.lig{font-size:9.5px}
+.ech.c1{background:#d89a2b33;color:#7a4f00}.ech.c2{background:#d89a2b;color:#2b1a00}.ech.c3,.ech.lig{background:#a8261b;color:#fff}.ech.lig{font-size:11px}
 .eds{text-align:center;font-weight:600}.eds.ve{color:var(--verm)}.eds.risc{color:var(--verm);font-weight:700}
 .evl{text-align:right;font:600 13px var(--mono);color:var(--verm)}
 .eic{color:#2b2b2b99;display:flex;align-items:center;justify-content:center;height:36px}.eic svg{width:17px;height:17px}.eic:active{color:var(--verm)}
 .eext{display:none;padding:2px 12px 12px}.eit.on .eext{display:block}.eit.on{background:#fff8d6}
-.eext .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.eext .acoes>*{flex:1;min-width:84px;text-align:center}.etsinc{margin:0 20px 8px;font:600 10.5px var(--mono);letter-spacing:.4px}.etsinc.certo{color:var(--verde)}.etsinc.ruim{color:var(--verm)}.etsinc.dif{color:#7a4f00}.edesde{display:block;margin-top:8px;font:10.5px var(--mono);opacity:.65}
+.eext .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.eext .acoes>*{flex:1;min-width:84px;text-align:center}.etsinc{margin:0 20px 8px;font:600 11px var(--mono);letter-spacing:.4px}.etsinc.certo{color:var(--verde)}.etsinc.ruim{color:var(--verm)}.etsinc.dif{color:#7a4f00}.edesde{display:block;margin-top:8px;font:10.5px var(--mono);opacity:.65}
 .espab{display:flex;gap:6px;overflow-x:auto;padding:0 20px 10px;scrollbar-width:none}
 .espab::-webkit-scrollbar{display:none}
 .espab button{flex:none;font-family:var(--mono);font-size:11px;font-weight:600;padding:8px 10px;border:1px solid #24171055;background:#fffcf6aa;border-radius:2px}
@@ -232,9 +232,9 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .nota .ic button{width:40px;height:40px;display:grid;place-items:center;opacity:.7;border-radius:50%}
 .nota .ic button:active{background:#2b2b2b14;opacity:1}
 .nota .ic button[data-apaga]{color:var(--verm)}
-.vazio-esp{margin:30px 20px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:18px;opacity:.7}
-.pendwa{margin:18px 12px 8px;background:#fff8d6;border-radius:3px;padding:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.pendwa>.bt{width:100%;font-size:13px}.pendl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #c9b98a;font-size:14px}.vc{color:inherit;font-weight:700;text-decoration:underline dotted;cursor:pointer}.pendl .bt{padding:6px 10px;font-size:12px;flex:none}.pendl.ag small{opacity:.7;font-size:11px}.agv{display:flex;align-items:center;gap:6px;flex:none}.agv .bt{padding:5px 8px;font-size:11px}.pendwa .miuda{font-size:12px;opacity:.7;margin-top:6px}
-.cttopo{display:block;width:calc(100% - 24px);margin:8px 12px 4px;font-size:14px}.bt.cheio.cttopo{background:var(--verm);border-color:var(--verm);color:#fff}
+.vazio-esp{margin:30px 20px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:17px;opacity:.7}
+.pendwa{margin:18px 12px 8px;background:#fff8d6;border-radius:3px;padding:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.pendwa>.bt{width:100%;font-size:13px}.pendl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #c9b98a;font-size:15px}.vc{color:inherit;font-weight:700;text-decoration:underline dotted;cursor:pointer}.pendl .bt{padding:6px 10px;font-size:12px;flex:none}.pendl.ag small{opacity:.7;font-size:11px}.agv{display:flex;align-items:center;gap:6px;flex:none}.agv .bt{padding:5px 8px;font-size:11px}.pendwa .miuda{font-size:12px;opacity:.7;margin-top:6px}
+.cttopo{display:block;width:calc(100% - 24px);margin:8px 12px 4px;font-size:15px}.bt.cheio.cttopo{background:var(--verm);border-color:var(--verm);color:#fff}
 .ctmsg{background:#fff8d6;border-radius:6px;padding:8px;margin:4px 0 8px}.ctlista{max-height:38vh;overflow:auto;margin:6px 0}
 .ctit{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #c9b98a;font-size:13px}.ctit span:last-child{flex:none;font-weight:600}
 .ctit.c-ok span:last-child{color:#2e7d32}.ctit.c-err{flex-wrap:wrap}.ctit.c-err span:last-child{color:#b3261e;flex:1 1 100%;font-weight:400;font-size:12px}.ctit.c-ind span:last-child{color:#a06a00}.ctit.c-fal,.ctit.c-pul{opacity:.6}
@@ -245,8 +245,8 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .maco{position:relative;height:96px;margin:6px 40px 18px}
 .maco i{position:absolute;left:0;right:0;height:62px;border-radius:2px;background:repeating-radial-gradient(circle at 80% 50%,#d4e6ca 0 2px,#bfd8b1 2px 4px),#cbe0bf;outline:1px solid #6f9a5e;outline-offset:-5px;box-shadow:0 2px 4px #0003}
 .maco i:nth-child(1){top:0;transform:rotate(-3deg)}.maco i:nth-child(2){top:8px;transform:rotate(2deg)}.maco i:nth-child(3){top:16px}
-.cinta{position:absolute;left:50%;top:14px;width:136px;margin-left:-68px;height:72px;background:#f3e4c6;text-align:center;padding-top:13px;font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;font-weight:600;box-shadow:0 1px 3px #0003}
-.cinta b{display:block;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:21px;letter-spacing:-.5px;font-weight:700}
+.cinta{position:absolute;left:50%;top:14px;width:136px;margin-left:-68px;height:72px;background:#f3e4c6;text-align:center;padding-top:13px;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;font-weight:600;box-shadow:0 1px 3px #0003}
+.cinta b{display:block;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:22px;letter-spacing:-.5px;font-weight:700}
 .mes .janela{margin-top:0}
 .barcode{display:flex;align-items:flex-end;gap:2px;height:72px;margin:8px 0 2px}
 .barcode i{flex:1;background:#2b2b2b;min-height:2px}.barcode i.h{background:var(--verm)}
@@ -254,26 +254,26 @@ hr{border:0;border-top:1px dashed #b5b0a8;margin:10px 0}
 .mc.escuro{--c-card:#3a2b21;--c-fg:#f6ecdc;--c-sub:#bfae98;--c-tile:#46362a;--c-off:#7a6a58;--c-panel:#46362a;--c-line:#574536;--c-hoje:#d9b383;--c-hojefg:#2a1c12;--c-on:#f6ecdc;--c-onfg:#3a2b21;box-shadow:0 8px 28px #00000040}
 .mc-tema{display:flex;gap:6px;margin-top:10px}.mc-tema button{flex:1;padding:11px 0;border-radius:10px;background:var(--c-panel);font-size:13px;font-weight:600;color:var(--c-sub)}.mc-tema button.on{background:var(--c-on);color:var(--c-onfg)}
 .mc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.mc-nav b{font-weight:600;font-size:15px}.mc-nav button{font-size:20px;min-width:44px;min-height:44px;padding:4px 8px;color:var(--c-sub)}
-.mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:31px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:8px}.mc-big{font-size:28px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
 .mc-lb{font-size:12px;color:var(--c-sub)}.mc-pill{font-size:11px;padding:6px 11px;border-radius:99px;background:var(--c-panel);color:var(--c-sub);white-space:nowrap}
-.mc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mc-g>span{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--c-sub);text-align:center;padding-bottom:2px}.mc-g>i{display:block}
+.mc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mc-g>span{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--c-sub);text-align:center;padding-bottom:2px}.mc-g>i{display:block}
 .mc-d{position:relative;aspect-ratio:1/1;border-radius:11px;overflow:hidden;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:var(--c-tile);color:var(--c-fg);transition:transform .12s}
 .mc-d:active{transform:scale(.94)}.mc-d u{position:absolute;left:0;right:0;bottom:0;display:block}.mc-d span{position:relative;z-index:1}
-.mc-d.off{color:var(--c-off);opacity:.5;cursor:default}.mc-d.sel{border-color:var(--c-fg)}.mc-d.hj{background:var(--c-hoje);color:var(--c-hojefg)}.mc-d em{position:absolute;top:2px;right:3px;font-size:10px;font-style:normal;z-index:2}
-.mc-det{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 13px;border-radius:14px;background:var(--c-panel)}.mc-det>i{width:5px;align-self:stretch;border-radius:3px}.mc-v{font-size:21px;font-weight:600}.mc-v small{font-size:12px;font-weight:400;color:var(--c-sub)}
+.mc-d.off{color:var(--c-off);opacity:.5;cursor:default}.mc-d.sel{border-color:var(--c-fg)}.mc-d.hj{background:var(--c-hoje);color:var(--c-hojefg)}.mc-d em{position:absolute;top:2px;right:3px;font-size:11px;font-style:normal;z-index:2}
+.mc-det{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 13px;border-radius:14px;background:var(--c-panel)}.mc-det>i{width:5px;align-self:stretch;border-radius:3px}.mc-v{font-size:22px;font-weight:600}.mc-v small{font-size:12px;font-weight:400;color:var(--c-sub)}
 .mc-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--c-sub);margin-top:12px}.mc-lg s{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .mc-cards{display:flex;gap:8px;margin-top:14px}.mc-cards>div{flex:1;background:var(--c-panel);border-radius:12px;padding:10px 11px}.mc-cards b{display:block;font-weight:600;font-size:15px;margin-top:2px}
 .mc-sem{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.mc-sem span{width:44px;color:var(--c-sub)}.mc-sem div{flex:1;height:8px;border-radius:4px;background:var(--c-tile)}.mc-sem u{display:block;height:8px;border-radius:4px}.mc-sem b{font-weight:600;min-width:62px;text-align:right}
-.assin{margin-top:12px;text-align:center;font-size:10px;color:#8a8a8a}
+.assin{margin-top:12px;text-align:center;font-size:11px;color:#8a8a8a}
 .ok{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,Inter;color:var(--verde);border:1.5px solid var(--verde);padding:0 6px;transform:rotate(-4deg)}
 .ok.ruim{color:var(--verm);border-color:var(--verm)}
-.prom{margin-top:6px;font-size:10.5px;letter-spacing:.8px;font-weight:700;color:#3b7d3b}
-.lelista{max-height:52vh;overflow:auto;margin:10px 0}.lel{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #0001}.lel input{margin-top:3px;width:18px;height:18px;flex:none}dialog .lel label{margin:0;font-size:12.5px;letter-spacing:0;font-weight:400;line-height:1.45}.lel i{color:#6b6660}.lel small{color:#8a8a8a}.lel .conf{color:#b3541e;font-weight:600}.lauto{border:0;margin-bottom:6px}
-.miuda{font-size:10px;color:#8a8a8a;line-height:1.5;margin-top:8px}
+.prom{margin-top:6px;font-size:11px;letter-spacing:.8px;font-weight:700;color:#3b7d3b}
+.lelista{max-height:52vh;overflow:auto;margin:10px 0}.lel{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #0001}.lel input{margin-top:3px;width:18px;height:18px;flex:none}dialog .lel label{margin:0;font-size:13px;letter-spacing:0;font-weight:400;line-height:1.45}.lel i{color:#6b6660}.lel small{color:#8a8a8a}.lel .conf{color:#b3541e;font-weight:600}.lauto{border:0;margin-bottom:6px}
+.miuda{font-size:11px;color:#8a8a8a;line-height:1.5;margin-top:8px}
 
 /* barra de baixo (só celular) */
 nav{position:relative;z-index:2;display:flex;background:var(--tinta);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:13px 0 16px;font-family:var(--mono);font-size:9.5px;letter-spacing:.8px;color:#a8917a;transition:color .2s}
+nav button{flex:1;padding:13px 0 16px;font-family:var(--mono);font-size:11px;letter-spacing:.8px;color:#a8917a;transition:color .2s}
 nav button.on{color:var(--papel)}
 .marcador{position:absolute;top:0;left:0;width:16.6667%;height:2px;background:var(--mel);will-change:transform}
 
@@ -300,7 +300,7 @@ dialog:not([open])::backdrop{background:#1a120c00}
 .pag,.zl,dialog.folha{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 dialog h3{margin:0 0 12px;font-family:-apple-system,BlinkMacSystemFont,Inter;font-size:20px;letter-spacing:-.3px}
-dialog label{display:block;margin:12px 0 4px;font-size:10.5px;letter-spacing:1.3px;font-weight:600}
+dialog label{display:block;margin:12px 0 4px;font-size:11px;letter-spacing:1.3px;font-weight:600}
 dialog .linha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 dialog .linha.tres{grid-template-columns:1fr 1fr 1fr}
 .peq{font-size:11px;color:#6b6b6b;line-height:1.5}
@@ -311,7 +311,7 @@ dialog.folha{width:min(100vw,560px);max-width:none;height:100%;max-height:100%;m
 .ficha .l{line-height:1.5}
 /* WhatsApp: conversas */
 .hb{position:relative}
-.selo-n{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--verm);color:var(--papel);font:600 10px/17px var(--mono);font-style:normal;text-align:center}
+.selo-n{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--verm);color:var(--papel);font:600 11px/17px var(--mono);font-style:normal;text-align:center}
 /* WhatsApp (aba ZAP): o mais parecido possível com o WhatsApp de verdade, pra não confundir */
 dialog.folha.zap{padding:0;background:#efeae2;overflow:hidden;font:14.2px/19px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:#111b21;height:100dvh;max-height:100dvh}
 dialog.folha.zap[open]{display:flex;flex-direction:column}
@@ -322,7 +322,7 @@ dialog.folha.zap[open]{display:flex;flex-direction:column}
 .zi svg{width:24px;height:24px;fill:currentColor}
 .zh{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;padding-left:8px}
 .zh b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zh small{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zh small{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;font-weight:600}
 .zl{flex:1;overflow-y:auto;background:#fff;overscroll-behavior:contain}
 .zc{display:flex;align-items:center;gap:14px;width:100%;padding:0 0 0 14px;text-align:left}
@@ -330,21 +330,21 @@ dialog.folha.zap[open]{display:flex;flex-direction:column}
 .zc .av{width:50px;height:50px;font-size:20px}
 .zcx{flex:1;min-width:0;padding:12px 14px 12px 0;border-bottom:1px solid #e9edef;display:flex;flex-direction:column;gap:3px}
 .zl1,.zl2{display:flex;align-items:center;gap:6px}
-.zl1 b{flex:1;min-width:0;font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl1 b{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zl1 time{font-size:12px;color:#667781}.zl1 time.nv{color:#1fa855;font-weight:600}
-.zu{flex:1;min-width:0;display:flex;align-items:center;gap:3px;font-size:14.5px;color:#667781;white-space:nowrap;overflow:hidden}
+.zu{flex:1;min-width:0;display:flex;align-items:center;gap:3px;font-size:15px;color:#667781;white-space:nowrap;overflow:hidden}
 .zu span{overflow:hidden;text-overflow:ellipsis}
 .zn{flex:none;font-style:normal;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#25d366;color:#fff;font-size:12px;font-weight:600;line-height:21px;text-align:center}
 .zv{flex:none;font-style:normal;font-size:11px;font-weight:600;color:#8a5a00;background:#fff1c2;border-radius:9px;padding:1px 7px}
 .zvz{margin:0;padding:40px 30px;text-align:center;color:#667781}
 .zch{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e9edef;scrollbar-width:none}
-.zch button{flex:none;display:flex;align-items:center;gap:6px;border-radius:16px;padding:5px 12px;background:#f0f2f5;color:#54656f;font-size:14px;white-space:nowrap}
+.zch button{flex:none;display:flex;align-items:center;gap:6px;border-radius:16px;padding:5px 12px;background:#f0f2f5;color:#54656f;font-size:15px;white-space:nowrap}
 .zch button.on{background:#d9fdd3;color:#008069;font-weight:600}
 .zch small{font-size:12px;opacity:.75}
 .ze{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
 .zl3{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .zbd{flex:none;font:400 11px/11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.5px;padding:3px 5px 4px 6px;border-radius:4px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
-.zec{flex:none;display:flex;align-items:center;gap:6px;max-width:42%;background:#ffffff26;border-radius:16px;padding:5px 8px 5px 10px;font-size:13.5px;color:#fff;white-space:nowrap}
+.zec{flex:none;display:flex;align-items:center;gap:6px;max-width:42%;background:#ffffff26;border-radius:16px;padding:5px 8px 5px 10px;font-size:13px;color:#fff;white-space:nowrap}
 .zec span{overflow:hidden;text-overflow:ellipsis}.zec .ze{box-shadow:0 0 0 1.5px #fff}
 .zec svg{width:16px;height:16px;fill:currentColor;flex:none}
 .zarq .av{background:none;color:#008069}.zarq .av svg{width:22px;height:22px;fill:currentColor}.zarq time{color:#008069!important}
@@ -352,14 +352,14 @@ dialog.folha.zap[open]{display:flex;flex-direction:column}
 .zck{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#25d366;border:2px solid #fff;display:grid;place-items:center}
 .zck svg{width:14px;height:14px;fill:#fff}
 .zc.sl{background:#e7f8ee}
-.zfav{flex:none;font-style:normal;color:#8696a0;font-size:14px}
+.zfav{flex:none;font-style:normal;color:#8696a0;font-size:15px}
 .zetm.zsm{right:6px;min-width:250px}.zsep{border:0;border-top:1px solid #e9edef;margin:4px 0}
-.zls .av{background:none;color:#8696a0;font-size:22px}.zeg{width:22px;height:22px}.zlsd{margin:0;padding:10px 16px;font-size:13.5px;background:#f7f8fa;color:#54656f;border-bottom:1px solid #e9edef}.zetm .zx{color:#8696a0}.zetm .zx small{font-size:12px}
+.zls .av{background:none;color:#8696a0;font-size:22px}.zeg{width:22px;height:22px}.zlsd{margin:0;padding:10px 16px;font-size:13px;background:#f7f8fa;color:#54656f;border-bottom:1px solid #e9edef}.zetm .zx{color:#8696a0}.zetm .zx small{font-size:12px}
 .bt.perigo{background:var(--verm)!important;border-color:var(--verm)!important;color:#fff!important}
 .zpin{flex:none;display:inline-flex;color:#8696a0}.zpin svg{width:17px;height:17px;fill:currentColor;transform:rotate(45deg)}
 .zn.zp{min-width:12px;width:12px;height:12px;padding:0}
 .zab{flex:none;display:flex;background:#fff;border-top:1px solid #e9edef;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
-.zab button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:600;color:#111b21}
+.zab button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:600;color:#111b21}
 .zbi{position:relative;display:grid;place-items:center;width:62px;height:32px;border-radius:16px;transition:background .2s}
 .zbi svg{width:24px;height:24px;fill:currentColor}
 .zab .on .zbi{background:#d9fdd3;color:#0a5c4a}
@@ -367,23 +367,23 @@ dialog.folha.zap[open]{display:flex;flex-direction:column}
 .zsec{margin:0;padding:16px 16px 6px;font-size:16px;font-weight:600;color:#111b21}
 .zsts{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 12px;scrollbar-width:none}
 .zst{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:68px}
-.zst small{font-size:12.5px;color:#111b21;max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zst small{font-size:13px;color:#111b21;max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zsa2{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;box-shadow:inset 0 0 0 2.5px #c5cdd2}
-.zsa2 .av{width:54px;height:54px;font-size:21px}
+.zsa2 .av{width:54px;height:54px;font-size:22px}
 .zst.nv .zsa2{box-shadow:inset 0 0 0 2.5px #25d366}.zst.eu .zsa2{box-shadow:none}
 .zmais{position:absolute;right:0;bottom:2px;width:20px;height:20px;border-radius:50%;background:#25d366;color:#fff;border:2px solid #fff;font:700 15px/16px system-ui;font-style:normal;text-align:center}
 .zlg .zl2{align-items:center}.zlgx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.zlgx b{font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zlgx b.pd{color:#ea0038}
+.zlgx b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zlgx b.pd{color:#ea0038}
 .zsl{flex:none;display:inline-flex}.zsl svg{width:16px;height:16px;fill:currentColor}.zsl.en{color:#1fa855}.zsl.sa{color:#1fa855}.zsl.pd{color:#ea0038}
 .zlgb{color:#008069}
 .zdv{flex:none;font-style:normal;font-size:11px;font-weight:600;color:#b42318;background:#fde8e7;border-radius:9px;padding:1px 7px}
-.zcb{margin:0;padding:10px 16px;background:#fff8e6;color:#6b5000;font-size:13.5px;border-bottom:1px solid #f0e2b8}
+.zcb{margin:0;padding:10px 16px;background:#fff8e6;color:#6b5000;font-size:13px;border-bottom:1px solid #f0e2b8}
 .zetm{position:absolute;right:52px;top:calc(54px + env(safe-area-inset-top));z-index:5;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0b141a33;padding:6px 0;min-width:230px;max-height:60vh;overflow:auto}
 .zetm button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 18px;text-align:left;font-size:15px;color:#111b21}
 .zetm button span{flex:1}.zetm button b{color:#008069}
 .zetm button:hover{background:#f5f6f6}
 .zm{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px 10px;display:flex;flex-direction:column}
-.zd{align-self:center;margin:10px 0 4px;background:#fff;color:#54656f;font-size:12.5px;line-height:16px;padding:5px 12px;border-radius:8px;box-shadow:0 1px .5px #0b141a21}
+.zd{align-self:center;margin:10px 0 4px;background:#fff;color:#54656f;font-size:13px;line-height:16px;padding:5px 12px;border-radius:8px;box-shadow:0 1px .5px #0b141a21}
 .b{position:relative;max-width:82%;margin-top:2px;padding:6px 7px 8px 9px;border-radius:8px;box-shadow:0 1px .5px #0b141a21;overflow-wrap:anywhere}
 .b.ele{align-self:flex-start;background:#fff}
 .b.eu{align-self:flex-end;background:#d9fdd3}
@@ -399,23 +399,23 @@ dialog.folha.zap[open]{display:flex;flex-direction:column}
 .tq{display:inline-flex;color:#8696a0}.tq.azul{color:#53bdeb}
 .tq svg{width:16px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tq .rel{width:13px;height:13px}
-.tq-x{flex:none;display:inline-block;width:15px;height:15px;border-radius:50%;background:#ea0038;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;line-height:15px;text-align:center}
+.tq-x{flex:none;display:inline-block;width:15px;height:15px;border-radius:50%;background:#ea0038;color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:15px;text-align:center}
 button.tq-x{width:22px;height:22px;line-height:22px;font-size:13px;margin:-4px -3px -4px 0}
 .zsg{align-self:flex-start;max-width:82%;margin:4px 0 2px;background:#fffaf0;border:1px solid #efe1bf;border-radius:8px;padding:6px 8px;font-size:13px;color:#54656f}
 .zsg b{color:#111b21;font-weight:600}
 .zsa{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.zsa button{font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:14px;background:#fff;border:1px solid #d1d7db;color:#008069}
+.zsa button{font-size:12px;font-weight:600;padding:6px 10px;border-radius:14px;background:#fff;border:1px solid #d1d7db;color:#008069}
 .zsa button:active{background:#e7fce3}
 .zsa .nao{color:#667781;border-color:transparent;background:none}
 .zsg.ok2{border:0;background:none;color:#1fa855;font-weight:600;font-size:12px;padding:2px 4px;margin:2px 0 0}
-.zmbar{flex:none;background:#fff;border-top:1px solid #e9edef;padding:8px 10px 8px;font-size:12.5px;color:#54656f}.zml{display:flex;justify-content:space-between;align-items:center}.zmn{font-size:11px;opacity:.75;margin-top:5px}.zcb[disabled]{opacity:.4}.b.msel{outline:2px solid #00a884;outline-offset:1px;background-image:linear-gradient(#00a88426,#00a88426)}
-.zcob{flex:none;background:#fff;border-top:1px solid #e9edef;padding:8px 10px 6px;font-size:12.5px;color:#54656f;animation:zcobEntra .28s cubic-bezier(.2,.8,.2,1)}
+.zmbar{flex:none;background:#fff;border-top:1px solid #e9edef;padding:8px 10px 8px;font-size:13px;color:#54656f}.zml{display:flex;justify-content:space-between;align-items:center}.zmn{font-size:11px;opacity:.75;margin-top:5px}.zcb[disabled]{opacity:.4}.b.msel{outline:2px solid #00a884;outline-offset:1px;background-image:linear-gradient(#00a88426,#00a88426)}
+.zcob{flex:none;background:#fff;border-top:1px solid #e9edef;padding:8px 10px 6px;font-size:13px;color:#54656f;animation:zcobEntra .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes zcobEntra{from{transform:translateY(12px);opacity:0}}
 .zcl{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .zcl b{color:#111b21}
-.zcl .zcx{font-size:14px;color:#8696a0;padding:2px 6px;flex:none;border:0;display:inline;min-width:0}
+.zcl .zcx{font-size:15px;color:#8696a0;padding:2px 6px;flex:none;border:0;display:inline;min-width:0}
 .zcbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.zcb{flex:1 0 auto;font-family:inherit;letter-spacing:0;font-size:11.5px;font-weight:600;padding:8px 10px;border-radius:16px;background:#f0f2f5;color:#54656f;border:1px solid transparent;white-space:nowrap;text-decoration:none;text-align:center;transition:background .2s,color .2s,transform .12s}
+.zcb{flex:1 0 auto;font-family:inherit;letter-spacing:0;font-size:12px;font-weight:600;padding:8px 10px;border-radius:16px;background:#f0f2f5;color:#54656f;border:1px solid transparent;white-space:nowrap;text-decoration:none;text-align:center;transition:background .2s,color .2s,transform .12s}
 .zcb:active{transform:scale(.96)}
 .zcb.ok{color:#1fa855}
 .zcb.prox{background:#d9fdd3;color:#008069;border-color:#b6e8ad}
@@ -436,13 +436,13 @@ button.tq-x{width:22px;height:22px;line-height:22px;font-size:13px;margin:-4px -
 .zpix{margin:6px 0 2px;border-radius:8px;background:#0000000a;border:1px solid #0000001a;overflow:hidden;min-width:220px}.zpt{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 2px;color:#00a884}.zpt small{color:#667781}.zpk{padding:2px 10px;font-weight:600;color:#111b21;word-break:break-all}.zpn{padding:0 10px 8px;color:#667781;font-size:.9em}.zpix button{display:block;width:100%;border:0;border-top:1px solid #0000001a;background:none;padding:9px;font:inherit;color:#00a884;font-weight:600;cursor:pointer}
 .zdoc{display:flex;align-items:center;gap:8px;background:#0000000d;border-radius:6px;padding:8px 10px;margin-bottom:4px;color:#111b21;text-decoration:none;word-break:break-all}
 .zrr{position:absolute;left:6px;right:60px;bottom:calc(100% + 4px);background:#fff;border-radius:10px;box-shadow:0 4px 18px #0b141a33;max-height:45vh;overflow:auto;z-index:4}
-.zrr button{display:block;width:100%;text-align:left;padding:9px 14px;font-size:14px;color:#111b21;border-bottom:1px solid #f0f2f5}
+.zrr button{display:block;width:100%;text-align:left;padding:9px 14px;font-size:15px;color:#111b21;border-bottom:1px solid #f0f2f5}
 .zrr b{color:#008069;margin-right:6px}.zrr span{color:#667781;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zf{position:relative}
 .za{flex:none;width:40px;height:48px;display:grid;place-items:center;color:#54656f;font-size:13px;font-weight:700}
 .za svg{width:24px;height:24px;fill:currentColor}
-.znt{background:#fff8c5;border-radius:8px;padding:8px 12px;margin:6px auto;max-width:90%;font-size:13.5px;color:#54656f;white-space:pre-wrap;cursor:pointer}
-.z24{flex:1;background:#fff8d6;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:18px;color:#54656f;text-align:center;box-shadow:0 1px .5px #0b141a21}
+.znt{background:#fff8c5;border-radius:8px;padding:8px 12px;margin:6px auto;max-width:90%;font-size:13px;color:#54656f;white-space:pre-wrap;cursor:pointer}
+.z24{flex:1;background:#fff8d6;border-radius:10px;padding:10px 12px;font-size:13px;line-height:18px;color:#54656f;text-align:center;box-shadow:0 1px .5px #0b141a21}
 .z24 p{margin:0 0 8px}
 .zbt{width:100%;padding:11px;border-radius:22px;background:#00a884;color:#fff;font-weight:600;font-size:13px;letter-spacing:.3px}
 
@@ -457,7 +457,7 @@ button.tq-x{width:22px;height:22px;line-height:22px;font-size:13px;margin:-4px -
   .coltit{display:block;font-family:var(--mono);font-size:11px;letter-spacing:2px;font-weight:600;opacity:.65;padding:12px 20px 8px;margin:0}
   .tags{flex-wrap:wrap;overflow:visible}
   .bandeja{margin-top:18px}
-  .dica-pc{display:block;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.8px;opacity:.6;margin-top:8px}
+  .dica-pc{display:block;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.8px;opacity:.6;margin-top:8px}
   .cab{padding-top:0}
   nav{display:none}
   .hojepg{display:none}
@@ -474,28 +474,28 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 .pag.vender{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .vender .impressora{margin:0 10px}.vender .janela{margin:-7px 10px 0;padding-bottom:6px}
 .vender .cupom{padding:10px 12px 14px}
-.vender .campos{grid-template-columns:1fr;gap:6px}.vender .campos label{font-size:10px}
+.vender .campos{grid-template-columns:1fr;gap:6px}.vender .campos label{font-size:11px}
 .vender .campos input{margin-top:2px;padding:7px 8px;font-size:16px}
 .vender .vcli{min-height:14px;font-size:11px;margin:3px 0}
 .prl{display:flex;align-items:center;gap:6px;padding:6px 4px;border-top:1px dashed #2b2b2b55}
 .prl.on{background:#2b2b2b0d}
-.prl .pn{flex:1;min-width:0}.prl .pn b{font-size:14px;display:block}.prl .pn small{font-size:10px;color:#6b6660}
-.prl.peq .pn b{font-size:12.5px}
-.prl button{font-family:var(--mono);font-weight:600;font-size:18px;width:44px;height:44px;border:1px solid #2b2b2b;border-radius:2px}
+.prl .pn{flex:1;min-width:0}.prl .pn b{font-size:15px;display:block}.prl .pn small{font-size:11px;color:#6b6660}
+.prl.peq .pn b{font-size:13px}
+.prl button{font-family:var(--mono);font-weight:600;font-size:17px;width:44px;height:44px;border:1px solid #2b2b2b;border-radius:2px}
 .prl.peq button{width:44px;height:40px;font-size:16px}
 .prl button:active{background:#2b2b2b1a}
 .prl .qn{min-width:20px;text-align:center;font-size:17px;display:inline}
 .prl .ps{min-width:54px;text-align:right;font-size:12px}
 .vender .bandeja{margin:4px 10px 8px;gap:8px;padding:8px}.vender .obj{height:56px}
 /* ===== VISUAL CLEAN nas outras abas (28/11): letras menores, caixas iguais (papel, borda fina, sem inclinar/sombra), barrinha de cor = urgência ===== */
-.cab{padding:4px 16px 12px}.cab small{font-size:9.5px;letter-spacing:1.3px}.cab b{font-size:26px;letter-spacing:-.6px}
-.bilhete{margin:0 16px 8px;background:var(--papel);border:1px solid #24171033;border-left:3px solid var(--mel);box-shadow:none;transform:none;font-size:10.5px;line-height:1.4;padding:7px 9px;border-radius:2px}
-.etsinc{margin:0 16px 6px;font-size:9.5px;font-weight:500;opacity:.85}
+.cab{padding:4px 16px 12px}.cab small{font-size:11px;letter-spacing:1.3px}.cab b{font-size:28px;letter-spacing:-.6px}
+.bilhete{margin:0 16px 8px;background:var(--papel);border:1px solid #24171033;border-left:3px solid var(--mel);box-shadow:none;transform:none;font-size:11px;line-height:1.4;padding:7px 9px;border-radius:2px}
+.etsinc{margin:0 16px 6px;font-size:11px;font-weight:500;opacity:.85}
 .pendwa{margin:12px 12px 8px;background:var(--papel);border:1px solid #24171033;box-shadow:none;border-radius:2px}
 .pendl{font-size:12px;border-bottom:1px dashed #24171033}
 .nota{box-shadow:none;border:1px solid #24171033;border-radius:2px;transform:none!important;padding:16px 14px 12px}
 .nota::before{display:none}
-.espab{padding:0 16px 8px}.espab button{font-size:10px;font-weight:500;padding:7px 9px}
+.espab{padding:0 16px 8px}.espab button{font-size:11px;font-weight:500;padding:7px 9px}
 .achacli,.busca{margin-left:16px;margin-right:16px}.busca{font-size:12px}
 .elista{margin:0 12px 12px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
 .eth{display:none}
@@ -504,9 +504,9 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 .eit.on{background:#f6ecd6}
 .elin{grid-template-columns:minmax(0,1fr) 38px 30px 60px 22px 22px;gap:4px;padding:0 6px 0 10px}
 .eit .el{min-height:48px}
-.enm{font-size:13px;text-transform:none}.enm small{font-size:9.5px}
-.ech{width:34px;font-size:9.5px;padding:3px 0;opacity:.85}.ech.lig{font-size:8.5px}
-.eds{font-size:10.5px;font-weight:500;opacity:.75}.evl{font-size:13px;font-weight:700}
+.enm{font-size:13px;text-transform:none}.enm small{font-size:11px}
+.ech{width:34px;font-size:11px;padding:3px 0;opacity:.85}.ech.lig{font-size:11px}
+.eds{font-size:11px;font-weight:500;opacity:.75}.evl{font-size:13px;font-weight:700}
 .elin button{opacity:.4}
 /* ESPETO clean (pedido dele 29/11): cartões por período, fonte e cores do app todo (igual à aba MÊS) */
 .elista{background:transparent;box-shadow:none;margin:0 14px 14px;overflow:visible}
@@ -516,19 +516,19 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 .esh em{font:700 20px -apple-system,BlinkMacSystemFont,Inter,sans-serif;font-style:normal;text-align:right;white-space:nowrap}.esh em small{text-align:right}
 .esg.semana .esh{background:var(--verde)}.esg.mes .esh{background:var(--mel);color:var(--tinta)}.esg.antigo .esh{background:var(--verm)}
 .esb .eit{border:0;border-left:0;border-radius:0;margin:0;background:transparent;border-bottom:1px solid #e9dcc6}.esb .eit:last-child{border-bottom:0}.esb .eit.on{background:#f3ebdc}
-.esb .enm,.esb .evl,.esb .eds,.esb .ech{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif}.esb .enm{font-weight:600}.esb .enm small{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:10.5px}
-.esb .evl{font-size:14px;font-weight:700;color:var(--tinta)}
+.esb .enm,.esb .evl,.esb .eds,.esb .ech{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif}.esb .enm{font-weight:600}.esb .enm small{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:11px}
+.esb .evl{font-size:15px;font-weight:700;color:var(--tinta)}
 .esb .eds{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--verde);color:#fff;opacity:1;font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif}.esb .eds.ve{background:var(--mel);color:var(--tinta)}.esb .eds.risc{background:var(--verm);color:#fff}
-.esb .ech{font:600 10px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
-.esb .enm{white-space:normal;overflow:visible;padding:2px 0}.esb #espeto .sgn,#espeto .esb .sgn{display:inline-block;border-radius:99px;font:600 10px/1.3 -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;text-transform:none;padding:2px 8px;margin:4px 4px 0 0;white-space:nowrap;background:#f3ebdc}
+.esb .ech{font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
+.esb .enm{white-space:normal;overflow:visible;padding:2px 0}.esb #espeto .sgn,#espeto .esb .sgn{display:inline-block;border-radius:99px;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;text-transform:none;padding:2px 8px;margin:4px 4px 0 0;white-space:nowrap;background:#f3ebdc}
 #espeto .esb .sgn.av{width:auto;height:auto;min-width:0;display:inline-block;border-radius:99px;background:#fbe3df;color:var(--verm);border:1px solid var(--verm)}#espeto .esb .sgn.ok{background:#e3f1e6;border-radius:99px}
 /* ESPETO mais clean (29/11): mesmo desenho da aba MÊS — cartões brancos, bolinha de cor no título, linhas finas, tudo em -apple-system,BlinkMacSystemFont,Inter */
 .espfil{padding:0 0 4px}.espab{padding:0 14px 10px;gap:6px}
 .espab button{font:600 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 13px;border:0;border-radius:99px;background:#fffcf6;color:#7a6a5a;box-shadow:0 1px 2px #2417101a}.espab button.on{background:var(--tinta);color:var(--papel)}.espab small{opacity:.6;font-weight:500}
-.espfil .achacli{margin:0 14px 12px}.espfil .busca{font:400 14px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:11px 14px;border:0;border-radius:12px;background:#fffcf6;box-shadow:0 1px 2px #2417101a}
+.espfil .achacli{margin:0 14px 12px}.espfil .busca{font:400 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:11px 14px;border:0;border-radius:12px;background:#fffcf6;box-shadow:0 1px 2px #2417101a}
 .espfil .tag.novo{clip-path:none;padding:11px 14px;border-radius:12px;font:600 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;background:#fffcf6;box-shadow:0 1px 2px #2417101a;white-space:nowrap}.espfil .tag.novo::before{display:none}
 #espeto .cab{padding:2px 20px 14px}#espeto .cab small{font:500 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;opacity:.7;text-transform:none}#espeto .cab b{font-size:34px;font-weight:700;letter-spacing:-.8px}
-#espeto .etsinc{font:500 11.5px -apple-system,BlinkMacSystemFont,Inter,sans-serif;opacity:.8;margin:0 20px 8px}
+#espeto .etsinc{font:500 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;opacity:.8;margin:0 20px 8px}
 #espeto .elista{margin:0 14px 14px}
 #espeto .esg{border-radius:22px;box-shadow:var(--sombra);margin-bottom:14px}
 #espeto .esh,#espeto .esg.semana .esh,#espeto .esg.mes .esh,#espeto .esg.antigo .esh{background:transparent;color:var(--tinta);padding:16px 16px 6px;position:relative}
@@ -539,7 +539,7 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .esb{padding:0 6px 6px}#espeto .esb .eit{border-bottom:1px solid #efe3cf}
 #espeto .esb .evl{font-size:15px}#espeto .esb .elin button{opacity:.35}
 #espeto .esb .ech{background:#efe6d6;color:#7a6a5a}#espeto .esb .ech.c1,#espeto .esb .ech.c2{background:#f3dca6;color:#6e4a0a}#espeto .esb .ech.c3,#espeto .esb .ech.lig{background:var(--verm);color:#fff}
-#espeto .cttopo,#espeto .bt.cheio.cttopo{border-radius:14px;margin:6px 14px 10px;width:calc(100% - 28px);font:600 14px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:14px 0;letter-spacing:0}
+#espeto .cttopo,#espeto .bt.cheio.cttopo{border-radius:14px;margin:6px 14px 10px;width:calc(100% - 28px);font:600 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:14px 0;letter-spacing:0}
 #espeto .bt:not(.cttopo){border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;font-weight:600}
 #espeto .pendwa{margin:6px 14px 10px;border-radius:18px;background:#fffcf6;box-shadow:var(--sombra)}
 #espeto .vazio-esp{font:600 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;opacity:.6}
@@ -548,21 +548,21 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .esh,#espeto .esg.semana .esh,#espeto .esg.mes .esh,#espeto .esg.antigo .esh{padding:18px 16px 16px}
 #espeto .esg.semana .esh{background:#cfe3d2}#espeto .esg.mes .esh{background:#f3dca6}#espeto .esg.antigo .esh{background:#efcdc7}
 #espeto .esh>div:first-child{padding-left:24px}#espeto .esh>div:first-child::before{width:14px;height:14px;top:3px}
-#espeto .esh b{font-size:18px}#espeto .esh small{font-size:12px;margin-top:3px;color:#5d4d3d}
-#espeto .esh em{font-size:23px}#espeto .esh em small{font-size:11px}
+#espeto .esh b{font-size:17px}#espeto .esh small{font-size:12px;margin-top:3px;color:#5d4d3d}
+#espeto .esh em{font-size:22px}#espeto .esh em small{font-size:11px}
 #espeto .esb{padding:4px 4px 8px}
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) auto auto 24px 24px;gap:10px;padding:14px 10px 14px 14px;align-items:center}
 #espeto .esb .eit .el{min-height:0}
 #espeto .esb .enm{font-size:15px;line-height:1.25}#espeto .esb .enm small{font-size:12px;margin-top:4px;color:#7a6a5a;opacity:1}
 #espeto .esb .ecs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-#espeto .esb .ecs .ech{display:inline-block;width:auto;padding:3px 10px;border-radius:99px;font:600 10.5px -apple-system,BlinkMacSystemFont,Inter,sans-serif;margin:0}
+#espeto .esb .ecs .ech{display:inline-block;width:auto;padding:3px 10px;border-radius:99px;font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;margin:0}
 #espeto .esb .ecs .sgn{margin:0}
 #espeto .esb .eds{justify-self:end;font-size:12px;padding:3px 10px}
 #espeto .esb .evl{min-width:64px;text-align:right}
 /* ESPETO (escolha dele 29/11): linhas do modelo 1 (nome em cima, telefone embaixo, filete) + cabeçalho de colunas do modelo 3 */
 #espeto .esb{padding:0 0 6px}
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) 54px 76px 24px 24px;gap:8px;padding:15px 12px 15px 16px}
-#espeto .esb .elin.ecol{padding:9px 12px 9px 16px;background:#faf4e8;font:600 10px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:1.2px;color:#9a8a7a;border-bottom:1px solid #efe3cf}
+#espeto .esb .elin.ecol{padding:9px 12px 9px 16px;background:#faf4e8;font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:1.2px;color:#9a8a7a;border-bottom:1px solid #efe3cf}
 #espeto .esb .ecol span:nth-child(2){text-align:center}#espeto .esb .ecol span:nth-child(3){text-align:right}
 #espeto .esb .enm small{font:400 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;margin-top:6px;color:#7a6a5a}
 #espeto .esb .eds{justify-self:center}
@@ -570,24 +570,24 @@ nav .zapnav .selo-n{top:4px;right:calc(50% - 24px)}
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) 84px 46px 70px;gap:8px;padding:13px 14px;align-items:center}
 #espeto .esb .elin.ecol{padding:9px 14px}
 #espeto .esb .ecol span:nth-child(2){text-align:left}#espeto .esb .ecol span:nth-child(3){text-align:center}#espeto .esb .ecol span:nth-child(4){text-align:right}
-#espeto .esb .enm{font-size:14.5px}#espeto .esb .enm small{font:500 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;margin-top:3px}
+#espeto .esb .enm{font-size:15px}#espeto .esb .enm small{font:500 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;margin-top:3px}
 #espeto .esb .etel{font:400 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#7a6a5a;word-break:break-all}
 #espeto .esb .eds{justify-self:center;padding:3px 8px;font-size:12px}
-#espeto .esb .evl{min-width:0;font-size:14px}
+#espeto .esb .evl{min-width:0;font-size:15px}
 #espeto .esb .ecs{margin-top:6px;gap:4px}
 #espeto .esb .elin{grid-template-columns:minmax(0,1fr) 76px 42px 64px;gap:6px;padding:13px 12px}#espeto .esb .elin.ecol{padding:9px 12px}
-#espeto .esb .etel{font-size:11.5px}
-#espeto .esb .ecs .ech,#espeto .esb .ecs .sgn{font-size:9.5px;padding:2px 7px;white-space:normal;line-height:1.25;max-width:100%}
+#espeto .esb .etel{font-size:12px}
+#espeto .esb .ecs .ech,#espeto .esb .ecs .sgn{font-size:11px;padding:2px 7px;white-space:normal;line-height:1.25;max-width:100%}
 #espeto .ehero{background:var(--verm);color:var(--papel);border-radius:2px;padding:14px 13px;margin:6px 16px 12px}
-#espeto .ehero .elb{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#ffd9d3}
-#espeto .ehero b{display:block;font-size:30px;font-weight:700;letter-spacing:-.8px;line-height:1.15;margin:4px 0 6px}
+#espeto .ehero .elb{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#ffd9d3}
+#espeto .ehero b{display:block;font-size:28px;font-weight:700;letter-spacing:-.8px;line-height:1.15;margin:4px 0 6px}
 #espeto .ehero .esub{font-family:var(--mono);font-size:11px;opacity:.85}
 .espab button[data-fx]:not([data-fx=todos])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
 .espab button[data-fx=semana]::before{background:var(--verde)}.espab button[data-fx=mes]::before{background:var(--mel)}.espab button[data-fx=antigo]::before{background:var(--verm)}
 #espeto .eit .el{touch-action:pan-y;transition:transform .15s,background .15s}
 .ptrg{position:fixed;left:50%;top:78px;transform:translate(-50%,-40px);opacity:0;background:var(--tinta);color:var(--papel);font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:7px 14px;border-radius:99px;z-index:40;pointer-events:none;transition:opacity .15s}
-.cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:10px;padding:9px 6px;font-weight:500}
-.bt,.acoes button{font-size:10px;font-weight:500;letter-spacing:1px}
+.cttopo{font-size:12px;padding:9px 0}.pendwa>.bt{font-size:11px;padding:9px 6px;font-weight:500}
+.bt,.acoes button{font-size:11px;font-weight:500;letter-spacing:1px}
 .maco{transform:scale(.72);transform-origin:top center;height:70px;margin:0 40px 0}
 .mes .janela{margin-top:-6px}
 /* tela de entrar / criar conta (tela cheia, cara de app) */
@@ -595,27 +595,27 @@ dialog.login{width:100%;max-width:none;height:100%;max-height:none;margin:0;bord
 dialog.login::backdrop{background:var(--kraft)}
 .lg{max-width:360px;margin:0 auto;min-height:100%;padding:8vh 22px 24px;display:flex;flex-direction:column;align-items:stretch}
 .lgi{width:72px;height:72px;border-radius:18px;margin:0 auto 12px;box-shadow:0 2px 8px #2417104d}
-.lgn{text-align:center;font:700 26px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:-.6px}
-.lgs{text-align:center;font-size:11.5px;opacity:.75;margin:4px 0 22px;line-height:1.4}
+.lgn{text-align:center;font:700 28px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:-.6px}
+.lgs{text-align:center;font-size:12px;opacity:.75;margin:4px 0 22px;line-height:1.4}
 .lgab{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tinta);border-radius:2px;overflow:hidden;margin-bottom:6px}
-.lgab button{padding:10px 0;font:500 10px var(--mono);letter-spacing:1.2px;background:transparent;color:var(--tinta)}
+.lgab button{padding:10px 0;font:500 11px var(--mono);letter-spacing:1.2px;background:transparent;color:var(--tinta)}
 .lgab button.on{background:var(--tinta);color:var(--papel)}
-dialog.login label{font-size:9.5px;font-weight:500;opacity:.75}
-dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:14px;padding:12px 11px}
+dialog.login label{font-size:11px;font-weight:500;opacity:.75}
+dialog.login input{background:var(--papel);border:1px solid #24171055;font-size:15px;padding:12px 11px}
 .lgsn{position:relative}.lgsn input{padding-right:52px}
-.lgsn button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:500 9px var(--mono);letter-spacing:1px;padding:7px 8px;opacity:.7}
+.lgsn button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:500 11px var(--mono);letter-spacing:1px;padding:7px 8px;opacity:.7}
 #eBt{width:100%;margin-top:14px;padding:13px 0;font-size:11px}
-.lgesq{margin:14px auto 0;font:500 10.5px var(--mono);text-decoration:underline;opacity:.75;padding:6px}
-.lgdica{margin-top:auto;padding-top:22px;text-align:center;font-size:10.5px;opacity:.65;line-height:1.4}
+.lgesq{margin:14px auto 0;font:500 11px var(--mono);text-decoration:underline;opacity:.75;padding:6px}
+.lgdica{margin-top:auto;padding-top:22px;text-align:center;font-size:11px;opacity:.65;line-height:1.4}
 .cupom{font-size:11px;padding:16px 15px 18px}.cupom h4{font-size:11px;letter-spacing:2.5px}.tot{font-size:20px;letter-spacing:-.5px}
 /* ===== v124 (30/11, aprovado por ele): redesenho — aviso embaixo, RECEBI verde, topo limpo, abas legíveis, A RECEBER, Vender com bandeja embaixo ===== */
 #btIA,#btCli{display:none}
-nav button{font:600 12.5px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:.2px;color:#e6d3b8;padding:13px 0 16px}
+nav button{font:600 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:.2px;color:#e6d3b8;padding:13px 0 16px}
 nav button.on{color:#fff}
-.toast{top:62px!important;bottom:auto;width:calc(100% - 24px);max-width:none;background:#fffcf6;color:#241710;border:1.5px solid #241710;border-radius:6px;font:500 14px/1.3 -apple-system,BlinkMacSystemFont,Inter,sans-serif;white-space:normal;text-align:center;box-shadow:0 4px 14px #24171040}
+.toast{top:62px!important;bottom:auto;width:calc(100% - 24px);max-width:none;background:#fffcf6;color:#241710;border:1.5px solid #241710;border-radius:6px;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,Inter,sans-serif;white-space:normal;text-align:center;box-shadow:0 4px 14px #24171040}
 .toast button{color:var(--verm)}
 .agv{display:flex;align-items:center}
-.agv .bt[data-agrec]{background:var(--verde);color:var(--papel);border:0;min-height:44px;min-width:92px;font:700 14px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:.3px;border-radius:6px}
+.agv .bt[data-agrec]{background:var(--verde);color:var(--papel);border:0;min-height:44px;min-width:92px;font:700 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:.3px;border-radius:6px}
 .agv .bt[data-agtira]{border:0;background:none;min-height:44px;margin-left:18px;font-size:0;color:#5a4636;text-decoration:underline}
 .agv .bt[data-agtira]::after{content:"tirar";font:500 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
 .pag.vender{display:flex;flex-direction:column}
@@ -624,13 +624,13 @@ nav button.on{color:#fff}
 #espeto .ehero{background:var(--papel);color:var(--tinta);box-shadow:var(--sombra);border-bottom:2px dashed var(--kraft)}
 #espeto .ehero .elb,#espeto .ehero .esub{color:#5a4636;opacity:1}
 .espab{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:0 14px 10px}
-.espab button{font:600 14px -apple-system,BlinkMacSystemFont,Inter,sans-serif;min-height:44px;border:1px solid var(--tinta);border-radius:22px}
+.espab button{font:600 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;min-height:44px;border:1px solid var(--tinta);border-radius:22px}
 .menu-g{font:600 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#3a2a1c;margin:16px 2px 8px}
 /* v124b: WhatsApp do app na identidade kraft/cupom (30/11, aprovado) */
-.zb{background:var(--tinta)}.zb .zt{font:700 24px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:-.4px}
+.zb{background:var(--tinta)}.zb .zt{font:700 22px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:-.4px}
 .zbu{background:var(--kraft);padding:10px 12px 2px}.zbu input{background:var(--papel);border:1px solid #24171066;border-radius:2px;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;min-height:44px}
 .zch{background:var(--kraft);border:0;padding:8px 12px}
-.zch button{background:transparent;border:1px solid var(--tinta);color:var(--tinta);min-height:40px;border-radius:20px;font:600 14px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
+.zch button{background:transparent;border:1px solid var(--tinta);color:var(--tinta);min-height:40px;border-radius:20px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
 .zch button.on{background:var(--tinta);color:var(--papel)}
 .zl{background:var(--kraft);padding:0 12px 10px}
 .zl .zc{background:var(--papel);margin-top:10px;box-shadow:var(--sombra);border-bottom:2px dashed var(--kraft);border-radius:2px;position:relative}
@@ -638,7 +638,7 @@ nav button.on{color:#fff}
 .zl .zc .av{background:none!important;border:2px solid var(--verm);color:var(--verm);font-family:'Special Elite',monospace;transform:rotate(-8deg)}
 .zl .zarq .av,.zl .zls .av{border-color:#5a4636;color:#5a4636}
 .zl1 time{font-family:'IBM Plex Mono',monospace;color:#5a4636}.zl1 time.nv{color:var(--verm)}
-.zu{font:400 13.5px 'IBM Plex Mono',monospace;color:#5a4636}
+.zu{font:400 13px 'IBM Plex Mono',monospace;color:#5a4636}
 .zn{background:var(--verm)}
 .zbd{font:600 11px/11px 'IBM Plex Mono',monospace;border-radius:2px;border:1.5px solid currentColor}
 .zab{background:var(--tinta);border-top:0}.zab button{color:#e6d3b8;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif}.zab .on{color:#fff}.zab .on .zbi{background:#ffffff26;color:#fff}
@@ -653,18 +653,18 @@ nav button.on{color:#fff}
 /* v125: todos os botões com a mesma voz da barra de baixo (chocolate, -apple-system,BlinkMacSystemFont,Inter, cantos redondos) */
 :root{--btn:#241710;--btn2:#4a3322;--btnfg:#f6ecd9}
 .hb,.bt,.espab button,.zch button,.mc-pill,.cttopo,.agv .bt[data-agrec]{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-weight:600;letter-spacing:.2px;background:var(--btn);color:var(--btnfg);border:0;border-radius:24px;box-shadow:0 2px 8px #24171040;text-transform:none}
-.hb{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:18px;border-radius:50%}
-.bt{min-height:44px;padding:0 18px;font-size:14px}
+.hb{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;display:grid;place-items:center;font-size:17px;border-radius:50%}
+.bt{min-height:44px;padding:0 18px;font-size:15px}
 .bt.perigo{background:var(--verm)}
 #espeto .bt.cheio.cttopo,.bt.cheio{background:var(--btn);color:var(--btnfg);border-radius:26px;min-height:52px;font-size:15px}
-.espab button{min-height:44px;padding:0 18px;font-size:14px}
+.espab button{min-height:44px;padding:0 18px;font-size:15px}
 .espab button.on,.zch button.on{background:var(--btn2);color:#fff;box-shadow:inset 0 0 0 1.5px #d89a2b}
-.agv .bt[data-agrec]{min-height:44px;min-width:96px;font-size:14px}
+.agv .bt[data-agrec]{min-height:44px;min-width:96px;font-size:15px}
 .agv .bt[data-agtira]{background:none;box-shadow:none;color:#5a4636;border-radius:0}
 .prl{gap:10px;padding:12px 2px}
 .prl button{width:44px;height:44px;border-radius:50%;background:var(--btn);color:#fff;border:0;font:600 22px -apple-system,BlinkMacSystemFont,Inter,sans-serif;box-shadow:0 2px 8px #24171040}
 .prl .qn{font:700 22px -apple-system,BlinkMacSystemFont,Inter,sans-serif;min-width:22px;text-align:center}
-.prl .pn b{font:700 18px -apple-system,BlinkMacSystemFont,Inter,sans-serif}.prl .pn small{font:400 12.5px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#5a4636}.prl .ps{font:600 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
+.prl .pn b{font:700 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif}.prl .pn small{font:400 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#5a4636}.prl .ps{font:600 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
 .campos input{border:0;border-bottom:1.5px solid var(--tinta);border-radius:0;background:transparent;font:500 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding-left:2px}
 .campos label{font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:1px;color:#5a4636}
 .tot{font:700 22px -apple-system,BlinkMacSystemFont,Inter,sans-serif}
@@ -676,9 +676,9 @@ nav button.on{color:#fff}
 .pendl.ag a.vc{font:700 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;text-decoration:none;color:#241710}
 .pendl.ag small{font:400 13px/1.35 -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#5a4636}
 .agv{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:700 19px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#241710}
-.agv .bt[data-agrec]{min-height:40px;min-width:88px;padding:0 18px;font-size:14px}
+.agv .bt[data-agrec]{min-height:40px;min-width:88px;padding:0 18px;font-size:15px}
 .agv .bt[data-agtira]{min-height:24px;margin:0;padding:0}
-.pendwa .miuda,.pendwa>.peq{font:400 12.5px/1.4 -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#5a4636}
+.pendwa .miuda,.pendwa>.peq{font:400 13px/1.4 -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:#5a4636}
 .prl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px}
 .prl .pn{flex:1;min-width:0}.prl .pn small,.prl .ps{display:none}
 .prl button{width:40px;height:40px;flex:none}
@@ -687,14 +687,14 @@ nav button.on{color:#fff}
 #espeto .elista{background:transparent;box-shadow:none}
 #espeto .eit{background:#fffcf6;border:0;border-radius:16px;margin:8px 0;box-shadow:0 1px 3px #2417101f}
 #espeto .eth{display:none}
-.prl.peq button{width:40px;height:40px;font-size:22px}.prl.peq .pn b{font-size:18px;opacity:.75}.prl.peq .qn{font-size:22px}
+.prl.peq button{width:40px;height:40px;font-size:22px}.prl.peq .pn b{font-size:17px;opacity:.75}.prl.peq .qn{font-size:22px}
 #espeto .elista .eth,#espeto .eth{display:none!important}
 
 /* v125-mobile: barra de baixo flutuante, topo limpo com título grande, menu entra pela esquerda */
 @media (max-width:700px){
 nav{position:absolute;left:14px;right:14px;bottom:14px;border-radius:30px;padding:6px;box-shadow:0 8px 24px #24171066;z-index:20}
 nav .marcador{display:none}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:24px;padding:8px 0 7px;font:600 10.5px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;white-space:nowrap;background:none;box-shadow:none;color:#e6d3b8;min-height:0}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:24px;padding:8px 0 7px;font:600 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;letter-spacing:0;white-space:nowrap;background:none;box-shadow:none;color:#e6d3b8;min-height:0}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{background:#ffffff26;color:#fff}
 nav .zapnav{flex:0 0 52px}
@@ -714,18 +714,18 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 #avisos .sn-rh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 8px}
 #avisos .sn-rh b{font:700 22px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.2px}
 #avisos .sn-rh span{font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;opacity:.85}
-#avisos .sn-gt{display:flex;align-items:center;gap:10px;margin:16px 6px 10px;font:600 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;letter-spacing:.2px}
+#avisos .sn-gt{display:flex;align-items:center;gap:10px;margin:16px 6px 10px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;letter-spacing:.2px}
 #avisos .sn-gt svg{width:20px;height:20px;fill:none;stroke:#d89a2b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #avisos .sn-gt i{margin-left:auto;font:600 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-style:normal;background:#ffffff26;color:#fff;border-radius:12px;padding:2px 9px}
 #avisos .bilhete{margin:0 0 10px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:20px;box-shadow:none;transform:none;padding:16px;font:15px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#f3e8d4}
 #avisos .bilhete b{color:#fff;font-weight:600}
 #avisos .bilhete small{color:#e6d3b8}
 #avisos .sn-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 2px}
-#avisos .sn-st em{font:700 30px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-style:normal;color:#fff;letter-spacing:-.5px;white-space:nowrap}
-#avisos .sn-st span{font:500 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
+#avisos .sn-st em{font:700 28px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-style:normal;color:#fff;letter-spacing:-.5px;white-space:nowrap}
+#avisos .sn-st span{font:500 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
 #avisos a.vc{display:inline;padding:0;margin:0;min-height:0;line-height:inherit;color:#f1c36b;font-weight:600;text-decoration:underline;text-decoration-color:#d89a2b99;text-underline-offset:3px}
 #avisos .sn-ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#avisos .sn-ac a{flex:1 1 auto;display:grid;place-items:center;min-height:46px;min-width:46px;padding:10px 18px;border-radius:24px;background:#ffffff26;color:#fff;text-decoration:none;font:600 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-align:center;touch-action:manipulation}
+#avisos .sn-ac a{flex:1 1 auto;display:grid;place-items:center;min-height:46px;min-width:46px;padding:10px 18px;border-radius:24px;background:#ffffff26;color:#fff;text-decoration:none;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-align:center;touch-action:manipulation}
 #avisos .sn-ac a.lg{flex-basis:100%}
 #avisos .sn-ac a:first-child{background:#f3e8d4;color:#241710}
 #avisos .sn-ac a[data-oks],#avisos .sn-ac a[data-iaok]{background:#d89a2b;color:#241710}
@@ -736,9 +736,9 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 #avisos .sn-fc{background:#ffffff14;border:1px solid #ffffff1f;border-radius:24px;padding:20px 16px 16px;margin-bottom:10px;font:15px/1.4 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#f3e8d4}
 #avisos .sn-fc b{color:#fff}
 #avisos .sn-q{font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#d89a2b;margin-bottom:4px;padding:0 2px}
-#avisos .sn-nm{font:700 24px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.3px;padding:0 2px}
+#avisos .sn-nm{font:700 22px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.3px;padding:0 2px}
 #avisos .sn-nm a.vc{color:#fff;font-weight:700;text-decoration:none}
-#avisos .sn-dv{font-size:14px;color:#e6d3b8;margin:2px 2px 0}
+#avisos .sn-dv{font-size:15px;color:#e6d3b8;margin:2px 2px 0}
 #avisos .sn-ult{margin:14px 0 0}
 #avisos .sn-ult small{display:block;font:600 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;margin:0 4px 6px}
 #avisos .sn-b{max-width:84%;padding:10px 14px;border-radius:18px 18px 18px 6px;font-size:15px;line-height:1.35;color:#fff;background:#ffffff1c;width:fit-content}
@@ -764,7 +764,7 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 #avisos .sn-sl{touch-action:pan-y;will-change:transform;user-select:none;-webkit-user-select:none}
 #avisos .sn-sl textarea,#avisos .sn-sl .sn-tela{user-select:text;-webkit-user-select:text}
 #avisos .sn-ct{text-align:center;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;margin:0 0 10px}
-#avisos .sn-dica2{text-align:center;font:500 12.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;opacity:.75;margin:6px 0 2px}
+#avisos .sn-dica2{text-align:center;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;opacity:.75;margin:6px 0 2px}
 #avisos .sn-sl.dir{animation:snDir .38s cubic-bezier(.16,1,.3,1)}
 #avisos .sn-sl.esq{animation:snEsq .38s cubic-bezier(.16,1,.3,1)}
 @keyframes snDir{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
@@ -777,10 +777,10 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 #avisos .sn-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
 #avisos .sn-x{width:46px;height:46px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center;color:#fff}
 #avisos .sn-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#avisos .sn-tt{font:600 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
+#avisos .sn-tt{font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
 #avisos .sn-sl{margin:auto 0;width:100%}
 #avisos .sn-fc{padding:24px 20px 20px}
-#avisos .sn-nm{font-size:30px}
+#avisos .sn-nm{font-size:28px}
 #avisos .sn-dv{font-size:16px}
 #avisos .sn-b{font-size:17px}
 #avisos .sn-ac a{min-height:52px;font-size:15px}
@@ -789,7 +789,7 @@ dialog.folha[data-tela="menu"]:not([open]){transform:translateX(-48px)}
 dialog:not(.folha):not(.login){background:#241710;color:#f3e8d4;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:15px;border-radius:28px;padding:22px 18px 18px;box-shadow:0 20px 60px #000a}
 dialog:not(.folha):not(.login) h3{font:700 22px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.3px}
 dialog:not(.folha):not(.login) label{font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#e6d3b8;margin:14px 4px 6px}
-dialog:not(.folha):not(.login) .peq,dialog:not(.folha):not(.login) p{font:400 14px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
+dialog:not(.folha):not(.login) .peq,dialog:not(.folha):not(.login) p{font:400 15px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
 dialog:not(.folha):not(.login) b{color:#fff}
 dialog:not(.folha):not(.login) a{color:#f1c36b}
 dialog:not(.folha):not(.login) input:not([type=checkbox]):not([type=radio]),dialog:not(.folha):not(.login) select,dialog:not(.folha):not(.login) textarea{background:#ffffff12;border:1px solid #ffffff24;border-radius:20px;color:#fff;font:15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;min-height:48px;padding:12px 16px;color-scheme:dark;width:100%}
@@ -801,18 +801,18 @@ dialog:not(.folha):not(.login) .l{color:#f3e8d4}
 dialog:not(.folha):not(.login)::backdrop{background:#0a0603cc}
 /* ===== SHEETS (menu, clientes, ajustes, lições...) NO MESMO PADRÃO (01/12): fundo marrom escuro, cartões de papel arredondados, botões em pílula, fonte do iPhone ===== */
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login){background:#241710;color:#f3e8d4;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
-dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) h3,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) h2{font:700 30px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.5px;color:#fff}
+dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) h3,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) h2{font:700 28px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.5px;color:#fff}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .fechar{float:right;background:#ffffff26;color:#fff;border:0;border-radius:24px;padding:0 20px;min-height:44px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .menu-g{color:#e6d3b8;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .menu-it{border-radius:20px;box-shadow:none;background:#ffffff14;color:#f3e8d4}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .menu-it b{font:600 17px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .menu-it small{font:400 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;opacity:.9}
-dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .peq{color:#e6d3b8;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .peq{color:#e6d3b8;font:400 15px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha{background:#fffcf6;color:#241710;border-radius:22px;box-shadow:none;padding:16px}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha .peq{color:#6b5444}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha label{font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#6b5444}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha input:not([type=checkbox]):not([type=radio]),dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha select,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha textarea{background:#2417100d;border:1px solid #2417101f;border-radius:18px;min-height:46px;padding:11px 16px;font:15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#241710}
-dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .bt,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .acoes button{border:0;border-radius:24px;min-height:48px;font:600 14.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;background:#2417101a;color:#241710;padding:0 16px}
+dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .bt,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .acoes button{border:0;border-radius:24px;min-height:48px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;background:#2417101a;color:#241710;padding:0 16px}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .bt.cheio,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .acoes .zap{background:#241710;color:#f3e8d4}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login)>.bt.cheio,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login)>.cttopo{background:#f3e8d4;color:#241710}
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login)>.bt:not(.fechar):not(.cheio){background:#ffffff26;color:#fff}
@@ -832,10 +832,10 @@ dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .bt.cheio{background
 dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha .bt.cheio,dialog.folha:not(.zap):not([data-tela^="conv"]):not(.login) .ficha .acoes .zap{background:#241710;color:#f3e8d4}
 dialog.login{background:#241710;color:#f3e8d4;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 dialog.login::backdrop{background:#241710}
-.lgn{color:#fff;font:700 30px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.6px}
+.lgn{color:#fff;font:700 28px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.6px}
 .lgs{color:#e6d3b8;opacity:1;font-size:15px}
 .lgab{border:0;background:#ffffff14;border-radius:24px;padding:4px}
-.lgab button{border-radius:20px;font:600 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;color:#e6d3b8;min-height:44px;text-transform:none}
+.lgab button{border-radius:20px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;color:#e6d3b8;min-height:44px;text-transform:none}
 .lgab button.on{background:#f3e8d4;color:#241710}
 dialog.login label{font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#e6d3b8;opacity:1}
 dialog.login input{background:#ffffff12;border:1px solid #ffffff24;border-radius:20px;min-height:48px;color:#fff;font:16px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:12px 16px;color-scheme:dark}
@@ -843,10 +843,10 @@ dialog.login input::placeholder{color:#e6d3b8;opacity:.6}
 .lgsn button{font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;color:#f1c36b;opacity:1;text-transform:none}
 dialog.login .bt{border-radius:24px;border:0;min-height:52px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0;background:#ffffff26;color:#fff}
 dialog.login .bt.cheio{background:#f3e8d4;color:#241710}
-dialog.login .erro,#trava .erro{color:#ff9d8f;font-size:14px}
+dialog.login .erro,#trava .erro{color:#ff9d8f;font-size:15px}
 dialog.login a{color:#f1c36b}
 #trava{background:#241710}
-#trava .tvt{font:700 26px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.4px;color:#fff}
+#trava .tvt{font:700 28px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.4px;color:#fff}
 #trava input{border-radius:24px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;min-height:56px}
 #trava .bt{background:#f3e8d4;color:#241710;border-radius:24px;border:0;min-height:52px;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:0}
 /* cartões das páginas: cantos arredondados, sem barra lateral, abas legíveis no escuro */
@@ -889,7 +889,7 @@ dialog:not(.folha):not(.login) div[style*="background"]{background:#ffffff12!imp
 dialog:not(.folha):not(.login) a.vc{color:#f1c36b}
 /* A RECEBER: abas Quem deve | Agendado */
 .segab{display:flex;background:#2417101f;border-radius:24px;padding:4px;margin:0 14px 10px}
-.segab button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#241710}
+.segab button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#241710}
 .segab button.on{background:#241710;color:#f3e8d4}
 .oculto{display:none!important}
 /* PAINEL DA IA */
@@ -898,42 +898,42 @@ dialog:not(.folha):not(.login) a.vc{color:#f1c36b}
 .ia-h{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 12px}
 .ia-h b{font-size:22px;color:#fff;font-weight:700}.ia-h span{font-size:13px;color:#e6d3b8;opacity:.85}
 .ia-seg{display:flex;background:#ffffff12;border-radius:24px;padding:4px;margin-bottom:12px}
-.ia-seg button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
+.ia-seg button{flex:1;text-align:center;padding:10px 0;border-radius:20px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
 .ia-seg button.on{background:#ffffff26;color:#fff}
-.ia-tot{padding:6px 6px 14px}.ia-tot .big{font:700 40px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.6px}.ia-tot .s{font-size:14px;color:#e6d3b8}
+.ia-tot{padding:6px 6px 14px}.ia-tot .big{font:700 40px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.6px}.ia-tot .s{font-size:15px;color:#e6d3b8}
 .ia-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ia-c{text-align:left;background:#ffffff12;border:1px solid #ffffff1a;border-radius:20px;padding:14px;color:#f3e8d4;display:block;width:100%}
 .ia-c svg{width:20px;height:20px;fill:none;stroke:#d89a2b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ia-c .num{font:700 30px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.5px;margin-top:6px}
+.ia-c .num{font:700 28px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.5px;margin-top:6px}
 .ia-c .lb{font-size:13px;color:#e6d3b8;line-height:1.25}.ia-c .sb{font-size:12px;color:#d89a2b;font-weight:600;margin-top:4px}
 .ia-c.er .num{color:#f1c36b}.ia-c.sel{background:#ffffff1c;border-color:#d89a2b88}
 .ia-l{background:#00000026;border:1px solid #ffffff14;border-radius:20px;margin-top:8px;overflow:hidden}
 .ia-l .t{font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;padding:12px 14px 6px}
 .ia-li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #ffffff12}
 .ia-li .av{width:32px;height:32px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex:none}
-.ia-li .t2{flex:1;font-size:14px;color:#fff;font-weight:600}.ia-li .t2 span{display:block;font-weight:400;font-size:12px;color:#e6d3b8}
+.ia-li .t2{flex:1;font-size:15px;color:#fff;font-weight:600}.ia-li .t2 span{display:block;font-weight:400;font-size:12px;color:#e6d3b8}
 .ia-li time{font-size:12px;color:#e6d3b8}
 /* ===== WHATSAPP DO APP no visual novo (01/12): marrom escuro, pílulas, -apple-system,BlinkMacSystemFont,Inter ===== */
 dialog.folha[data-tela="zap"]{background:#241710;color:#f3e8d4;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 dialog.folha[data-tela="zap"] .zb{background:transparent;color:#fff;padding:14px 14px 6px;gap:6px}
-dialog.folha[data-tela="zap"] .zb .zt{font:700 24px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.3px;color:#fff}
+dialog.folha[data-tela="zap"] .zb .zt{font:700 22px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.3px;color:#fff}
 dialog.folha[data-tela="zap"] .zb .zi{width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;display:grid;place-items:center}
 dialog.folha[data-tela="zap"] .zb .zi svg{fill:currentColor;width:22px;height:22px}
 dialog.folha[data-tela="zap"] .zbu{background:transparent;padding:6px 14px 8px}
 dialog.folha[data-tela="zap"] .zbu input{background:#ffffff12;border:1px solid #ffffff1f;border-radius:24px;color:#fff;font:15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;min-height:48px;padding:12px 18px}
 dialog.folha[data-tela="zap"] .zbu input::placeholder{color:#e6d3b8;opacity:.7}
 dialog.folha[data-tela="zap"] .zch{background:transparent;padding:2px 14px 10px;gap:8px}
-dialog.folha[data-tela="zap"] .zch button{background:#ffffff1f;color:#e6d3b8;border-radius:22px;min-height:42px;padding:0 16px;font:600 13.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;border:0;box-shadow:none}
+dialog.folha[data-tela="zap"] .zch button{background:#ffffff1f;color:#e6d3b8;border-radius:22px;min-height:42px;padding:0 16px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;border:0;box-shadow:none}
 dialog.folha[data-tela="zap"] .zch button.on{background:#f3e8d4;color:#241710}
 dialog.folha[data-tela="zap"] .zl{background:transparent;padding:0 12px 100px}
 dialog.folha[data-tela="zap"] .zl .zc{background:#ffffff12;border:1px solid #ffffff1a;border-radius:20px;margin-top:8px;box-shadow:none;padding:12px 14px;gap:12px}
 dialog.folha[data-tela="zap"] .zl .zc:active{background:#ffffff1f}
-dialog.folha[data-tela="zap"] .zav .av{border-radius:50%;font:700 18px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;border:0!important;background:#ffffff26!important;width:48px;height:48px;display:grid;place-items:center}
+dialog.folha[data-tela="zap"] .zav .av{border-radius:50%;font:700 17px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff;border:0!important;background:#ffffff26!important;width:48px;height:48px;display:grid;place-items:center}
 dialog.folha[data-tela="zap"] .zl .zc .zn,dialog.folha[data-tela="zap"] .zl1 .zs{color:#8fe3b4}
 dialog.folha[data-tela="zap"] .zl1 b{font:600 16px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#fff}
 dialog.folha[data-tela="zap"] .zl1 time{font:500 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8;opacity:.85}
-dialog.folha[data-tela="zap"] .zl2,dialog.folha[data-tela="zap"] .zl2 *{font:400 14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
-dialog.folha[data-tela="zap"] .zbd{border-radius:12px;font:600 11.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:3px 10px;border:0}
+dialog.folha[data-tela="zap"] .zl2,dialog.folha[data-tela="zap"] .zl2 *{font:400 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e6d3b8}
+dialog.folha[data-tela="zap"] .zbd{border-radius:12px;font:600 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:3px 10px;border:0}
 dialog.folha[data-tela="zap"] .zlsd,dialog.folha[data-tela="zap"] .zvz{color:#e6d3b8;font:14px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
 dialog.folha[data-tela="zap"] .zab{background:#140c07;border-radius:30px;margin:0 12px 12px;padding:6px;position:absolute;left:0;right:0;bottom:0;box-shadow:0 8px 24px #24171066;border:0}
 dialog.folha[data-tela="zap"] .zab button{color:#e6d3b8;font:600 11px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;border-radius:24px}
@@ -972,6 +972,29 @@ dialog.folha[data-tela^="conv"] .zm .b.eu{background:#f3e8d4;color:#241710}
 dialog.folha[data-tela^="conv"] .zm .mt{color:#4a3626;opacity:1}
 dialog.folha[data-tela^="conv"] .zcob .zcb:not(.prox){background:#ffffff26}
 dialog.folha[data-tela^="conv"] .zin textarea::placeholder{color:#e6d3b8;opacity:.8}
+/* ===== LOTE 1 PADRÃO APPLE (01/12): 70 pressionado, 149 vidro fosco, 23 toque no topo ===== */
+button:not(:disabled):not(.zapnav):active{transform:scale(.96);filter:brightness(.92);transition:transform .12s,filter .12s}
+nav{background:color-mix(in srgb,var(--tinta) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+dialog::backdrop{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:#1a0f0a8c}
+#topoTap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:60}
+@media (prefers-reduced-motion:reduce){button:active{transform:none!important}}
+/* ===== LOTE 2 (01/12, lido da HIG): 4 números tabulares, 12 largura de linha, 13 quebra equilibrada, 163 foco visível, 170 reduzir transparência/aumentar contraste, aba ativa preenchida ===== */
+body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+p,.peq{max-width:70ch}
+h1,h2,h3,.sn-nome{text-wrap:balance}p{text-wrap:pretty}
+:focus-visible{outline:2px solid #f1c36b;outline-offset:2px;border-radius:12px}
+nav button.on svg{fill:currentColor;fill-opacity:.2}
+@media (prefers-reduced-transparency:reduce){nav{background:var(--tinta);-webkit-backdrop-filter:none;backdrop-filter:none}dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1a0f0acc}}
+@media (prefers-contrast:more){:root{--c-sub:#f3e8d4}dialog:not(.folha):not(.login) p,dialog:not(.folha):not(.login) .peq,dialog:not(.folha):not(.login) label{color:#f3e8d4}*{border-color:#ffffff66!important}}
+/* ===== AVISOS EM TELA CHEIA, ROLAGEM TIPO iPHONE (01/12) ===== */
+#avisos .sn-trk{flex:1;min-height:0;display:flex;gap:12px;margin:0 -16px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#avisos .sn-trk::-webkit-scrollbar{display:none}
+#avisos .sn-sl{flex:0 0 100%;margin:0;width:auto;scroll-snap-align:center;scroll-snap-stop:always;display:flex;overflow-y:auto;scrollbar-width:none;touch-action:pan-x pan-y}
+#avisos .sn-sl>*{flex:1;margin-bottom:0;min-height:100%}
+#avisos .sn-sl .sn-fc{display:flex;flex-direction:column;border-radius:28px}
+#avisos .sn-sl .sn-fc>:first-child{margin-top:auto}
+#avisos .sn-sl .sn-ac{margin-top:auto;padding-top:20px}
+#avisos .sn-sl .sn-nm{font-size:34px;line-height:1.1}
 </style>
 </head>
 <body>
@@ -1063,7 +1086,7 @@ dialog.folha[data-tela^="conv"] .zin textarea::placeholder{color:#e6d3b8;opacity
     <div id="tvPin" hidden><input id="tvPinI" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN"><button class="bt cheio" id="tvPinB">ABRIR</button></div>
     <button class="bt cheio" id="tvBio" hidden>ABRIR COM DIGITAL / ROSTO</button>
     <div class="erro" id="tvErr"></div>
-    <button class="bt" id="tvSair" style="margin-top:14px;font-size:10px">ESQUECI · SAIR E ENTRAR COM A SENHA</button>
+    <button class="bt" id="tvSair" style="margin-top:14px;font-size:11px">ESQUECI · SAIR E ENTRAR COM A SENHA</button>
   </div>
 </div>
 
@@ -1326,9 +1349,9 @@ function pintaAvisos(){
   if(SINO.i >= n) SINO.i = Math.max(n - 1, 0); if(SINO.i < 0) SINO.i = 0;
   const marca = n > 10 ? `<div class="sn-ct">${SINO.i + 1} de ${n}</div>` : `<div class="sn-pil">${todos.map((_, k) => `<i data-snpg="${k}" class="${k === SINO.i ? 'on' : ''}"></i>`).join('')}</div>`;
   const topo = `<div class="sn-top"><button class="sn-x" data-snx aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="sn-tt">${n ? (n > 1 ? SINO.i + 1 + ' de ' + n : '1 aviso') : 'Avisos'}</span></div>`;
-  const html = topo + (n ? (n > 1 ? marca : '') + `<div class="sn-sl ${SINO.dir || ''}">${todos[SINO.i]}</div>` : '<div class="nada">Nenhum aviso agora.</div>');   // tela cheia (pedido dele 01/12)
+  const html = topo + (n ? (n > 1 ? marca : '') + `<div class="sn-trk">${todos.map((h, k) => `<div class="sn-sl" data-k="${k}">${h}</div>`).join('')}</div>` : '<div class="nada">Nenhum aviso agora.</div>');   // tela cheia (pedido dele 01/12)
   SINO.dir = '';
-  $('#avisos').innerHTML = html;
+  $('#avisos').innerHTML = html; posSino();
   // botões: todos os links de ação viram pílulas (nomes de cliente continuam links)
   $$('#avisos .sn-fc').forEach(bx => { const acts = [...bx.querySelectorAll('a:not(.vc):not(.sn-lk)')].filter(a => !a.closest('.sn-ac')); if(!acts.length) return;
     acts.forEach(a => { const p = a.previousSibling; if(p && p.nodeType === 3 && /^\s*·?\s*$/.test(p.textContent)) p.remove(); const t = a.textContent.trim(); if(t.length > 1 && t === t.toUpperCase()) a.textContent = t[0] + t.slice(1).toLowerCase(); if(t.length > 18) a.classList.add('lg'); });
@@ -1336,10 +1359,9 @@ function pintaAvisos(){
   $$('#avisos [data-snx]').forEach(b => b.onclick = e => { e.stopPropagation(); $('#avisos').classList.add('oculto'); });
   $$('#avisos [data-snpg]').forEach(i => i.onclick = e => { e.stopPropagation(); SINO.i = +i.dataset.snpg; SINO.ab = false; pintaAvisos(); });
   $$('#avisos [data-iapu]').forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); SINO.i = (SINO.i + 1) % Math.max(n, 1); SINO.dir = 'dir'; SINO.ab = false; pintaAvisos(); });
-  const fc = $('#avisos .sn-fc.sn-duv'), ta = fc && fc.querySelector('textarea');
-  if(fc && ta){ let seg = 0; fc.addEventListener('pointerdown', () => { seg = Date.now(); });
+  $$('#avisos .sn-fc.sn-duv').forEach(fc => { const ta = fc.querySelector('textarea'); if(!ta) return; { let seg = 0; fc.addEventListener('pointerdown', () => { seg = Date.now(); });
     const abre = () => { SINO.ab = true; fc.classList.add('aberto'); }, fecha = () => setTimeout(() => { if(Date.now() - seg < 700 || document.activeElement === ta || ta.value.trim()) return; SINO.ab = false; fc.classList.remove('aberto'); }, 260);
-    ta.addEventListener('focus', abre); ta.addEventListener('blur', fecha); if(SINO.ab || ta.value.trim()) fc.classList.add('aberto'); }
+    ta.addEventListener('focus', abre); ta.addEventListener('blur', fecha); if((SINO.ab && +fc.closest('.sn-sl').dataset.k === SINO.i) || ta.value.trim()) fc.classList.add('aberto'); } });
   $$('#avisos [data-sec],#avisos [data-cli],#avisos [data-zcob],#avisos [data-le],#avisos [data-conf],#avisos [data-fila],#avisos [data-oks],#avisos .vc').forEach(a=>a.addEventListener('click', ()=>$('#avisos').classList.add('oculto')));
   $$('#avisos [data-sec]').forEach(a=>a.onclick=e=>{e.preventDefault(); telaSecao(a.dataset.sec);});
   $$('#avisos [data-cli]').forEach(a=>a.onclick=e=>{e.preventDefault(); telaClientes();});
@@ -1352,23 +1374,26 @@ function pintaAvisos(){
   $$('#avisos [data-fila]').forEach(a=>a.onclick=e=>{e.preventDefault(); cobrarFila();});
   iaLigaSino();
 }
-// arrastar o aviso pro lado com o dedo (ou mouse): ele acompanha o dedo; soltou longe = próximo/anterior, perto = volta (pedido dele 01/12)
-(() => { const av = $('#avisos'); let d = null, sup = false;
-  const nAv = () => av.querySelectorAll('[data-snpg]').length || (+((av.querySelector('.sn-ct') || {}).textContent || '').split(' de ')[1] || 0);
-  av.addEventListener('pointerdown', e => { const sl = e.target.closest('.sn-sl'); if(!sl || e.target.closest('.sn-tela,textarea,input') || nAv() < 2) return; d = {x:e.clientX, y:e.clientY, sl, on:false, dx:0, id:e.pointerId}; });
-  av.addEventListener('pointermove', e => { if(!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if(!d.on){ if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2){ if(Math.abs(dy) > 14) d = null; return; }
-      d.on = true; d.sl.style.animation = 'none'; d.sl.style.transition = 'none'; try{ d.sl.setPointerCapture(e.pointerId); }catch(x){} if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
-    d.dx = dx; (d.h ||= []).push([performance.now(), dx]); if(d.h.length > 5) d.h.shift(); d.sl.style.transform = `translateX(${dx}px) rotate(${dx / 45}deg)`; d.sl.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 420)); });
-  const fim = e => { if(!d || e.pointerId !== d.id) return; const d0 = d, {sl, dx, on} = d; d = null; if(!on) return; sup = true; setTimeout(() => sup = false, 60);
-    const N = nAv(), hh = d0.h || [], vel = hh.length > 1 ? (hh[hh.length - 1][1] - hh[0][1]) / Math.max(1, hh[hh.length - 1][0] - hh[0][0]) : 0, vai = Math.abs(dx) > Math.min(110, av.clientWidth * .28) || (Math.abs(vel) > .5 && Math.abs(dx) > 28);   // arremesso rápido também troca (como no iPhone)
-    if(!vai){ sl.style.transition = 'transform .6s cubic-bezier(.22,1.25,.36,1), opacity .3s'; sl.style.transform = ''; sl.style.opacity = ''; return; }
-    sl.style.transition = 'transform .28s cubic-bezier(.16,1,.3,1), opacity .28s';
-    sl.style.transform = `translateX(${dx < 0 ? -120 : 120}%) rotate(${dx < 0 ? -8 : 8}deg)`; sl.style.opacity = '0';
-    setTimeout(() => { SINO.i = (SINO.i + (dx < 0 ? 1 : N - 1)) % N; SINO.dir = dx < 0 ? 'dir' : 'esq'; SINO.ab = false; pintaAvisos(); }, 230); };
-  av.addEventListener('pointerup', fim); av.addEventListener('pointercancel', fim);
-  av.addEventListener('click', e => { if(sup){ e.stopPropagation(); e.preventDefault(); } }, true); })();
-$('#btAvi').onclick = e=>{ e.stopPropagation(); $('#avisos').classList.toggle('oculto'); };
+// 01/12 (pedido dele: rolagem igual a do iPhone): os avisos ficam numa faixa com encaixe (scroll-snap): o dedo arrasta 1:1, ve o vizinho chegando, a inercia e o elastico sao do proprio navegador
+function posSino(){ const t = $('#avisos .sn-trk'); if(!t || !t.children.length) return; const s = t.children[Math.min(SINO.i, t.children.length - 1)]; t.style.scrollBehavior = 'auto'; t.scrollLeft = s.offsetLeft - t.children[0].offsetLeft; }
+(() => { const av = $('#avisos'); let raf = 0;
+  av.addEventListener('scroll', e => { const t = e.target; if(!t.classList || !t.classList.contains('sn-trk')) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+    const s = t.children, step = s.length > 1 ? s[1].offsetLeft - s[0].offsetLeft : t.clientWidth, i = Math.max(0, Math.min(s.length - 1, Math.round(t.scrollLeft / step)));
+    if(i === SINO.i) return; SINO.i = i; SINO.ab = false;
+    av.querySelectorAll('[data-snpg]').forEach((d, k) => d.classList.toggle('on', k === i));
+    const txt = (i + 1) + ' de ' + s.length; av.querySelectorAll('.sn-ct,.sn-tt').forEach(x => x.textContent = txt); }); }, true); })();
+// mouse (PC): arrastar a faixa com o botão apertado; ao soltar encaixa no cartão mais perto, empurrando um pouco pela velocidade
+(() => { const av = $('#avisos'); let d = null;
+  av.addEventListener('pointerdown', e => { const t = e.target.closest('.sn-trk'); if(!t || e.pointerType !== 'mouse' || e.button || e.target.closest('textarea,input,a,button')) return; d = {t, x:e.clientX, l:t.scrollLeft, h:[], on:false}; });
+  window.addEventListener('pointermove', e => { if(!d) return; const dx = e.clientX - d.x; if(!d.on){ if(Math.abs(dx) < 6) return; d.on = true; d.t.style.scrollSnapType = 'none'; d.t.style.scrollBehavior = 'auto'; }
+    d.t.scrollLeft = d.l - dx; d.h.push([performance.now(), e.clientX]); if(d.h.length > 5) d.h.shift(); });
+  window.addEventListener('pointerup', () => { if(!d) return; const {t, on, h, l} = d; d = null; if(!on) return;
+    const s = t.children, step = s[1] ? s[1].offsetLeft - s[0].offsetLeft : t.clientWidth, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;
+    const i0 = Math.round(l / step), i = Math.max(0, i0 - 1, Math.min(s.length - 1, i0 + 1, Math.round((t.scrollLeft - v * 180) / step)));
+    t.style.scrollSnapType = ''; t.style.scrollBehavior = 'smooth'; t.scrollLeft = i * step; setTimeout(() => { t.style.scrollBehavior = ''; }, 500);
+    const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, {capture:true, once:true}); setTimeout(() => window.removeEventListener('click', stop, true), 80); });
+})();
+$('#btAvi').onclick = e=>{ e.stopPropagation(); $('#avisos').classList.toggle('oculto'); posSino(); };
 document.addEventListener('click', e=>{ if(!e.target.closest('#avisos,#btAvi')) $('#avisos').classList.add('oculto'); });
 // VENDER: nome + WhatsApp digitados no cupom. Número (com ou sem o 9) ou nome igual a um cliente = esse cliente; senão, cliente novo na hora da venda.
 function clienteDosCampos(){
@@ -1817,7 +1842,7 @@ function telaNegocio(){
   const maxD = Math.max(...porDow.map(x=>x.v), 1);
   const porHora = Array(24).fill(0); todas.forEach(v => porHora[new Date(v.data).getHours()] += v.qtd);
   const h0 = porHora.findIndex(x=>x), h1 = 23 - [...porHora].reverse().findIndex(x=>x), maxH = Math.max(...porHora, 1), melhorH = porHora.indexOf(maxH);
-  const barras = (arr, rot, max, ini=0) => `<div style="display:flex;gap:2px;align-items:flex-end;height:60px;margin:6px 0 2px">${arr.map((v,i)=>`<i style="flex:1;background:var(--verm,#b33);height:${Math.max(v/max*100, v?4:0)}%;min-height:${v?2:0}px" title="${rot(i+ini)}: ${typeof v === 'number' ? v.toFixed(1).replace('.0','') : v}"></i>`).join('')}</div><div style="display:flex;gap:2px;font-size:9px;text-align:center">${arr.map((v,i)=>`<span style="flex:1">${rot(i+ini)}</span>`).join('')}</div>`;
+  const barras = (arr, rot, max, ini=0) => `<div style="display:flex;gap:2px;align-items:flex-end;height:60px;margin:6px 0 2px">${arr.map((v,i)=>`<i style="flex:1;background:var(--verm,#b33);height:${Math.max(v/max*100, v?4:0)}%;min-height:${v?2:0}px" title="${rot(i+ini)}: ${typeof v === 'number' ? v.toFixed(1).replace('.0','') : v}"></i>`).join('')}</div><div style="display:flex;gap:2px;font-size:11px;text-align:center">${arr.map((v,i)=>`<span style="flex:1">${rot(i+ini)}</span>`).join('')}</div>`;
   // diário: o que ele fez em cada dia (roupa, abordagem, local) × resultado
   const tags = c => [...new Set(Object.values(dd).map(x=>x[c]).filter(Boolean))];
   const cmp = c => { const g = {}; ds.forEach(d => { const t = (dd[d.k]||{})[c]; if(!t) return; (g[t] ||= []).push(d); });
@@ -1932,9 +1957,9 @@ function pintaReceb(){
     <h4>RECEBIMENTOS</h4>
     <div class="c">SEMANA DESDE ${dataBR(seg)} · MÊS ${hj.toLocaleDateString('pt-BR',{month:'long'}).toUpperCase()}</div>
     <hr>
-    <div class="l" style="font-size:14px"><b>RECEBIDO NA SEMANA</b><b>${v2(s.total)}</b></div>
+    <div class="l" style="font-size:15px"><b>RECEBIDO NA SEMANA</b><b>${v2(s.total)}</b></div>
     ${blocoForma(s)}
-    <div class="l" style="font-size:14px;margin-top:10px"><b>RECEBIDO NO MÊS</b><b>${v2(m.total)}</b></div>
+    <div class="l" style="font-size:15px;margin-top:10px"><b>RECEBIDO NO MÊS</b><b>${v2(m.total)}</b></div>
     ${blocoForma(m)}
     <hr><div class="c">PAGAMENTOS DE FIADO NO MÊS · ${m.pg.length}</div>
     ${m.pg.length ? m.pg.slice().sort((a, b) => a.data < b.data ? 1 : -1).map(p => `<div class="l"><span>${dataBR(p.data)} · ${nome(p.cli)} ${(D.cfg.agradeceu || {})[p.id] ? '· ✓ agradecido' : ''}</span><span>${v2(p.valor)}</span></div>`).join('') : '<div class="miuda">Nenhum fiado pago no mês.</div>'}
@@ -2604,7 +2629,7 @@ function telaResumoDia(k){
   k ||= diaChave(new Date()); const r = resumoDia(k), dlg = $('#dlg'), ds = diasNegocio().map(d => d.k), i = ds.indexOf(k);
   const nome = new Date(k + 'T12:00').toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}), L = (a, b) => `<div class="l"><span>${a}</span><span>${b}</span></div>`;
   const maxH = Math.max(...r.porHora, 1), h0 = Math.max(0, r.porHora.findIndex(x => x) - 0), h1 = r.porHora.length - 1 - [...r.porHora].reverse().findIndex(x => x), faixa = r.vs.length ? r.porHora.slice(h0, h1 + 1) : [];
-  const graf = faixa.length ? `<div style="display:flex;gap:3px;align-items:flex-end;height:70px;margin:8px 0 2px">${faixa.map((v, j) => `<i style="flex:1;background:var(--verm,#b33);height:${Math.max(v / maxH * 100, v ? 4 : 0)}%" title="${h0 + j}h: ${R(v)}"></i>`).join('')}</div><div style="display:flex;gap:3px;font-size:9px;text-align:center">${faixa.map((v, j) => `<span style="flex:1">${h0 + j}h</span>`).join('')}</div>` : '';
+  const graf = faixa.length ? `<div style="display:flex;gap:3px;align-items:flex-end;height:70px;margin:8px 0 2px">${faixa.map((v, j) => `<i style="flex:1;background:var(--verm,#b33);height:${Math.max(v / maxH * 100, v ? 4 : 0)}%" title="${h0 + j}h: ${R(v)}"></i>`).join('')}</div><div style="display:flex;gap:3px;font-size:11px;text-align:center">${faixa.map((v, j) => `<span style="flex:1">${h0 + j}h</span>`).join('')}</div>` : '';
   const dif = r.mLucro != null ? `${r.lucro >= r.mLucro ? '▲' : '▼'} média dos ${r.nOutros} dias antes: ${R(r.mLucro)}` : '';
   dlg.innerHTML = `<h3>Resumo · ${esc(nome)}</h3>
     <div class="c" style="font-size:28px;font-weight:700;margin:4px 0">${R(r.lucro)} <small style="font-size:12px;font-weight:400">lucro estimado</small></div><div class="peq">${dif}</div>
@@ -2752,6 +2777,7 @@ $('#btMenu').onclick=telaMenu;
 const K_MSG = 'paodemel_msgs';
 const MSG_VAZIO = () => ({ate:null, m:{}, pend:{}});
 let MSG = (()=>{ try{ const t = JSON.parse(localStorage.getItem(K_MSG)); if(t && t.m){ t.pend ||= {}; return t; } }catch(e){} return MSG_VAZIO(); })();
+let ZAP_ROL = 0;   // 01/12: onde a lista de conversas estava rolada ao abrir uma conversa (volta no mesmo ponto)
 let zapTela = null;   // null | 'lista' | chave da conversa aberta
 const guardaMsg = () => { try{ localStorage.setItem(K_MSG, JSON.stringify(MSG)); }catch(e){} };
 function quando(iso){ const d = new Date(iso), h = d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); return d.toDateString()===new Date().toDateString() ? h : dataBR(iso)+' '+h; }
@@ -3943,10 +3969,10 @@ function telaConferencia(){
   const dlg = $('#dlg'); CF.r = conferencia(); const r = CF.r;
   D.cfg.confSino = Object.fromEntries(r.keys.map(k => [k, 1]));   // o sino só avisa de exceção nova
   const cor = n => n ? '#a8261b' : '#1f7a3a', hh = new Date(r.em);
-  const pinta = x => `<div style="margin-top:14px;border-top:1px solid var(--c-line);padding-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:14px">${esc(x.rot)}</b><b style="font-size:20px;color:${cor(x.n)}">${x.n ? x.n : '✓ 0'}</b></div><div class="mc-lb">${esc(x.dica)}</div>
+  const pinta = x => `<div style="margin-top:14px;border-top:1px solid var(--c-line);padding-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:15px">${esc(x.rot)}</b><b style="font-size:20px;color:${cor(x.n)}">${x.n ? x.n : '✓ 0'}</b></div><div class="mc-lb">${esc(x.dica)}</div>
     ${(x.info || []).map(l => `<div style="font-size:13px;margin-top:5px;color:${l.ok ? 'var(--c-fg)' : '#a8261b'}">${l.ok ? '' : '⚠ '}${esc(l.txt)}</div>`).join('')}
     ${x.lista.slice(0, 8).map(l => `<div style="font-size:13px;margin-top:7px;padding:8px;background:var(--c-panel);border-radius:10px">${l.html}<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">${l.fix ? `<button class="bt cheio" data-cffix="${esc(l.key)}" style="padding:5px 10px;font-size:12px">${esc(l.fixRot || 'CORRIGIR')}</button>` : ''}<button class="bt" data-cfvi="${esc(l.key)}" style="padding:5px 10px;font-size:12px">JÁ VI</button></div></div>`).join('')}${x.lista.length > 8 ? `<div class="mc-lb" style="margin-top:6px">e mais ${x.lista.length - 8}</div>` : ''}</div>`;
-  dlg.innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}" style="margin:0;box-shadow:none;max-height:80vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Conferência</b><button class="bt" id="cfX" style="padding:5px 12px">FECHAR</button></div>
+  dlg.innerHTML = `<div class="mc${temaEscuro() ? ' escuro' : ''}" style="margin:0;box-shadow:none;max-height:80vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Conferência</b><button class="bt" id="cfX" style="padding:5px 12px">FECHAR</button></div>
     <div class="mc-big" style="font-size:28px;color:${cor(r.n)}">${r.n ? r.n + ' coisa' + (r.n === 1 ? '' : 's') + ' pra ver' : 'Tudo certo ✓'}</div><div class="mc-lb">conferido às ${String(hh.getHours()).padStart(2, '0')}:${String(hh.getMinutes()).padStart(2, '0')}${EXT || TESTE ? '' : ' · no celular vale só o que a nuvem tem; o PC confere tudo'} · <a href="#" id="cfDe">conferir de novo</a></div>
     ${r.itens.map(pinta).join('')}</div>`;
   $('#cfX').onclick = () => dlg.close(); $('#cfDe').onclick = e => { e.preventDefault(); telaConferencia(); };
@@ -4160,7 +4186,7 @@ function telaListas(){   // Listas do WhatsApp Business = as etiquetas (com cor 
 }
 function telaZap(filtro){
   if(filtro) zapFiltro = filtro;
-  const f = $('#folha'), rolou = zapTela==='lista' && f.querySelector('.zl') ? f.querySelector('.zl').scrollTop : 0;   // repintar não volta pro topo
+  const f = $('#folha'), rolou = zapTela==='lista' && f.querySelector('.zl') ? f.querySelector('.zl').scrollTop : (zapTela ? ZAP_ROL : 0);   // repintar não volta pro topo
   const mnAberto = zapTela==='lista' ? $('#zetm') : null;
   zapTela = 'lista';
   const todas = conversas(), fil = zapFiltro, ativas = todas.filter(c=>!c.arq), arq = todas.filter(c=>c.arq);
@@ -4203,7 +4229,7 @@ function telaZap(filtro){
     b.oncontextmenu = e=>{ e.preventDefault(); clearTimeout(t); if(!longo) selZap(b.dataset.k); longo = true; };
     b.onclick = ()=>{ if(longo){ longo = false; return; } zapSel ? selZap(b.dataset.k) : telaConversa(b.dataset.k); };
   });
-  if(rolou) f.querySelector('.zl').scrollTop = rolou;
+  if(rolou){ const zl = f.querySelector('.zl'); zl.style.scrollBehavior = 'auto'; zl.scrollTop = rolou; zl.style.scrollBehavior = ''; }
   if(mnAberto) f.appendChild(mnAberto);   // repintar (tique novo, espelho) não fecha o menu aberto
   const ib = $('#zbu'); ib.oninput = () => { zapBusca = ib.value; telaZap(); };
   if(focoBu){ ib.focus(); ib.setSelectionRange(ib.value.length, ib.value.length); }
@@ -4400,6 +4426,7 @@ function baloes(c){
 }
 function telaConversa(k, soRepinta){
   const c = conversas().find(x=>x.k===k); if(!c) return telaZap();
+  if(zapTela === 'lista'){ const zl = $('#folha').querySelector('.zl'); if(zl) ZAP_ROL = zl.scrollTop; }
   zapTela = k;
   const f = $('#folha'), mesmo = soRepinta && f.dataset.k===k && $('#zm');
   if(!mesmo){
@@ -4749,7 +4776,13 @@ async function anotar(mid, forma){
   toast(`${forma==='fiado'?'fiado anotado':'venda anotada'} · ${R(m.sugestao.valor)}`, ()=>{ D.vendas=D.vendas.filter(v=>v.id!==vid); salvar(); marcar([mid, ...irmas],'nova'); tudo(); toast('desfeito'); });
 }
 $('#btZap').onclick = $('#navZap').onclick = ()=>{ telaZap(); if(usuario) sincronizar(); };
-$('#folha').addEventListener('close', ()=>{ zapTela = null; const f = $('#folha'); f._tela = null;
+// 01/12: botão voltar do celular (e Esc): dentro de uma conversa/lista de etiquetas volta pra lista de conversas do WhatsApp, não pro app; idem arrastar da borda esquerda
+const zapSub = () => $('#folha').open && zapTela && zapTela !== 'lista' && $('#folha').classList.contains('zap');
+$('#folha').addEventListener('cancel', e => { if(zapSub()){ e.preventDefault(); telaZap(); } });
+(function(){ let x0 = null, y0 = 0; const f = $('#folha');
+  f.addEventListener('touchstart', e => { x0 = (zapSub() && e.touches.length === 1 && e.touches[0].clientX < 28) ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, {passive:true});
+  f.addEventListener('touchend', e => { if(x0 === null) return; const t = e.changedTouches[0]; if(t.clientX - x0 > 70 && Math.abs(t.clientY - y0) < 60 && zapSub()) telaZap(); x0 = null; }, {passive:true}); })();
+$('#folha').addEventListener('close', ()=>{ zapTela = null; ZAP_ROL = 0; const f = $('#folha'); f._tela = null;
   setTimeout(()=>{ if(!f.open){ f.classList.remove('zap'); delete f.dataset.k; } }, 280); });   // espera a folha terminar de sair (transição suave)
 // troca de tela dentro da folha (Menu → Dados, ZAP → conversa…): o conteúdo entra deslizando; voltar desliza pro outro lado
 function troca(f, tela){
@@ -5140,6 +5173,16 @@ async function atualizaApp(){   // fica no menu ☰ (pedido dele 28/11); desde 2
   try{ await fetch(location.pathname, {cache:'reload'}); }catch(e){}   // força a rede a trazer o index.html novo
   const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString());
 }
+// ===== LOTE 1 (01/12): 38 arrastar folha p/ baixo fecha; 23 tocar no topo volta ao início =====
+(function(){
+  const t=document.createElement('div'); t.id='topoTap'; document.body.appendChild(t);
+  t.addEventListener('click',()=>{ pags.children[atual].scrollTo({top:0,behavior:'smooth'}); });
+  let y0=null,d=0,dlg=null;
+  document.addEventListener('touchstart',e=>{ dlg=e.target.closest&&e.target.closest('dialog.folha[open]'); if(!dlg||e.touches.length!==1){dlg=null;return;} const r=dlg.getBoundingClientRect(), y=e.touches[0].clientY; if(dlg.scrollTop>0||y-r.top>90){dlg=null;return;} y0=y; d=0; dlg.style.transition=''; },{passive:true});
+  document.addEventListener('touchmove',e=>{ if(!dlg||y0===null)return; d=e.touches[0].clientY-y0; if(d<0){d=0;} dlg.style.transform=`translateY(${d*.9}px)`; },{passive:true});
+  const fim=()=>{ if(!dlg||y0===null)return; const a=dlg; y0=null; dlg=null; if(d>120){ a.style.transition='transform .25s ease-out'; a.style.transform='translateY(100%)'; setTimeout(()=>{a.style.transition='';a.style.transform='';a.close();},230); } else { a.style.transition='transform .5s cubic-bezier(.22,1.2,.36,1)'; a.style.transform=''; setTimeout(()=>{a.style.transition='';},520); } };
+  document.addEventListener('touchend',fim); document.addEventListener('touchcancel',fim);
+})();
 </script>
 </body>
 </html>
