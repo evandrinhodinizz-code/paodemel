@@ -995,6 +995,17 @@ nav button.on svg{fill:currentColor;fill-opacity:.2}
 #avisos .sn-sl .sn-fc>:first-child{margin-top:auto}
 #avisos .sn-sl .sn-ac{margin-top:auto;padding-top:20px}
 #avisos .sn-sl .sn-nm{font-size:34px;line-height:1.1}
+
+/* alerta no padrão iOS (item 213): título específico, verbo no botão, destrutivo em vermelho e nunca o padrão */
+dialog.alerta{width:min(78vw,300px);padding:0;border-radius:20px;text-align:center;font-family:inherit;overflow:hidden}
+.alerta h3{margin:0;padding:18px 16px 4px;font-size:17px;font-weight:600}
+.alerta p{margin:0;padding:2px 16px 16px;font-size:13px;white-space:pre-line;opacity:.8}
+.alerta .bs{display:flex;border-top:.5px solid #fff3}
+.alerta .bs button{flex:1;min-height:44px;border:0;background:none;font:inherit;font-size:17px;color:#0a84ff;cursor:pointer}
+.alerta .bs button+button{border-left:.5px solid #fff3}
+.alerta .bs button:active{background:#fff1}
+.alerta .bs .pad{font-weight:600}
+.alerta .bs .perig{color:#ff453a}
 </style>
 </head>
 <body>
@@ -1686,9 +1697,18 @@ function notasDo(cid){
   troca(f, 'notas'); if(!f.open) f.showModal();
 }
 function depoisDeMexer(cid){ salvar(); tudo(); if($('#folha').open) notasDo(cid); }
-function apagarVenda(vid, cid){
+function perg(titulo, texto, verbo, perigo, cancelar){   // substitui confirm(): devolve Promise<boolean>
+  return new Promise(res=>{
+    let d = $('#alerta'); if(!d){ d = document.createElement('dialog'); d.id = 'alerta'; d.className = 'alerta'; document.body.appendChild(d); }
+    d.innerHTML = `<h3>${esc(titulo)}</h3><p>${esc(texto || '')}</p><div class="bs"><button id="aNao" class="${perigo ? 'pad' : ''}">${esc(cancelar || 'Cancelar')}</button><button id="aSim" class="${perigo ? 'perig' : 'pad'}">${esc(verbo)}</button></div>`;
+    let r = false; d.onclose = () => res(r);
+    $('#aNao').onclick = () => d.close(); $('#aSim').onclick = () => { r = true; d.close(); };
+    d.showModal(); $('#aNao').blur();
+  });
+}
+async function apagarVenda(vid, cid){
   const i = D.vendas.findIndex(v=>v.id===vid); if(i<0) return; const v = D.vendas[i];
-  if(!confirm(`Apagar a venda de ${dataBR(v.data)} (${v.qtd} un, ${R(v.qtd*v.preco)})?`)) return;
+  if(!await perg('Apagar esta venda?', `${dataBR(v.data)} · ${v.qtd} un · ${R(v.qtd*v.preco)}`, 'Apagar venda', true)) return;
   D.vendas.splice(i,1); depoisDeMexer(cid);
   toast('venda apagada', ()=>{ D.vendas.push(v); depoisDeMexer(cid); toast('venda de volta'); });
 }
@@ -1994,9 +2014,9 @@ function novoCliente(vendeDepois, editar){
     else { const n={id:id(), nome, tel}; D.clientes.push(n); (D.cfg.cadData ||= {})[n.id] = hoje(); iaAcao('contato', n.id, nome); if(vendeDepois) sel=n.id; }
     salvar(); dlg.close(); tudo(); if($('#folha').open) telaClientes();
   };
-  if(editar) $('#capaga').onclick=()=>{
+  if(editar) $('#capaga').onclick=async()=>{
     if(deve(editar)>0) return toast('ainda deve: receba antes de apagar');
-    if(confirm('Apagar '+c.nome+'? As vendas antigas continuam no histórico.')){ D.clientes=D.clientes.filter(x=>x.id!==editar); if(sel===editar) sel=null; salvar(); dlg.close(); tudo(); telaClientes(); }
+    if(await perg('Apagar '+c.nome+'?', 'As vendas antigas continuam no histórico.', 'Apagar cliente', true)){ D.clientes=D.clientes.filter(x=>x.id!==editar); if(sel===editar) sel=null; salvar(); dlg.close(); tudo(); telaClientes(); }
   };
   dlg.showModal(); $('#cn').focus();
 }
@@ -2546,7 +2566,7 @@ function autoPrevia(){
 }
 const autoForca = () => AUTO.forca > Date.now();   // "COBRAR AGORA" (botão da aba MÊS): vale por 4 h, ignora o horário 20h–22h e o domingo, só desta vez
 const autoJanelaOk = () => autoForca() || (diaSem() !== 0 && fecJanela());
-function autoAgora(){
+async function autoAgora(){
   if(!usuario || !sb) return toast('entre na conta primeiro');
   if(!ponteZap()) return toast('o envio automático precisa do WhatsApp do PC (☰ > ponte do WhatsApp)');
   if(!(EXT || TESTE)) return toast('abra o app no PC (Chrome com a extensão) e deixe o WhatsApp Web logado');
@@ -2554,7 +2574,7 @@ function autoAgora(){
   const k = diaChave(new Date()), cob = D.cfg.chavePix ? autoCobFila() : [], agd = autoMonta(k).filter(x => x.tipo === 'agd');
   if(!D.cfg.chavePix) return toast('falta a chave Pix em ☰ > Mensagens de cobrança');
   if(!cob.length && !agd.length) return toast('ninguém pendente ou agendado pra cobrar agora');
-  const c = autoCfg(); if(!confirm('Cobrar agora?\n\n• ' + cob.length + ' pendente' + (cob.length === 1 ? '' : 's') + ' (cobrança em texto)\n• ' + agd.length + ' agendado' + (agd.length === 1 ? '' : 's') + ' pra hoje\n\nSaem uma por vez, com intervalo de ' + c.min + ' a ' + c.max + ' segundos, no máximo ' + c.lim + ' hoje. Vale só desta vez, mesmo fora do horário normal (20h–22h, segunda a sábado).')) return;
+  const c = autoCfg(); if(!await perg('Cobrar agora?', '• ' + cob.length + ' pendente' + (cob.length === 1 ? '' : 's') + ' (cobrança em texto)\n• ' + agd.length + ' agendado' + (agd.length === 1 ? '' : 's') + ' pra hoje\n\nSaem uma por vez, com intervalo de ' + c.min + ' a ' + c.max + ' segundos, no máximo ' + c.lim + ' hoje. Vale só desta vez, mesmo fora do horário normal (20h–22h, segunda a sábado).', 'Cobrar agora')) return;
   AUTO.forca = Date.now() + 4 * 36e5; AUTO.esp = 0; autoQ({dia:k, cob:false, parado:false, lim:0, fila:agd});
   toast('cobrando agora: ' + cob.length + ' pendente' + (cob.length === 1 ? '' : 's') + ' + ' + agd.length + ' agendado' + (agd.length === 1 ? '' : 's')); autoTick();
 }
@@ -2735,8 +2755,8 @@ function telaSecao(k){
   if(k==='cobranca'){ [2,3].forEach(pintaGrav); f.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>gravar(+b.dataset.gr)); f.querySelectorAll('[data-ou]').forEach(b=>b.onclick=()=>ouvir(+b.dataset.ou)); }
   if(k==='backup'){ $('#kbk').onclick=backup;
     $('#kimp').onchange=e=>{ const arq=e.target.files[0]; if(!arq) return;
-      arq.text().then(t=>{ const n=JSON.parse(t); if(!n.clientes||!n.vendas) throw 0;
-        if(confirm(`Trocar os dados deste aparelho pelo backup? (${n.clientes.length} clientes, ${n.vendas.length} vendas)`)){ n.cfg=Object.assign({},PADRAO.cfg,n.cfg); n.pagamentos||=[]; D=n; sel=null; salvar(); tudo(); telaSecao('backup'); toast('restaurado'); }
+      arq.text().then(async t=>{ const n=JSON.parse(t); if(!n.clientes||!n.vendas) throw 0;
+        if(await perg('Trocar os dados deste aparelho?', `Pelo backup: ${n.clientes.length} clientes e ${n.vendas.length} vendas.`, 'Trocar dados', true)){ n.cfg=Object.assign({},PADRAO.cfg,n.cfg); n.pagamentos||=[]; D=n; sel=null; salvar(); tudo(); telaSecao('backup'); toast('restaurado'); }
       }).catch(()=>toast('arquivo não é um backup válido')); }; }
   else $('#ssalva').onclick=()=>{
     const c = D.cfg;   // a config de AGORA: a nuvem troca o D.cfg enquanto ele digita, e gravar na cópia de quando abriu = não salvava (26/11)
@@ -3878,7 +3898,7 @@ function conferencia(){
       if(Math.abs(Date.parse(b.data) - Date.parse(a.data)) > 10 * MIN || Math.abs(a.valor - b.valor) > 0.005) continue; usado.add(b.id);
       const rem = /^pix-/.test(a.id) && !/^pix-/.test(b.id) ? b : /^pix-/.test(b.id) && !/^pix-/.test(a.id) ? a : b;
       Dd.push({key:cfKey('d', a.id, b.id), html:`${lkCli(cid, nome(cid))}: 2 pagamentos de ${R(a.valor)} em ${dt(a.data)} e ${dt(b.data)} (ids ${esc(String(a.id).slice(0, 14))} e ${esc(String(b.id).slice(0, 14))})`, fixRot:'APAGAR 1 (pede ok)',
-        fix:() => { if(!confirm(`${(cliPor(cid) || {}).nome}: apagar 1 dos 2 pagamentos de ${R(a.valor)}? O cliente passa a dever ${R(deve(cid) + rem.valor)} (dá pra desfazer logo depois).`)) return;
+        fix:async () => { if(!await perg('Apagar 1 dos 2 pagamentos?', `${(cliPor(cid) || {}).nome}: 2 pagamentos de ${R(a.valor)}. O cliente passa a dever ${R(deve(cid) + rem.valor)} (dá pra desfazer logo depois).`, 'Apagar pagamento', true)) return;
           const ant = D.pagamentos.slice(), antOk = cf.okPend && cf.okPend[cid] ? {...cf.okPend[cid]} : null;
           D.pagamentos = D.pagamentos.filter(p => p.id !== rem.id);
           if(/^ok-/.test(rem.id) && cf.okPend && cf.okPend[cid]) cf.okPend = {...cf.okPend, [cid]:{...cf.okPend[cid], fim:'nao'}};   // senão curaPagamentos() recria a baixa
@@ -3893,7 +3913,7 @@ function conferencia(){
     let certo = null; if(a > 0 && a < d.total - 0.004) certo = Math.round((d.total - a) * 100) / 100; if(ef > d.total + 0.01) certo = d.total;
     if(certo == null || Math.abs(ef - certo) < 0.01) return;
     E.push({key:cfKey('e', cid, pr.ate, ef), html:`${lkCli(cid, nome(cid))}: agendado ${dataBR(pr.ate)} por ${R(ef)}, mas a conta certa é ${R(certo)} (deve ${R(d.total)}${a > 0 ? '; falou "' + v2(a) + ' hoje" e o resto depois' : ''})`, fixRot:'AJUSTAR PRA ' + R(certo),
-      fix:() => { if(!confirm(`${(cliPor(cid) || {}).nome}: mudar o agendado de ${R(ef)} pra ${R(certo)}? (não mexe em pagamento)`)) return;
+      fix:async () => { if(!await perg('Ajustar o agendado?', `${(cliPor(cid) || {}).nome}: de ${R(ef)} pra ${R(certo)}. Não mexe em pagamento.`, 'Ajustar')) return;
         const ant = cf.promessas[cid]; cf.promessas = {...cf.promessas, [cid]:{...ant, valor:certo}};
         iaLicao('"X hoje e Y depois" = pagamento parcial de X + agendado só do RESTO (dívida − X), nunca o valor cheio da dívida.');
         salvar(); tudo(); toast('agendado ajustado pra ' + R(certo), () => { cf.promessas = {...cf.promessas, [cid]:ant}; salvar(); tudo(); }); }}); });
@@ -4980,7 +5000,7 @@ $('#tvPinB').onclick = async () => {
   if(await hashPin(p, t.s) === t.h) travaSolta(); else { $('#tvErr').textContent = 'PIN errado.'; $('#tvPinI').value = ''; }
 };
 $('#tvPinI').onkeydown = e => { if(e.key === 'Enter') $('#tvPinB').click(); };
-$('#tvSair').onclick = async () => { if(!confirm('Sair da conta neste aparelho? Você entra de novo com e-mail e senha (e pode refazer a trava).')) return; LS.removeItem(K_TRAVA); travaSolta(); if(usuario) sair(); else pedirLogin(); };
+$('#tvSair').onclick = async () => { if(!await perg('Sair da conta?', 'Você entra de novo com e-mail e senha (e pode refazer a trava).', 'Sair', true)) return; LS.removeItem(K_TRAVA); travaSolta(); if(usuario) sair(); else pedirLogin(); };
 async function ativaBio(){
   if(!bioOk()) throw new Error('Este aparelho/navegador não libera digital ou rosto aqui. Use o PIN.');
   const c = await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:'Pão de Mel', id:location.hostname},
@@ -5066,7 +5086,7 @@ async function ligaAoVivo(){
 sb && sb.auth.onAuthStateChange(ev => { if(ev === 'TOKEN_REFRESHED' && usuario) ligaAoVivo(); });   // crachá novo (a cada ~1 h)
 async function sair(){
   const p = pendentes().total;
-  if(p && !confirm(`${p} mudança(s) ainda não subiram pra nuvem e vão se perder neste aparelho. Sair mesmo?`)) return;
+  if(p && !await perg('Sair com mudanças não enviadas?', `${p} mudança(s) ainda não subiram pra nuvem e vão se perder neste aparelho.`, 'Sair mesmo', true)) return;
   await sb.auth.signOut(); usuario = null; ligaAoVivo();
   D = copia(PADRAO); localStorage.setItem(CHAVE, JSON.stringify(D)); localStorage.removeItem(K_SINC);
   MSG = MSG_VAZIO(); localStorage.removeItem(K_MSG); pintaZap();
