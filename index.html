@@ -1013,6 +1013,13 @@ dialog.alerta{width:min(78vw,300px);padding:0;border-radius:20px;text-align:cent
 .alerta .bs button:active{background:#fff1}
 .alerta .bs .pad{font-weight:600}
 .alerta .bs .perig{color:#ff453a}
+
+/* título grande vira título pequeno ao rolar e a barra de abas some (itens 205 e 207) */
+body.rolou header h1{position:absolute;left:50%;top:calc(22px + env(safe-area-inset-top));transform:translateX(-50%);flex:none;margin:0;font-size:17px;font-weight:600;letter-spacing:0;white-space:nowrap}
+header h1{transition:font-size .2s,opacity .2s}
+body.navoculta nav{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+nav{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+@media (prefers-reduced-motion:reduce){nav,header h1{transition:none}}
 </style>
 </head>
 <body>
@@ -5216,6 +5223,19 @@ async function atualizaApp(){   // fica no menu ☰ (pedido dele 28/11); desde 2
   document.addEventListener('touchmove',e=>{ if(!dlg||y0===null)return; d=e.touches[0].clientY-y0; if(d<0){d=0;} dlg.style.transform=`translateY(${d*.9}px)`; },{passive:true});
   const fim=()=>{ if(!dlg||y0===null)return; const a=dlg; y0=null; dlg=null; if(d>120){ a.style.transition='transform .25s ease-out'; a.style.transform='translateY(100%)'; setTimeout(()=>{a.style.transition='';a.style.transform='';a.close();},230); } else { a.style.transition='transform .5s cubic-bezier(.22,1.2,.36,1)'; a.style.transform=''; setTimeout(()=>{a.style.transition='';},520); } };
   document.addEventListener('touchend',fim); document.addEventListener('touchcancel',fim);
+})();
+
+// rolagem: título encolhe (>30px) e abas somem ao descer / voltam ao subir (histerese pra não ficar piscando)
+(()=>{ const P = $('#paginas'), B = document.body; let ult = 0, pagAnt = null;
+  const atual = () => P.querySelectorAll('.pag')[Math.round(P.scrollLeft / (P.clientWidth || 1))];
+  const roda = pg => { if(!pg) return; const y = pg.scrollTop, sobra = pg.scrollHeight - pg.clientHeight;
+    if(pg !== pagAnt){ pagAnt = pg; ult = y; }
+    const rolou = B.classList.contains('rolou');
+    if(!rolou && y > 30 && sobra > 160) B.classList.add('rolou'); else if(rolou && y < 8) B.classList.remove('rolou');
+    const d = y - ult;
+    if(y < 10 || sobra - y < 12 || d < -8) B.classList.remove('navoculta'); else if(d > 14 && y > 60) B.classList.add('navoculta');
+    if(Math.abs(d) > 8) ult = y; };
+  P.addEventListener('scroll', e => { if(e.target === P){ B.classList.remove('navoculta'); roda(atual()); } else if(e.target === atual()) roda(e.target); }, {capture:true, passive:true});
 })();
 </script>
 </body>
