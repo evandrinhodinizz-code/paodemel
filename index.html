@@ -383,6 +383,13 @@ dialog.folha.zap[open]{display:flex;flex-direction:column}
 .zetm button span{flex:1}.zetm button b{color:#008069}
 .zetm button:hover{background:#f5f6f6}
 .zm{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px 10px;display:flex;flex-direction:column}
+.zdw{position:sticky;bottom:0;height:0;align-self:stretch;overflow:visible;flex:none}
+.zdesce{position:absolute;right:2px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fffe;color:#54656f;box-shadow:0 2px 8px #0005;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .2s,transform .2s}
+.zdesce.on{opacity:1;transform:none;pointer-events:auto}
+.zdesce svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.zdesce b{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#25d366;color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
+.zdesce b:empty{display:none}
+.zd.zn{background:#e1f2fb;color:#1f5f7a;font-weight:600;margin:10px 0 6px}
 .zd{align-self:center;margin:10px 0 4px;background:#fff;color:#54656f;font-size:13px;line-height:16px;padding:5px 12px;border-radius:8px;box-shadow:0 1px .5px #0b141a21}
 .b{position:relative;max-width:82%;margin-top:2px;padding:6px 7px 8px 9px;border-radius:8px;box-shadow:0 1px .5px #0b141a21;overflow-wrap:anywhere}
 .b.ele{align-self:flex-start;background:#fff}
@@ -4435,20 +4442,23 @@ function apagaMsgs(c, ids, todos){
   if(TESTE) return setTimeout(() => agiu({pedido, acao:'apagarmsg', lista:[{tel, ok:true}]}), 600);
   praExt({tipo:'lote', acao:'apagarmsg', tels:[tel], msgs:ids.map(i => i.replace(/^web_/, '')), todos, certeza:true, pedido});
 }
+const NAOLIDAS = {};   // k -> ids que estavam não lidas ao abrir a conversa (a linha "N não lidas" some só ao sair)
 function baloes(c){
-  let dia = '', ant = null, h = '';
+  let dia = '', ant = null, h = '', nl = NAOLIDAS[c.k], pos = false;
   for(const m of c.msgs.slice(-200).concat(PEND_ZAP.filter(p=>p.k===c.k))){
     const d = diaZap(m.data); if(d!==dia){ dia = d; ant = null; h += `<div class="zd">${d}</div>`; }
+    if(nl && !pos && nl.has(m.id)){ pos = true; ant = null; h += `<div class="zd zn" id="zn">${nl.size} mensagem${nl.size > 1 ? 's' : ''} não lida${nl.size > 1 ? 's' : ''}</div>`; }
     const eu = m.lado==='enviada', cauda = ant!==m.lado; ant = m.lado;
     h += `<div class="b ${eu?'eu':'ele'}${cauda?' cd':''}${MSEL.has(m.id)?' msel':''}" data-mid="${esc(m.id)}">${midiaHtml(m)}<span class="tx">${m.tipo === 'pix' && pixHtml(m) ? '' : fmtZap(m.midia ? (m.texto||'').replace(/^\[(foto|áudio|arquivo)\]\s*/,'') : m.texto||'')}</span>${pixHtml(m)}<span class="esp"></span><span class="mt">${horaZap(m.data)}${tique(m)}</span></div>` + (eu ? '' : sugZap(m));
   }
-  return h;
+  return h + '<div class="zdw"><button class="zdesce" id="zdesce" aria-label="descer pro fim"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><b></b></button></div>';
 }
 function telaConversa(k, soRepinta){
   const c = conversas().find(x=>x.k===k); if(!c) return telaZap();
   if(zapTela === 'lista'){ const zl = $('#folha').querySelector('.zl'); if(zl) ZAP_ROL = zl.scrollTop; }
   zapTela = k;
   const f = $('#folha'), mesmo = soRepinta && f.dataset.k===k && $('#zm');
+  if(!mesmo) NAOLIDAS[k] = new Set(c.msgs.filter(m=>m.status==='nova' && !m.sugestao && m.lado!=='enviada').map(m=>m.id));
   if(!mesmo){
     f.classList.add('zap'); f.dataset.k = k;
     f.innerHTML = `<div class="zb"><button class="zi" id="fx" aria-label="voltar">${ZI.volta}</button>${avatar(c.titulo)}
@@ -4470,10 +4480,14 @@ function telaConversa(k, soRepinta){
   $('#zhs').innerHTML = esc(c.push ? '~' + c.push : telBonito(c.tel));
   const ze = $('#zet'); if(ze) ze.innerHTML = c.etqs.length ? `${bolinha(c.etqs[0])}<span>${esc(c.etqs[0].nome)}${c.etqs.length > 1 ? ' +' + (c.etqs.length - 1) : ''}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>` : `${ZI.etq}<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>`;
   const zm = $('#zm'), noFim = !mesmo || zm.scrollHeight - zm.scrollTop - zm.clientHeight < 80;
-  const html = c.msgs.length ? baloes(c) : '<div class="zd">Mensagens com mais de 30 dias ficam só no WhatsApp</div>'; if(zm._h!==html){ zm.innerHTML = html; zm._h = html; carregaMidia(zm); }   // nada mudou = não redesenha (a cada 1 min)
+  const html = c.msgs.length ? baloes(c) : '<div class="zd">Mensagens com mais de 30 dias ficam só no WhatsApp</div>'; const abrindo = !mesmo, antes = zm._n || 0, agora = c.msgs.length;
+  if(zm._h!==html){ zm.innerHTML = html; zm._h = html; carregaMidia(zm); }
+  zm._n = agora; if(abrindo) zm._novas = 0; else if(!noFim && agora > antes) zm._novas = (zm._novas || 0) + (agora - antes);
+  const bd = $('#zdesce'); if(bd){ bd.onclick = () => zm.scrollTo({top:zm.scrollHeight, behavior:'smooth'}); const ajusta = () => { const longe = zm.scrollHeight - zm.scrollTop - zm.clientHeight > 240; if(!longe) zm._novas = 0; bd.classList.toggle('on', longe); bd.querySelector('b').textContent = zm._novas || ''; }; zm.onscroll = ajusta; ajusta(); }   // nada mudou = não redesenha (a cada 1 min)
   rodapeZap(c); barraCobra(c);
   troca(f, 'conv:'+k); if(!f.open) f.showModal();
   if(noFim) zm.scrollTop = zm.scrollHeight;
+  const zn = abrindo && $('#zn'); if(zn) zm.scrollTop = Math.max(0, zn.offsetTop - 40);   // abre na primeira não lida, como o WhatsApp
   const lidas = c.msgs.filter(m=>m.status==='nova' && !m.sugestao).map(m=>m.id);
   if(lidas.length) marcar(lidas, 'lida');
 }
